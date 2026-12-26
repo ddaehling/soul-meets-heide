@@ -103,7 +103,7 @@
   const night = $('.night'), hudClock = $('.hud__clock'), hudH = $('.hud__h'), hudM = $('.hud__m'), hudChapter = $('.hud__chapter'), needle = $('.hud__needle');
   const moments = $$('.m[data-t]').map(el => ({ el, t: +el.dataset.t, ch: el.dataset.ch, chEn: el.dataset.chEn, c1: el.style.getPropertyValue('--c1'), c2: el.style.getPropertyValue('--c2'), y: 0 }));
   const dawn = $('.dawn'), sun = $('.dawn__sun');
-  let M = { r0: 0, cy: 0, Rc: 0, vs0: 1, vy0: 0, heroTop: 0, heroLen: 1, themes: [], nav: [], man: [0, 1], night: [0, 0], dawn: [0, 1] };
+  let M = { r0: 0, cy: 0, Rc: 0, vs0: 1, vy0: 0, heroTop: 0, heroLen: 1, themes: [], nav: [], man: [0, 1], night: [0, 0], dawn: [0, 1], strip: [0, 1, 0], tix: [0, 1], docH: 0 };
   const pageY = el => el.getBoundingClientRect().top + scrollY;
 
   function measure() {
@@ -121,6 +121,9 @@
     moments.forEach(m => { const r = m.el.getBoundingClientRect(); m.y = r.top + scrollY + r.height / 2; });
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
     if (dawn) M.dawn = [pageY(dawn), dawn.offsetHeight];
+    if (stripEl) M.strip = [pageY(stripEl), stripEl.offsetHeight, Math.max(0, stripTrack.scrollWidth - vw)];
+    if (tixEl) M.tix = [pageY(tixEl), tixEl.offsetHeight];
+    M.docH = doc.documentElement.scrollHeight;
     needsMeasure = false; dirty = true;
   }
 
@@ -146,7 +149,8 @@
     s.setProperty('--film-o', fo.toFixed(3));
     film.classList.toggle('is-live', fo > .55);
     heroContent.style.visibility = pe > .32 ? 'hidden' : 'visible';
-    film.setAttribute('aria-hidden', String(fo < .55));
+    const live = fo >= .55;
+    if (film._live !== live) { film._live = live; film.setAttribute('aria-hidden', String(!live)); film.inert = !live; heroContent.inert = pe > .32; }
   }
 
   /* ---------- Kopfzeile ---------- */
@@ -202,6 +206,22 @@
       hudChapter.textContent = lang === 'en' ? m.chEn : m.ch;
       night.style.setProperty('--amb1', m.c1); night.style.setProperty('--amb2', m.c2);
     }
+  }
+
+  /* ---------- Filmstreifen: wandert beim Scrollen quer ---------- */
+  const stripEl = $('.strip'), stripTrack = $('.strip__track');
+  function updateStrip(y) {
+    if (!stripTrack || RM) return;
+    const f = clamp((y + vh - M.strip[0]) / (M.strip[1] + vh));
+    stripTrack.style.transform = 'translate3d(' + (-f * M.strip[2]).toFixed(1) + 'px,0,0)';
+  }
+
+  /* ---------- Schwebender Knopf auf dem Handy ---------- */
+  const dock = $('.dock'), tixEl = $('#tickets');
+  function updateDock(y) {
+    if (!dock) return;
+    const on = y > M.heroTop + M.heroLen + vh * .4 && (y + vh < M.tix[0] + 80 || y > M.tix[0] + M.tix[1]) && y + vh < M.docH - 220;
+    if (dock._on !== on) { dock._on = on; dock.classList.toggle('is-on', on); }
   }
 
   /* ---------- Morgen: die Sonne steigt ---------- */
@@ -271,7 +291,7 @@
     if (y !== lastY || dirty) {
       if (lastY >= 0) vel += (y - lastY) * 6;
       lastY = y; dirty = false;
-      updateHero(y); updateHead(y); updateManifest(y); updateClock(y); updateDawn(y); updateFlecks(y);
+      updateHero(y); updateHead(y); updateManifest(y); updateClock(y); updateDawn(y); updateFlecks(y); updateStrip(y); updateDock(y);
     }
     drawFlecks(ts);
     requestAnimationFrame(frame);
@@ -382,6 +402,27 @@
     b.textContent = open ? L('Weniger', 'Less') : L('Weiterlesen', 'Read more'); b.setAttribute('aria-expanded', String(open)); needsMeasure = true;
   }));
   function fitPosts() { $$('.post__body.is-clamped').forEach(el => { const more = el.nextElementSibling; if (more && more.classList.contains('post__more')) more.hidden = el.scrollHeight <= el.clientHeight + 2; }); }
+
+  /* ---------- Teilen + Kalender ---------- */
+  const toastEl = $('.toast'); let toastT;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 2600); }
+  $$('[data-share]').forEach(b => b.addEventListener('click', () => {
+    const url = location.origin + location.pathname;
+    const data = { title: 'Soul meets Heide', text: L('Soul meets Heide – Lüneburgs Soul Night. Schau mal:', 'Soul meets Heide – Lüneburg’s Soul Night. Have a look:'), url };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(L('Link kopiert – jetzt einfügen und verschicken', 'Link copied — paste it anywhere')), () => toast(url));
+    else toast(url);
+  }));
+  $$('[data-ics]').forEach(b => b.addEventListener('click', () => {
+    if (!ev.date) return;
+    const d = ev.date.replace(/-/g, ''), nx = new Date(ev.date + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
+    const d2 = nx.toISOString().slice(0, 10).replace(/-/g, '');
+    const esc = t => String(t || '').replace(/[,;]/g, m => '\\' + m);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soul meets Heide//DE', 'BEGIN:VEVENT', 'UID:smh-' + d + '@soulmeetsheide.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ')), 'URL:' + location.origin + location.pathname, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = doc.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'soul-meets-heide.ics'; doc.body.append(a); a.click(); a.remove();
+    toast(L('Kalendereintrag geladen', 'Calendar entry downloaded'));
+  }));
 
   /* ---------- Vorschau-Hinweis ---------- */
   const flag = $('.preview-flag'); if (flag) flag.hidden = root.dataset.preview !== '1';

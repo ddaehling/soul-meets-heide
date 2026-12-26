@@ -51,6 +51,9 @@ I = {
     "tix": '<svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>',
     "disc": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8"/></svg>',
     "mail": '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 6 7.5-6"/></svg>',
+    "share": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
+    "cal": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 5 6.5ZM8 4v4m8-4v4M3.5 11h17"/></svg>',
+    "grid": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
     "heart": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10Z"/></svg>',
     "chat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5.2L7 21v-4a3 3 0 0 1-3-3V6Z"/></svg>',
     "fb": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg>',
@@ -270,6 +273,25 @@ def timeline():
 
 GALLERY = [{"id": pid, "time": tlabel(pid), "de": CAP[pid][0], "en": CAP[pid][1], "sizes": IMG["photos"][pid]["sizes"], "max": IMG["photos"][pid]["sizes"][0]} for pid in IMG["photos"]]
 
+STRIP = [  # Standbilder aus dem Film (Vol. II)
+    ("neon-music", "Neonschild „The music sounds better with you“", "Neon sign “The music sounds better with you”"),
+    ("entrance", "Gäste kommen am beleuchteten Eingang der Event-Fabrik an", "Guests arriving at the lit entrance of the Event-Fabrik"),
+    ("decks", "Hand am Plattenteller eines DJ-Pults", "A hand on the platter of a DJ deck"),
+    ("captain", "Ein DJ in weißer Kapitänsuniform tanzt auf der Bühne", "A DJ in a white captain’s uniform dancing on stage"),
+    ("stage", "The British Collective singen auf der Bühne", "The British Collective singing on stage"),
+    ("hat", "Eine Besucherin mit Hut strahlt im Publikum", "A guest in a hat beaming in the crowd"),
+    ("trio", "The British Collective zu dritt am Bühnenrand", "The British Collective, three singers at the front of the stage"),
+    ("shoes", "Glitzernde Sneaker auf der Tanzfläche", "Sparkling sneakers on the dance floor"),
+    ("arms", "Tanzende Gäste mit erhobenen Armen", "Dancing guests with their arms in the air"),
+    ("neon-call", "Neonschild „Follow the call of the discoball“ neben Discokugeln", "Neon sign “Follow the call of the discoball” next to mirror balls"),
+]
+
+
+def strip():
+    return "".join(f'<button class="strip__item" type="button" data-film aria-label="{esc("Film ansehen – " + de)}" data-en-aria-label="{esc("Watch the film – " + en_)}">'
+                   f'{img("film", sid, "(min-width:900px) 420px, 70vw", de, en_)}</button>' for sid, de, en_ in STRIP)
+
+
 # ------------------------------------------------------------------ Herkunft (Luftlinie nach Bardowick)
 BARDOWICK = (53.293, 10.388)
 
@@ -452,7 +474,7 @@ def page():
       </div>
     </div>
 
-    <div class="film" aria-hidden="true">
+    <div class="film" aria-hidden="true" inert>
       <div class="film__inner">
         <p class="eyebrow"{en("Aftermovie · Vol. II · 17 October 2026")}>Aftermovie · Vol. II · 17. Oktober 2026</p>
         <h2 class="display film__title"{en("The film.")}>Der Film.</h2>
@@ -484,6 +506,15 @@ def page():
   </div>
 </section>
 
+<!-- ============ FILMSTREIFEN Vol. II ============ -->
+<section class="strip" data-theme="night" aria-labelledby="h-strip">
+  <div class="wrap strip__head">
+    <p class="eyebrow" id="h-strip"{en("Vol. II · 17 October 2026 · stills from the film")}>Vol. II · 17. Oktober 2026 · Bilder aus dem Film</p>
+    <button class="link-arrow" type="button" data-film><span{en("Watch the film · 1:54")}>Film ansehen · 1:54</span>{ico("arrow")}</button>
+  </div>
+  <div class="strip__view"><div class="strip__track">{strip()}</div></div>
+</section>
+
 <!-- ============ DIE NACHT ============ -->
 <section class="night" id="nacht" data-theme="night" aria-labelledby="h-nacht">
   <div class="night__amb" aria-hidden="true"></div>
@@ -492,6 +523,7 @@ def page():
       <p class="eyebrow reveal"{en("The premiere · 3 October 2025")}>Die Premiere · 3. Oktober 2025</p>
       <h2 class="display h2 reveal" id="h-nacht"{en("One night, <em>minute by minute.</em>")}>Eine Nacht, <em>Minute für Minute.</em></h2>
       <p class="lede reveal"{en("Scroll through the evening. The clock runs with you — every time shown is the moment the photo was taken.")}>Scroll durch den Abend. Die Uhr läuft mit – jede Zeit ist der Moment, in dem das Foto entstand.</p>
+      <p class="reveal"><button class="link-arrow" type="button" data-lb="1816">{ico("grid")}<span{en("Or jump straight to all 32 photos")}>Oder gleich alle 32 Bilder ansehen</span></button></p>
     </header>
     <div class="night__layout">
       <aside class="hud" aria-hidden="true">
@@ -668,10 +700,12 @@ def page():
         <div class="tix__actions reveal" data-show="tba">
           <a class="btn btn--ink" href="{MAILTO_DE}" data-en-href="{MAILTO_EN}">{I["bell"]}<span{en("Date alert by email")}>Termin-Alarm per E-Mail</span></a>
           <a class="btn btn--line" href="{FB}" target="_blank" rel="noopener">{I["fb"]}<span{en("Join the group")}>Der Gruppe beitreten</span></a>
+          <button class="btn btn--line" type="button" data-share>{I["share"]}<span{en("Send to friends")}>Freunden schicken</span></button>
         </div>
         <div class="tix__actions reveal" data-show="onsale">
           <a class="btn btn--ink" href="#shop" data-shop-load>{I["ticket"]}<span{en("Choose tickets")}>Tickets auswählen</span></a>
-          <button class="btn btn--line" type="button" data-film>{I["play"]}<span{en("Watch the film")}>Film ansehen</span></button>
+          <button class="btn btn--line" type="button" data-ics>{I["cal"]}<span{en("Add to calendar")}>In den Kalender</span></button>
+          <button class="btn btn--line" type="button" data-share>{I["share"]}<span{en("Send to friends")}>Freunden schicken</span></button>
         </div>
         <p class="tix__fine reveal" data-show="tba"{en("The date alert opens your email app with a ready-made message to us. We’ll get in touch as soon as tickets go on sale. The premiere sold out — there was no box office on the night.")}>Der Termin-Alarm öffnet dein E-Mail-Programm mit einer fertigen Nachricht an uns. Wir melden uns, sobald der Vorverkauf startet. Die Premiere war ausverkauft – eine Abendkasse gab es nicht.</p>
         <p class="tix__fine reveal" data-show="onsale"><b data-bind="countdown"></b> <span{en("Advance tickets only — the premiere sold out and there was no box office on the night.")}>Nur im Vorverkauf – die Premiere war ausverkauft, eine Abendkasse gab es nicht.</span></p>
@@ -722,7 +756,7 @@ def page():
         <div class="foot__contact">
           <p style="color:var(--cream-soft)"{en("Questions about the night, tickets or getting there?")}>Fragen zum Abend, zu Tickets oder zur Anreise?</p>
           <a class="foot__mail" href="mailto:{MAIL}">{MAIL}</a>
-          <div class="foot__social"><a class="btn btn--ghost btn--sm" href="{FB}" target="_blank" rel="noopener">{I["fb"]}<span{en("Facebook group")}>Facebook-Gruppe</span></a><a class="btn btn--ghost btn--sm" href="{IG}" target="_blank" rel="noopener">{I["ig"]}<span>Instagram</span></a></div>
+          <div class="foot__social"><a class="btn btn--ghost btn--sm" href="{FB}" target="_blank" rel="noopener">{I["fb"]}<span{en("Facebook group")}>Facebook-Gruppe</span></a><a class="btn btn--ghost btn--sm" href="{IG}" target="_blank" rel="noopener">{I["ig"]}<span>Instagram</span></a><button class="btn btn--ghost btn--sm" type="button" data-share>{I["share"]}<span{en("Share this page")}>Seite teilen</span></button></div>
         </div>
       </div>
     </div>
@@ -744,6 +778,8 @@ def page():
   <div class="lb__stage"><img alt="" decoding="async"><button class="lb__nav lb__nav--p" type="button" aria-label="Vorheriges Bild" data-en-aria-label="Previous photo">‹</button><button class="lb__nav lb__nav--n" type="button" aria-label="Nächstes Bild" data-en-aria-label="Next photo">›</button></div>
   <div><p class="lb__cap"></p><div class="lb__strip"></div></div>
 </dialog>
+<div class="dock" aria-hidden="true"><a class="btn btn--sm" href="#tickets" data-show="tba" tabindex="-1">{I["bell"]}<span{en("Date alert")}>Termin-Alarm</span></a><a class="btn btn--sm" href="#tickets" data-show="onsale soldout" tabindex="-1">{I["ticket"]}<span>Tickets</span></a></div>
+<p class="toast" role="status" aria-live="polite"></p>
 <p class="preview-flag" hidden><span{en("Preview: this is how the page looks during ticket sales (sample data from Vol. II).")}>Vorschau: So sieht die Seite im Vorverkauf aus (Beispieldaten von Vol. II).</span><a href="./"{en("Back")}>Zurück</a></p>
 
 <script type="application/json" id="smh-config">{json.dumps(cfg, ensure_ascii=False)}</script>

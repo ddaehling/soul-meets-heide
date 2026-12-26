@@ -202,6 +202,19 @@ html[data-state="soldout"] [data-show]:not([data-show~="soldout"]){display:none!
 .facts span{color:var(--cream-soft);font-size:.98rem;max-width:24ch}
 @media (max-width:720px){.facts{grid-template-columns:1fr;gap:22px}.facts li{flex-direction:row;align-items:baseline;gap:16px}.facts b{min-width:2.3em}}
 
+/* ---------- Filmstreifen (Vol. II) ---------- */
+.strip{background:var(--night);padding:0 0 clamp(60px,10vh,120px);overflow:hidden}
+.strip__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 30px;margin-bottom:22px}
+.strip__head .link-arrow{color:var(--cream);font-size:.98rem}
+.strip__view{overflow:hidden}
+.strip__track{display:flex;gap:clamp(10px,1.4vw,18px);width:max-content;padding-inline:var(--gut);will-change:transform}
+.strip__item{flex:none;width:clamp(240px,29vw,420px);aspect-ratio:16/9;border-radius:clamp(10px,1.2vw,16px);overflow:hidden;background:#2B0B47;position:relative;box-shadow:0 0 0 1px rgba(251,241,228,.07);cursor:pointer}
+.strip__item img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--ease-out),filter .4s}
+.strip__item::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(26,3,44,.0) 30%,rgba(26,3,44,.45));opacity:0;transition:opacity .3s}
+.strip__item:hover img{scale:1.05}
+.strip__item:hover::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.strip__view{overflow-x:auto}}
+
 /* ---------- Die Nacht (Zeitstrahl) ---------- */
 .night{position:relative;background:var(--night);padding:0 0 clamp(70px,12vh,150px);isolation:isolate}
 .night>.wrap{padding-top:clamp(50px,8vh,110px)}
@@ -451,6 +464,14 @@ html[data-state="soldout"] [data-show]:not([data-show~="soldout"]){display:none!
 .shop__frame iframe{display:block;width:100%;min-height:520px;border:0}
 .preview-flag{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:120;background:var(--peach);color:var(--ink);font-size:.84rem;font-weight:650;padding:.7em 1.2em;border-radius:999px;box-shadow:0 14px 34px -12px rgba(0,0,0,.6);display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px)}
 .preview-flag a{font-weight:700}
+
+/* ---------- Schwebender Knopf (Handy) + Hinweis ---------- */
+.dock{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;transform:translateY(160%);transition:transform .5s var(--ease-out);display:none}
+.dock.is-on{transform:none}
+.dock .btn{box-shadow:0 14px 34px -10px rgba(0,0,0,.65),0 0 0 1px rgba(26,3,44,.12)}
+@media (max-width:560px){.dock{display:block}}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 30px;z-index:160;background:var(--ink);color:var(--cream);font-weight:600;font-size:.95rem;padding:.8em 1.3em;border-radius:999px;box-shadow:0 16px 40px -12px rgba(0,0,0,.7),0 0 0 1px rgba(251,241,228,.14);opacity:0;pointer-events:none;transition:opacity .3s,translate .4s var(--ease-out)}
+.toast.is-on{opacity:1;translate:-50% 0}
 
 /* ---------- Fuß ---------- */
 .foot{background:var(--night);color:var(--cream);padding:clamp(60px,10vh,120px) 0 calc(34px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
