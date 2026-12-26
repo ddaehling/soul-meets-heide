@@ -148,9 +148,10 @@
     const fo = clamp((p - .64) / .14);
     s.setProperty('--film-o', fo.toFixed(3));
     film.classList.toggle('is-live', fo > .55);
-    heroContent.style.visibility = pe > .32 ? 'hidden' : 'visible';
+    const hid = pe > .32;
+    if (heroContent._hid !== hid) { heroContent._hid = hid; heroContent.style.visibility = hid ? 'hidden' : 'visible'; heroContent.inert = hid; }
     const live = fo >= .55;
-    if (film._live !== live) { film._live = live; film.setAttribute('aria-hidden', String(!live)); film.inert = !live; heroContent.inert = pe > .32; }
+    if (film._live !== live) { film._live = live; film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
   }
 
   /* ---------- Kopfzeile ---------- */
@@ -199,6 +200,7 @@
       hudH.textContent = String(hh).padStart(2, '0'); hudM.textContent = String(mm).padStart(2, '0');
       hudClock.setAttribute('aria-label', hudH.textContent + ':' + hudM.textContent);
       if (needle) needle.style.top = (clamp((t - T0) / (T1 - T0)) * 100).toFixed(2) + '%';
+      hudClock.parentElement.classList.toggle('is-next', minute >= 1440);
     }
     if (idx !== clockState.idx || clockState.lang !== lang) {
       clockState.idx = idx; clockState.lang = lang;

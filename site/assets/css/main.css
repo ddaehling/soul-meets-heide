@@ -167,7 +167,7 @@ html[data-state="soldout"] [data-show]:not([data-show~="soldout"]){display:none!
 @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
 .hero__ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:2px}
 .hero__scroll{position:absolute;left:50%;bottom:10px;translate:-50% 0;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--cream-mute);display:none}
-@media (max-width:720px){.hero__sub{max-width:30ch}.hero__sub b{display:block}.hero__ctas{flex-wrap:nowrap;gap:10px}.hero__ctas .btn{min-height:50px;padding-inline:1.05em;font-size:.95rem}.hero__ctas .opt{display:none}}
+@media (max-width:720px){.hero__status{white-space:normal;text-align:center;border-radius:18px;letter-spacing:.08em;font-size:.8rem;line-height:1.35;padding:.6em 1em}.hero__sub{max-width:30ch}.hero__sub b{display:block}.hero__ctas{flex-wrap:nowrap;gap:10px}.hero__ctas .btn{min-height:50px;padding-inline:1.05em;font-size:.95rem}.hero__ctas .opt{display:none}}
 @media (min-width:1061px){.hero__rays path:last-child{display:none}}
 @media (max-height:600px) and (min-width:721px){.hero__sub{display:none}}
 
@@ -229,6 +229,7 @@ html[data-state="soldout"] [data-show]:not([data-show~="soldout"]){display:none!
 .hud__clock .colon{animation:blink 1s steps(2,jump-none) infinite;margin-inline:.02em;translate:0 -.06em}
 @keyframes blink{50%{opacity:.25}}
 .hud__date{margin-top:10px;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-mute);font-weight:600}
+.hud .d2,.hud.is-next .d1{display:none}.hud.is-next .d2{display:inline}
 .hud__chapter{margin-top:14px;font-family:var(--font-display);font-style:italic;font-weight:560;font-variation-settings:"SOFT" 100,"opsz" 48;font-size:1.35rem;line-height:1.15;color:var(--cream)}
 .hud__scale{margin-top:22px;position:relative;height:210px;width:100%;border-left:1px solid rgba(251,241,228,.22)}
 .hud__scale span{position:absolute;left:12px;translate:0 -50%;font-size:.74rem;font-weight:600;letter-spacing:.08em;color:var(--cream-mute);font-variant-numeric:tabular-nums}
@@ -462,7 +463,7 @@ html[data-state="soldout"] [data-show]:not([data-show~="soldout"]){display:none!
 .shop.is-open .shop__frame{display:block}
 .shop.is-open .shop__gate .btn{display:none}
 .shop__frame iframe{display:block;width:100%;min-height:520px;border:0}
-.preview-flag{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:120;background:var(--peach);color:var(--ink);font-size:.84rem;font-weight:650;padding:.7em 1.2em;border-radius:999px;box-shadow:0 14px 34px -12px rgba(0,0,0,.6);display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px)}
+.preview-flag{position:fixed;left:50%;top:calc(var(--header-h) + 8px);translate:-50% 0;z-index:95;background:var(--peach);color:var(--ink);font-size:.8rem;font-weight:650;line-height:1.3;padding:.6em 1.1em;border-radius:14px;box-shadow:0 14px 34px -12px rgba(0,0,0,.6);display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 20px)}
 .preview-flag a{font-weight:700}
 
 /* ---------- Schwebender Knopf (Handy) + Hinweis ---------- */

@@ -528,7 +528,7 @@ def page():
     <div class="night__layout">
       <aside class="hud" aria-hidden="true">
         <div class="hud__clock"><span class="hud__h">18</span><span class="colon">:</span><span class="hud__m">16</span></div>
-        <p class="hud__date"{en("Fri 3 Oct 2025")}>Fr., 3. Okt. 2025</p>
+        <p class="hud__date"><span class="d1"{en("Fri 3 Oct 2025")}>Fr., 3. Okt. 2025</span><span class="d2"{en("Sat 4 Oct 2025")}>Sa., 4. Okt. 2025</span></p>
         <p class="hud__chapter">{CH[1][0]}</p>
         <div class="hud__scale">{"".join(f'<span style="top:{i / 7 * 100:.2f}%">{(18 + i) % 24:02d}:00</span>' for i in range(8))}<i class="hud__needle"></i></div>
       </aside>
