@@ -437,13 +437,14 @@ def pic(pid, sizes, cls=""):
 FILM_DE, FILM_EN = "Aus dem Film von 2026", "From the 2026 film (translated)"
 QUOTES = [
     # (Klasse, de, en, wer de, wer en, Übersetzung für die deutsche Seite oder None). Die Zitate stehen wörtlich, so wie sie gesagt oder geschrieben wurden.
-    # Jedes Zitat steht nur einmal auf der Seite: Guido und eine Stimme aus dem Film oben bei „Was euch erwartet“, die Sänger von The British Collective beim Film.
+    # Jedes Zitat steht nur einmal auf der Seite: Guido und eine Stimme aus dem Film oben bei „Was euch erwartet“, zwei Sätze der Sänger von The British Collective beim Film.
     ("q--big", f"Was für eine Nacht voller Glück, Musik und wunderbaren Menschen. {DT} hautnah erleben – einfach unglaublich.", f"What a night, full of happiness, music and wonderful people. Seeing {DT} up close – simply incredible.", "Petra · nach der Premiere 2025", "Petra · after the first night, 2025 (translated)", None),
     ("", "Thank you Germany. You did not disappoint. We made great memories.", "Thank you Germany. You did not disappoint. We made great memories.", "Cheryl · nach der Premiere 2025", "Cheryl · after the first night, 2025", "Danke, Deutschland. Ihr habt uns nicht enttäuscht. Wir nehmen großartige Erinnerungen mit."),
     ("pic:2116", "", "", "", "", None),
     ("q--pink", "Eine tolle Party, mit tollen Leuten, noch tolleren DJs und einer noch viel tolleren Gastgeberin.", "A great party, with great people, even greater DJs and a far greater host still.", "Nicole · nach der Premiere 2025", "Nicole · after the first night, 2025 (translated)", None),
     ("q--peach", "Beim nächsten Mal müsst ihr dabei sein, weil: Mehr Soul geht nicht. Und das in der Heide.", "Next time you have to be there, because it doesn’t get more soul than this. And all of it on the heath.", FILM_DE, FILM_EN, None),
     ("pic:2217", "", "", "", "", None),
+    ("", "I think most people who like soul music should come here. Every year, once a year, and just enjoy it.", "I think most people who like soul music should come here. Every year, once a year, and just enjoy it.", "Einer der Sänger von The British Collective · im Film von 2026", "One of the singers of The British Collective · in the 2026 film", "Ich finde, die meisten, die Soulmusik mögen, sollten herkommen. Jedes Jahr, einmal im Jahr, und es einfach genießen."),
 ]
 
 
@@ -841,7 +842,7 @@ def page():
         <p class="film__links"><button class="link-arrow film__share" type="button" data-share="film">{ico("share", 16)}<span{en("Send the film to friends")}>Film an Freunde schicken</span></button></p>
         {film_bg}
       </div>
-      <blockquote class="film__quote"><span lang="en">“I think most people who like soul music should come here. Every year, once a year, and just enjoy it.”</span><span class="q__tr" lang="de">„Ich finde, die meisten, die Soulmusik mögen, sollten herkommen. Jedes Jahr, einmal im Jahr, und es einfach genießen.“</span><cite{en("One of the singers of The British Collective, in the film")}>Einer der Sänger von The British Collective im Film</cite></blockquote>
+      <blockquote class="film__quote"><span lang="en">“Make sure you come down.”</span><span class="q__tr" lang="de">„Kommt unbedingt vorbei.“</span><cite{en("One of the singers of The British Collective, in the film")}>Einer der Sänger von The British Collective im Film</cite></blockquote>
     </div>
   </div>
   <span class="anchor-film" id="film"></span>
@@ -863,7 +864,7 @@ def page():
       <p class="eyebrow reveal"><span{en("At a glance")}>Auf einen Blick</span> <span class="stand"{en("last updated " + stand_en)}>Stand: {stand_de}</span></p>
       <h2 class="display glance__h reveal" id="h-glance" data-show="tba"{en("Vol. III has <em>no date yet</em>")}>Vol. III hat <em>noch keinen Termin</em></h2>
       <h2 class="display glance__h reveal" data-show="onsale soldout"><span data-bind="edition"></span>: <em data-bind="date-long"></em></h2>
-      <p class="glance__p reveal" data-show="tba"{en("We’ve held the first two nights in October, on the 3rd in 2025 and on the 17th in 2026. At the end of the film Kerstin says: “And here’s to next time: Soul meets Heide 3!” As soon as we know more, you’ll find it here.")}>Die ersten beiden Male haben wir im Oktober gefeiert, 2025 am 3. und 2026 am 17. Am Ende des Films sagt Kerstin: „Und fürs nächste Mal: Soul meets Heide 3 – auf!“ Sobald wir mehr wissen, steht es hier.</p>
+      <p class="glance__p reveal" data-show="tba"{en("We’ve held the first two nights in October, on the 3rd in 2025 and on the 17th in 2026. Towards the end of the film Kerstin says: “And here’s to next time: Soul meets Heide 3!” As soon as we know more, you’ll find it here.")}>Die ersten beiden Male haben wir im Oktober gefeiert, 2025 am 3. und 2026 am 17. Gegen Ende des Films sagt Kerstin: „Und fürs nächste Mal: Soul meets Heide 3 – auf!“ Sobald wir mehr wissen, steht es hier.</p>
       <p class="glance__p reveal" data-show="onsale soldout"><span data-bind="venue"></span>, <span data-bind="city"></span>. <span data-show="onsale"{en("Tickets are on sale now. So far they’ve only been sold in advance, never on the door.")}>Der Vorverkauf läuft. Tickets gab es bisher nur vorab und nie an der Abendkasse.</span></p>
       <div class="glance__pics reveal" aria-label="Fotos von der Premiere 2025" data-en-aria-label="Photos from the first night, 2025"><p class="glance__picslabel"{en("Photos from the first night, 2025")}>Fotos von der Premiere 2025</p>{glance_pics}</div>
       <div class="glance__btns reveal">

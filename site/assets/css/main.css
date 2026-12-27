@@ -1057,6 +1057,7 @@ html[lang="en"] .v2__tr{display:none}
 /* ---------- Nur Kerstins Fotos: was dafür neu ist ---------- */
 /* Film-Bühne: der Knopf ist ein Link (ohne JavaScript führt er zur Filmdatei); darunter steht, was im Hintergrund zu sehen ist */
 a.film__play{text-decoration:none}
+@media (max-width:720px) and (max-height:640px){.film__quote{display:none}}
 .film__bg{font-size:.9rem;color:var(--cream-soft);text-shadow:0 1px 10px rgba(16,1,25,.95);max-width:34em;text-wrap:balance}
 /* Plattenhülle von Vol. II: Lochcover ohne Foto, in der Mitte das Etikett als Abspielknopf für den Film */
 .sleeve--cut .sleeve__cover{background:linear-gradient(150deg,#FD0D91 0%,#C40A78 46%,#7A1583 100%);color:#fff}
