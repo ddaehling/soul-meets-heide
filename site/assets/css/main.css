@@ -182,9 +182,16 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 .hero__rays path{fill:currentColor;transform-origin:0 0;animation:rayBreath 5.5s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.7s)}
 @keyframes rayBreath{from{opacity:.62}to{opacity:1}}
 .hero__portal{position:absolute;inset:0;clip-path:circle(var(--r) at 50% var(--cy));background:#12021f;will-change:clip-path}
-.hero__portal video,.hero__portal img{position:absolute;left:50%;top:50%;max-width:none;width:max(100%,calc(var(--sh)*var(--vaw)/var(--vah)));height:max(100%,calc(100vw*var(--vah)/var(--vaw)));translate:-50% -50%;object-fit:cover;object-position:50% 50%;transform:translate3d(0,var(--vy),0) scale(var(--vs));will-change:transform;opacity:0;transition:opacity .7s ease}
-.hero__stage.is-ready .hero__portal img,.hero__portal video.is-on,.no-js .hero__portal img{opacity:1}
-.hero__portal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,1,25,.5) 0%,rgba(16,1,25,.08) 30%,rgba(16,1,25,.22) 62%,rgba(16,1,25,.86) 100%);opacity:var(--film-o)}
+.hero__portal .slide{position:absolute;left:50%;top:50%;max-width:none;width:108%;height:100%;translate:calc(-50% + var(--dx,0%)) -50%;object-fit:cover;object-position:var(--pos,50% 50%);transform:translate3d(0,var(--vy),0) scale(var(--vs));will-change:transform;opacity:0;transition:opacity .7s ease}
+.hero__stage.is-ready .hero__portal .slide--first,.no-js .hero__portal .slide--first{opacity:1}
+/* Unter allem liegt das Foto der Tanzfläche. Das Neonschild darüber blendet aus, sobald sich die Platte öffnet */
+.hero__portal.has-base .slide--base{opacity:1}
+.slide-fade{position:absolute;inset:0}
+.hero__portal.has-base .slide-fade{opacity:calc(1 - var(--pe)*3)}
+/* Vier Plätze im Wechsel: jedes Foto steht sieben Sekunden, der Übergang dauert 1,4 Sekunden. Auf dem zweiten Platz ist die Tanzfläche zu sehen */
+.hero__portal.is-show .slide:not(.slide--base){animation:slide 28s linear infinite both;animation-delay:calc(var(--i)*7s - 1.4s)}
+@keyframes slide{0%{opacity:0;scale:1}5%{opacity:1}25%{opacity:1}30%{opacity:0;scale:1.05}100%{opacity:0;scale:1.05}}
+.hero__portal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,1,25,.62) 0%,rgba(16,1,25,.4) 30%,rgba(16,1,25,.48) 62%,rgba(16,1,25,.9) 100%);opacity:var(--film-o)}
 .hero__record{position:absolute;left:50%;top:var(--cy);width:calc(var(--r0)*2);aspect-ratio:1;translate:-50% -50%;scale:var(--rs);opacity:calc(1 - var(--pe)*2.2);pointer-events:none;border-radius:50%}
 .hero__record svg{width:100%;height:100%;overflow:visible}
 .hero__record g{opacity:.28}
@@ -310,7 +317,7 @@ html:not(.calm) .hero__calm--corner .lbl{display:none!important}
 @media (max-width:900px){.expect__grid{grid-template-columns:minmax(0,1fr)}.expect__pic{position:static}.expect__pic button{aspect-ratio:4/3}}
 @media (max-width:520px){.faq>div{grid-template-columns:minmax(0,1fr)}}
 .expect__punch{margin-top:clamp(48px,9vh,110px)}
-.manifest__punch{font-size:clamp(2.4rem,7.6vw,6.8rem)}
+.manifest__punch{font-size:clamp(2.2rem,6vw,5.4rem)}
 .manifest__punch span{display:block}
 .manifest__punch .b{color:var(--peach);font-style:italic;font-weight:650;padding-left:.6em}
 .manifest__cite{margin-top:1.2em;font-size:.9rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-mute);font-weight:600}
@@ -459,9 +466,12 @@ html[data-state="onsale"] .ed--next,html[data-state="soldout"] .ed--next{order:-
 .credit{font-size:1rem;color:var(--cream-mute);margin-top:8px}
 .credit a{text-decoration-color:rgba(251,241,228,.4)}
 
-/* ---------- Vol. II in Bildern ---------- */
+/* ---------- Vol. II: der Film ---------- */
 .vol2{position:relative;background:var(--night);padding:clamp(40px,7vh,90px) 0 clamp(70px,12vh,140px)}
-.v2quote{margin:0 0 clamp(34px,6vh,70px);max-width:900px;padding-left:22px;border-left:3px solid var(--pink)}
+.v2quote{margin:0;max-width:900px;padding-left:22px;border-left:3px solid var(--pink)}
+.vol2__btns{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:8px}
+.v2quote__tr{font-size:1.06rem;line-height:1.45;color:var(--cream-soft);margin-top:10px;max-width:60ch}
+html[lang="en"] .v2quote__tr{display:none}
 .v2quote blockquote{font-family:var(--font-display);font-style:italic;font-weight:540;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 96;font-size:clamp(1.5rem,2.7vw,2.5rem);line-height:1.16;color:var(--cream);text-wrap:balance}
 .v2quote figcaption{margin-top:12px;font-size:.92rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--peach)}
 .v2s{display:grid;gap:clamp(40px,8vh,96px)}
@@ -636,14 +646,15 @@ html[lang="en"] .trv--plane{order:-1}
 .news__top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(30px,5vh,56px)}
 .news__top .sec__head{margin:0}
 .news__cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.news__rss{flex-basis:100%;font-size:1.02rem}
+.news__br{flex-basis:100%;height:0}
+.news__rss{flex:0 0 auto;font-size:1.02rem}
 .feed{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.8vw,24px)}
 .post{grid-column:span 4;background:var(--card);border-radius:var(--radius);padding:clamp(20px,2vw,28px);display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 1px rgba(26,3,44,.07),0 22px 40px -32px rgba(26,3,44,.5);min-width:0}
 .post--lead{grid-column:span 12;background:var(--ink);color:var(--cream)}
 @media (max-width:980px){.post{grid-column:span 12}}
 .post__head{display:flex;align-items:center;gap:12px}
-.post__ava{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;background:var(--pink)}
-.post__ava img{width:100%;height:100%;object-fit:cover}
+.post__ava{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;background:var(--night)}
+.post__ava .ico{display:block;width:100%;height:100%}
 .post__who{display:grid;line-height:1.25;min-width:0}
 .post__who b{font-weight:650;font-size:1.02rem}
 .post__who span{font-size:.98rem;color:var(--ink-mute)}
@@ -781,16 +792,13 @@ dialog{color:var(--cream)}
 @media (orientation:portrait) and (max-width:700px){.cine video::cue{font-size:15px;line-height:1.25}}
 @media (max-width:760px){.cine__bar>span:first-child{display:none}.cine__bar{justify-content:flex-end}}
 @media (max-width:380px){.cine__bar .lb__tool{width:46px;padding:0;justify-content:center}.cine__bar .lb__tool span{display:none}}
-@media (max-width:340px){.lb__tabs{font-size:.76rem}.lb__tabs button{padding:0 8px}}
 
 .lb{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:rgba(10,1,16,.97)}
 .lb::backdrop{background:rgba(10,1,16,.97)}
 .lb[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;animation:fadeIn .3s ease;overflow:hidden}
 .lb>*{min-width:0}
 .lb__bar{display:flex;align-items:center;gap:10px 14px;padding:10px var(--gut)}
-.lb__tabs{display:inline-flex;border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1.5px rgba(251,241,228,.34);font-size:.9rem;font-weight:650;flex:none}
-.lb__tabs button{min-height:40px;padding:0 15px;border-radius:999px;color:var(--cream-soft);white-space:nowrap}
-.lb__tabs button[aria-pressed="true"]{background:var(--cream);color:var(--ink)}
+.lb__title{font-size:.92rem;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--peach);white-space:nowrap;flex:none}
 .lb__count{color:var(--cream-soft);font-size:.98rem;margin-right:auto;white-space:nowrap}
 .lb__tools{display:flex;align-items:center;gap:8px;flex:none}
 .lb__tool{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(251,241,228,.4);font-size:.9rem;font-weight:650;letter-spacing:0;text-transform:none;color:var(--cream);transition:background-color .2s}
@@ -800,9 +808,8 @@ dialog{color:var(--cream)}
 @media (max-width:700px){
   .lb__bar{flex-wrap:wrap;padding-inline:14px;position:relative;padding-right:70px}
   .lb__bar>.x{position:absolute;right:14px;top:10px}
-  .lb__tabs{min-width:0;flex:0 1 auto}
   .lb__bar::after{content:"";flex-basis:100%;height:0;order:3}
-  .lb__tabs{order:1;margin-right:auto;font-size:.84rem}.lb__tabs button{padding:0 12px}
+  .lb__title{order:1;margin-right:auto;font-size:.84rem;line-height:40px}
   .lb__bar>.x{order:2}.lb__count{order:4}.lb__tools{order:5}
 }
 .lb__stage{--pad:clamp(8px,5vw,80px);position:relative;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom}
@@ -899,7 +906,7 @@ dialog{color:var(--cream)}
 :is(.calm,.no-js) .m__pic img{opacity:1;scale:1}
 :is(.calm,.no-js) .origins__bar i{transform:scaleX(1)}
 :is(.calm,.no-js) .route .rt-main{stroke-dashoffset:0}
-:is(.calm,.no-js) .hero__portal video{display:none}
+:is(.calm,.no-js) .hero__portal .slide{animation:none}
 :is(.calm,.no-js) .hud{display:none}
 @media (min-width:1000px){:is(.calm,.no-js) .night__layout{grid-template-columns:minmax(0,1fr)}}
 .no-js [data-calm-toggle]{display:none!important}
@@ -964,7 +971,6 @@ html.calm-auto .hero__calm{display:none}
 
 /* Große Schrift auf dem Handy: Aufkleber und Album-Umschalter wachsen nicht über ihr Motiv hinaus */
 @media (max-width:640px){.sticker{top:19%;font-size:min(.78rem,3.4vw)}}
-@media (max-width:560px){.lb__tabs{font-size:min(.84rem,3.5vw)}.lb__tabs button{padding:0 min(12px,2.8vw)}}
 .glance__picslabel{font-size:.88rem}
 /* Line-up auf dem Handy: Namen über die volle Breite */
 @media (max-width:640px){
@@ -1049,6 +1055,32 @@ html[lang="en"] .v2__tr{display:none}
 .foot__storypics a:not(.btn){width:92px}
 @media (max-width:420px){.foot__storypics a:not(.btn){width:calc((100% - 24px)/3)}.foot__storypics .btn{margin-left:0}}
 
+
+/* ---------- Nur Kerstins Fotos: was dafür neu ist ---------- */
+/* Film-Bühne: der Knopf ist ein Link (ohne JavaScript führt er zur Filmdatei); darunter steht, was im Hintergrund zu sehen ist */
+a.film__play{text-decoration:none}
+.film__bg{font-size:.9rem;color:var(--cream-soft);text-shadow:0 1px 10px rgba(16,1,25,.95);max-width:34em;text-wrap:balance}
+/* Plattenhülle von Vol. II: Lochcover ohne Foto, in der Mitte das Etikett als Abspielknopf für den Film */
+.sleeve--cut .sleeve__cover{background:linear-gradient(150deg,#FD0D91 0%,#C40A78 46%,#7A1583 100%);color:#fff}
+.sleeve--cut .sleeve__cover::before{background:radial-gradient(circle at 50% 41%,transparent 0 23.6%,rgba(26,3,44,.28) 24% 24.8%,transparent 25.2%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(180deg,rgba(26,3,44,.34) 0%,transparent 30%,transparent 60%,rgba(26,3,44,.5) 100%)}
+.sleeve--cut .sleeve__cat span:last-child,.sleeve--cut .sleeve__title small{color:var(--peach)}
+.sleeve__play{position:absolute;left:50%;top:41%;width:30%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;color:var(--ink);text-decoration:none;background:radial-gradient(circle,var(--peach) 0 62%,#F6B94C 63% 100%);box-shadow:0 0 0 10px #190828,0 0 0 11px rgba(255,255,255,.22),0 18px 34px -14px rgba(0,0,0,.7);transition:scale .35s var(--ease-out);z-index:1}
+.sleeve__play:hover{scale:1.06}
+.sleeve__play svg{width:36%;height:36%;margin-left:6%}
+/* Gastgeberin und Team: Fotos der Premiere im Rahmen */
+.host__pic .frame{background:#241a4d}
+.host__pic .frame button,.host__film button{display:block;width:100%;height:100%;cursor:zoom-in}
+.host__pic .frame img{object-position:67% 50%}
+.host__film img{object-position:50% 30%}
+.host__cap{margin-top:52px;font-size:.98rem;color:var(--ink-soft)}
+.host__cap time{font-family:var(--font-display);font-weight:650;font-variation-settings:"SOFT" 100,"opsz" 30;color:var(--pink-ink);font-variant-numeric:tabular-nums lining-nums;margin-right:.3em}
+.host__pic{margin-bottom:0}
+.team__pics button{aspect-ratio:4/3}
+.team__pics figure:first-child img{object-position:50% 10%}
+.team__pics figcaption time{font-family:var(--font-display);font-weight:650;font-variation-settings:"SOFT" 100,"opsz" 30;color:var(--pink-ink);font-variant-numeric:tabular-nums lining-nums;margin-right:.3em}
+/* Vol. II ohne Bilderreihen: der Abschnitt ist kurz */
+.vol2{padding-bottom:clamp(56px,9vh,110px)}
+.vol2 .sec__head{margin-bottom:clamp(26px,4vh,44px)}
 
 /* ---------- Druck: „Das Wichtigste“ als ruhiges Programmblatt ---------- */
 .print-only{display:none}

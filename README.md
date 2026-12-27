@@ -1,9 +1,21 @@
-# Soul meets Heide – Website
+# Website von Soul meets Heide
 
-Statische Website für „Soul meets Heide – Lüneburgs Soul Night“. Kein Framework, kein Build-Server nötig:
-reines HTML, CSS und JavaScript, Schriften, Fotos und Film liegen im Projekt.
+Statische Website für „Soul meets Heide“, Lüneburgs Soul Night. Sie kommt ohne Framework und ohne Build-Server aus:
+HTML, CSS und JavaScript, dazu Schriften, Fotos und der Film, die alle im Projekt liegen.
 
 **Vorschau:** https://ddaehling.github.io/soul-meets-heide/
+
+## Zwei feste Regeln
+
+**1. Fotos: nur Kerstins Auswahl.** Auf der Seite sind ausschließlich die 32 Fotos der Premiere zu sehen, die Kerstin ausgewählt hat
+(Fotograf: Thomas Laukat). Es gibt keine Standbilder aus dem Film, kein Porträt und keine anderen Bilder, auch nicht im Vorschaubild für
+geteilte Links und nicht in den Story-Bildern. Der Film von Vol. II läuft als Film, wenn jemand ihn startet.
+Ein neues Foto kommt nur dazu, wenn Kerstin es freigibt: Datei in den Fotoordner legen, in `tools/images.py` eintragen,
+`python3 tools/images.py <Fotoordner>` ausführen, dann Bildunterschrift und Bildbeschreibung in `tools/build.py` (`CAP`) ergänzen.
+
+**2. Text: Deutsch, und so, wie Kerstin und ihr Team reden.** Die Seite ist deutsch und startet immer deutsch, auch in einem Browser, der auf
+Englisch eingestellt ist. Die englische Fassung gibt es nur über den Schalter „EN“ (oder `?lang=en`). Wie die Texte geschrieben sind, steht
+unter „Schreibregeln“.
 
 ## Aufbau
 
@@ -11,66 +23,87 @@ reines HTML, CSS und JavaScript, Schriften, Fotos und Film liegen im Projekt.
 |---|---|
 | `site/` | die fertige Seite (wird veröffentlicht) |
 | `site/assets/css/main.css` | Gestaltung |
-| `site/assets/js/main.js` | Interaktion (Hero, Uhr im Zeitstrahl, Film, Galerie, Sprache, Ticketshop) |
-| `src/event.json` | **Stand der nächsten Ausgabe** – Termin, Ort, Line-up, Vorverkauf an/aus |
-| `src/news.json` | **Beiträge aus der Facebook-Gruppe** für den News-Bereich |
+| `site/assets/js/main.js` | Interaktion (Startbild, Uhr im Zeitstrahl, Film, Galerie, Sprache, Ticketshop) |
+| `src/event.json` | **Stand der nächsten Ausgabe**: Termin, Ort, Line-up, Vorverkauf an oder aus |
+| `src/news.json` | **Kerstins Beiträge aus der Facebook-Gruppe** für den Abschnitt „Neues“ |
 | `src/images.json`, `src/logo_data.json` | werden von den Werkzeugen erzeugt |
-| `tools/build.py` | baut `site/index.html`, `impressum.html`, `datenschutz.html`, `404.html`, den News-Feed `feed.xml` und das Kalender-Abo `soul-meets-heide.ics` (alle Texte Deutsch/Englisch stehen dort) |
-| `tools/images.py` | erzeugt die Web-Bildgrößen aus den Originalfotos |
+| `tools/build.py` | baut `site/index.html`, `impressum.html`, `datenschutz.html`, `404.html`, den Feed `feed.xml` und das Kalender-Abo `soul-meets-heide.ics`. Alle Texte stehen dort, jeweils deutsch und englisch |
+| `tools/images.py` | erzeugt die Web-Bildgrößen aus Kerstins Fotos |
 | `tools/build_logo.py` | baut die Logo-Dateien aus dem nachgezeichneten Entwurf |
-| `tools/story.mjs` | erzeugt die drei Hochkant-Bilder „Für deine Story“ (braucht Node, `playwright-core` und Chrome; nur nötig, wenn sich die Motive ändern) |
+| `tools/story.mjs` | erzeugt die drei Bilder „Für eure Story“ und das Vorschaubild für geteilte Links (braucht Node, `playwright-core` und Chrome; nur nötig, wenn sich die Motive ändern) |
+
+## Schreibregeln
+
+Es spricht das Team („wir“), angesprochen werden die Gäste mit „ihr“, so wie Kerstin in der Facebook-Gruppe schreibt.
+Über Kerstin steht in der dritten Person nur, was belegt ist. Was sie selbst gesagt hat, steht wörtlich und mit Quelle da.
+
+1. **Sagen, was ist.** Namen, Zahlen, Uhrzeiten, Orte. Was noch nicht feststeht, steht genau so da: „steht noch nicht fest“.
+2. **Jede Angabe einmal**, an der Stelle, an der man sie sucht.
+3. **Überschriften benennen den Inhalt** („Anreise, Hotel und Bus“). Slogans gibt es nicht.
+4. **Die großen Sätze gehören den Gästen und Künstlern.** Zitate stehen wörtlich da und werden nicht geglättet.
+5. **Verben statt Hauptwörter.** Ein Satz darf mit der Zeit oder dem Ort anfangen („Um 20 Uhr fuhr der Bus am Hotel ab“).
+6. **Knöpfe sagen, was passiert** („Film ansehen“, „Tickets kaufen“). Bildunterschriften sagen, was auf dem Foto zu sehen ist.
+7. **Weglassen:** Dreierlisten nur für den Klang; „nicht X, sondern Y“ und „mehr als nur“; Stakkato („Anreisen. Ankommen. Ausschlafen.“);
+   Fragen, die sich gleich selbst beantworten; Schlusssätze mit Moral; Wertungswörter wie „unvergesslich“, „einzigartig“, „besonders“;
+   Sätze, die sagen, wie sich jemand fühlen wird; denselben Gedanken zweimal.
+8. **Gedankenstrich und Doppelpunkt** stehen nur, wo sie gebraucht werden: vor einer Aufzählung, einem Zitat, einer Adresse.
+9. **Zwei Prüffragen:** Würde Kerstin den Satz so am Telefon sagen? Könnte er genauso auf der Seite einer anderen Party stehen? Dann fliegt er raus.
+10. **Englisch** ist eine schlichte Übersetzung des deutschen Textes, mit kurzen Erklärungen für Gäste aus dem Ausland (Meilen, „the main station“).
+
+Diese Regeln stammen aus einer Recherche dazu, woran Leserinnen und Leser maschinell geschriebene Texte erkennen
+(Studien zu deutschen und englischen Texten, die Hinweise der Wikipedia, Listen von Lektorinnen und Textern).
 
 ## Häufige Änderungen
 
 **Vorverkauf starten:** in `src/event.json` unter `event` das Feld `state` auf `"onsale"` setzen und
 `date` (z. B. `"2027-10-16"`), `venue`, `city`, `doors`, `priceFrom`, `motto` und `lineup` füllen.
 Zum Line-up gehören `live` (Act), `feat` (Namen hinter „feat.“), `djs` (Liste), `about_de` / `about_en` (ein, zwei Sätze zum Act),
-`cover` (Bild für die Plattenhülle), `coverPos` (Bildausschnitt, z. B. `"69% 50%"`) und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff}`).
-`priceNote_de` / `priceNote_en` setzen einen kurzen Zusatz hinter den Preis (z. B. „Early Bird bis 31. Mai“). Was fehlt, wird einfach weggelassen.
+`cover` (Foto für die Plattenhülle, nur aus Kerstins Auswahl; ohne Foto bleibt die Hülle weiß), `coverPos` (Bildausschnitt, z. B. `"69% 50%"`)
+und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff}`).
+`priceNote_de` / `priceNote_en` setzen einen kurzen Zusatz hinter den Preis (z. B. „Early Bird bis 31. Mai“). Was fehlt, wird weggelassen.
 Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 
 **Vorverkaufsstart ankündigen:** `event.presaleStart` (z. B. `"2027-05-01"`) trägt den Tag in das Kalender-Abo und den RSS-Feed ein.
 
-**Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch auf der Kontaktkarte, beim Kartenkauf
-und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
+**Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch im Überblick, auf der Kontaktkarte,
+beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**„Sag mir Bescheid“ (Termin-Nachricht):** Der Knopf öffnet ein Fenster mit zwei Wegen, je ein Knopf: die fertig geschriebene E-Mail an
-Kerstin und das Kalender-Abo. Die E-Mail steht auf jedem Gerät zuerst (sie ist der Weg, der wirklich Bescheid gibt; der Kalender
-meldet sich nicht von selbst). Alles Weitere
-(Gmail, Outlook.com, Adresse und Text kopieren, Abo-Adresse für andere Kalender, Instagram, Facebook-Gruppe, RSS, Telefonnummer) liegt
-unter „Andere Wege und Hilfe“.
+**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit zwei Wegen. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie
+wirklich Bescheid gibt. Danach kommt das Kalender-Abo, das sich nicht von selbst meldet. Alles Weitere (Gmail, Outlook.com, Adresse und
+Text kopieren, Abo-Adresse für andere Kalender, Instagram, Facebook-Gruppe, RSS, Telefonnummer) liegt unter „Andere Wege und Hilfe“.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
-  (nimmt JSON per POST an: `email`, `lang` und `future` – `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
+  (nimmt JSON per POST an: `email`, `lang` und `future`; `future` ist `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
   So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
-  zuerst über einen Link bestätigt wird; nur so lassen, wenn der Dienst das auch tut.
-- **WhatsApp:** `alert.whatsapp` mit einer Nummer samt Ländervorwahl blendet zusätzlich „Per WhatsApp“ ein. Nur eintragen, wenn Anfragen auf
-  diesem Weg erwünscht sind.
+  zuerst über einen Link bestätigt wird. Das nur so lassen, wenn der Dienst es auch tut.
+- **WhatsApp:** `alert.whatsapp` mit einer Nummer samt Ländervorwahl blendet zusätzlich „Per WhatsApp“ ein. Nur eintragen, wenn Kerstin
+  Anfragen auf diesem Weg bekommen möchte.
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
-automatisch bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
+bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
 
 **Team, Film und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
-`team.film` nennt, wer den Aftermovie gedreht hat (solange leer, entfällt die Zeile), `history.vol1DJs` (Liste) die DJs der Premiere
-im Line-up (solange leer, steht dort „Ausgewählte DJs der deutschen Soul-Szene“). Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
+`team.film` nennt, wer den Aftermovie gedreht hat (solange das Feld leer ist, fehlt die Zeile), `history.vol1DJs` (Liste) die DJs der Premiere
+im Line-up (solange die Liste leer ist, steht dort „aus der deutschen Soul-Szene“). Bitte nur Namen eintragen, deren Trägerinnen und Träger
+einverstanden sind.
 
-**Anreise & Hotel:** Solange Vol. III offen ist, steht oben ein Kasten „Vol. III · noch offen“, darunter „So war es bisher“. Auf jeder Karte
-steht vorn, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. III). Sobald Ort, Hotel und Zeiten feststehen, die Karten in `tools/build.py`
-(Abschnitt „ANREISE & HOTEL“) auf den neuen Stand bringen.
+**Anreise & Hotel:** Solange Vol. III offen ist, steht oben ein Kasten mit allem, was noch nicht feststeht, darunter „So war es bei Vol. II“.
+Vorn auf jeder Karte steht, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. III). Sobald Ort, Hotel und Zeiten feststehen, die Karten in
+`tools/build.py` (Abschnitt „ANREISE & HOTEL“) auf den neuen Stand bringen.
 
-**Film und Clips:** Handys laden den Film in einer kleinen Fassung (`film-480.mp4`, rund 13 MB), sonst `film-720.mp4` oder `film-1080.mp4`.
-`site.clipSeconds` ist die Länge des Story-Clips (`hero-loop-p.mp4`) für den Text im Fuß.
+**Film:** Handys laden den Film in einer kleinen Fassung (`film-480.mp4`, rund 13 MB), sonst `film-720.mp4` oder `film-1080.mp4`.
+Vom Film gibt es auf der Seite kein Standbild. Hinter dem Film-Knopf im Startbild stehen Fotos der Premiere, und das steht dort auch.
 
-**Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst statt nur den Link.
+**Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst statt nur den Link.
 **Bitte mit dem Fotografen abstimmen**; `false` schaltet beides ab.
 
-**Preis-Orientierung:** `history.vol2EarlyBird` in `src/event.json` (zurzeit 49 – **bitte prüfen**, die Zahl stammt nur aus einer
+**Preis zur Orientierung:** `history.vol2EarlyBird` in `src/event.json` (zurzeit 49, **bitte prüfen**: die Zahl stammt nur aus einer
 privaten Kleinanzeige). Auf `null` setzen, um den Satz von der Seite zu nehmen.
 
-**Neuer Beitrag im News-Bereich:** in `src/news.json` oben in `posts` einen Eintrag ergänzen
-(Datum, deutscher und englischer Text, Link zum Facebook-Beitrag).
+**Neuer Beitrag unter „Neues“:** in `src/news.json` oben in `posts` einen Eintrag ergänzen
+(Datum, Kerstins Text im Wortlaut, englische Übersetzung, Link zum Facebook-Beitrag).
 
-**Danach:** `python3 tools/build.py` ausführen und die Änderung zu GitHub pushen –
-oder die JSON-Datei direkt auf github.com bearbeiten: die Seite wird dann automatisch neu gebaut und veröffentlicht.
+**Danach:** `python3 tools/build.py` ausführen und die Änderung zu GitHub pushen. Man kann die JSON-Datei auch direkt auf github.com
+bearbeiten, dann wird die Seite von selbst neu gebaut und veröffentlicht.
 
 ## Lokal ansehen
 
@@ -81,22 +114,27 @@ python3 -m http.server 8765 --directory site
 
 ## Hinweise
 
-- **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Eventim-Light-Shop
-  wird bei jedem Besuch erst nach Klick geladen; Facebook-Beiträge sind als Text gespiegelt (Facebook bietet für Gruppen keine Einbettung an).
-- **Bewegung anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und in der Fußzeile. Bei „Bewegung reduzieren“
-  im Gerät ist sie automatisch angehalten. Dann wächst die Scheibe nicht, der Film steht als ruhiger Block darunter, Lichtflecken und
-  Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle Lichtwechsel).
-- **Direktlinks:** `?film=1` öffnet den Film, `?bild=a-2119b` ein Foto, `?alarm=1` das Fenster „Sag mir Bescheid“, `?calm=1` hält die Bewegung an,
-  `?preview=onsale` zeigt den Vorverkauf, `?preview=signup` das Fenster mit Eingabefeld.
-- **Auf dem Handy** ist die Seite kürzer: Der Zeitstrahl zeigt eine feste Auswahl von acht Fotos (alle 32 stehen in der Galerie), die Bilder
-  eines Vol.-II-Kapitels liegen nebeneinander zum Wischen, die Fragen unter „Was dich erwartet“ und die Wege unter „Anreise“ klappen auf,
-  das Inhaltsverzeichnis entfällt (es steht im Menü). Nur die Stimmen haben noch „Mehr Stimmen lesen“. Am Rechner ist alles offen.
-- **Zeitstrahl:** Die Fotos stehen in der Reihenfolge ihrer Aufnahme (`ROWS` in `tools/build.py`; der Bau bricht ab, wenn die Reihenfolge nicht stimmt).
-  Die Uhr zeigt immer die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
-- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt drei ruhige Seiten mit Überblick, Anreise, Kontakt (mit Telefonnummer) und Kartenkauf aus (Schrift mindestens 9,5 Punkt). Der Knopf steht im Überblick und bei der Anreise.
-- **Rechtstexte:** Impressum und Datenschutz liegen jetzt auf der Seite selbst (`tools/build.py`). Die Datenschutzerklärung beschreibt
-  genau diesen Aufbau (keine Cookies, kein Tracking) – **bitte vor dem Livegang rechtlich prüfen lassen**.
-- **Sprache:** Deutsch und Englisch; die Seite wählt nach Browsersprache, umschaltbar oben rechts (`?lang=en` erzwingt Englisch).
+- **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Shop von Eventim Light wird bei jedem Besuch erst
+  nach einem Klick geladen. Die Facebook-Beiträge stehen als Text auf der Seite, weil Facebook für Gruppen keine Einbettung anbietet.
+- **Startbild:** Im runden Fenster wechseln sich Fotos der Premiere ab (zuerst das Neonschild, dann Tanzfläche, DJ-Pult und noch einmal
+  die Tanzfläche). Beim Scrollen öffnet sich die Platte zur Film-Bühne. Das Neonschild blendet dabei aus, damit hinter dem Filmtitel keine
+  Schrift steht.
+- **Animationen anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
+  eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block
+  darunter, Lichtflecken und Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle
+  Lichtwechsel).
+- **Direktlinks:** `?film=1` öffnet den Film, `?bild=2119b` ein Foto, `?alarm=1` das Fenster „Sagt mir Bescheid“, `?calm=1` hält die
+  Animationen an, `?lang=en` zeigt die englische Fassung, `?preview=onsale` den Vorverkauf, `?preview=signup` das Fenster mit Eingabefeld.
+- **Auf dem Handy** ist die Seite kürzer: Der Zeitstrahl zeigt eine feste Auswahl der Fotos (alle 32 stehen in der Galerie), die Fragen
+  unter „Was euch erwartet“ und die Wege unter „Anreise“ klappen auf, das Inhaltsverzeichnis entfällt (es steht im Menü). Nur die Stimmen
+  haben „Mehr Stimmen lesen“. Am Rechner ist alles offen.
+- **Zeitstrahl:** Die Fotos stehen in der Reihenfolge ihrer Aufnahme (`ROWS` in `tools/build.py`; der Bau bricht ab, wenn die Reihenfolge
+  nicht stimmt). Die Uhr zeigt die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
+- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt drei Seiten mit Überblick, Anreise, Kontakt und Kartenkauf aus
+  (Schrift mindestens 9,5 Punkt). Der Knopf steht im Überblick und bei der Anreise.
+- **Rechtstexte:** Impressum und Datenschutz liegen auf der Seite selbst (`tools/build.py`). Die Datenschutzerklärung beschreibt genau
+  diesen Aufbau (keine Cookies, kein Tracking). **Bitte vor dem Livegang rechtlich prüfen lassen.**
 - **Suchmaschinen:** Solange die Seite als Vorschau läuft, ist sie auf „noindex“ gestellt (`src/event.json` → `site.noindex`).
-- **Fotos:** Thomas Laukat (lauk.at). Die Ausschnitte lassen das alte Logo-Wasserzeichen der Originale bewusst weg.
+- **Fotos:** Thomas Laukat (lauk.at). Die Originale tragen einen weißen Rand und unten rechts das bisherige Logo; die Seite zeigt Ausschnitte
+  ohne beides und nennt den Fotografen im Text.
 - **Schriften:** Fraunces und Archivo, beide unter der SIL Open Font License (Lizenztexte in `site/assets/fonts/`).

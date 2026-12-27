@@ -1,6 +1,7 @@
-/* Soul meets Heide — Interaktion. Kein Framework, keine Fremdserver.
-   Bausteine: Zustand · Sprache · Bewegung anhalten · Messen · Hero-Portal · Kopfzeile · Zeitstrahl-Uhr ·
-              Lichtflecken · Film · Galerie · Menü · Termin-Alarm · Teilen · Tickets · Kleinigkeiten */
+/* Soul meets Heide: Interaktion. Kein Framework, keine Fremdserver.
+   Bausteine: Zustand, Sprache, Animationen anhalten, Messen, Hero-Portal, Kopfzeile, Zeitstrahl-Uhr,
+              Lichtflecken, Film, Galerie, Menü, Bescheid-Fenster, Teilen, Tickets, Kleinigkeiten.
+   Die Seite ist deutsch. Englisch gibt es nur, wenn jemand es über den Schalter „EN“ (oder ?lang=en) wählt. */
 (() => {
   'use strict';
   const doc = document, root = doc.documentElement;
@@ -19,7 +20,7 @@
   const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
-  /* ---------- Zustand der Ausgabe (Termin folgt / Vorverkauf) ---------- */
+  /* ---------- Zustand der Ausgabe (noch kein Termin / Vorverkauf / ausverkauft) ---------- */
   const CFG = JSON.parse($('#smh-config').textContent);
   let ev = CFG.event;
   if (params.get('preview') === 'onsale') { ev = Object.assign({}, CFG.event, CFG.preview); root.dataset.preview = '1'; }
@@ -28,7 +29,7 @@
   /* ---------- Elemente ---------- */
   const head = $('.head'), menu = $('#menu'), toastEl = $('.toast');
   const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content'), $('.hero__calm--corner')];
-  const heroVideo = $('.hero__portal video'), heroPoster = $('.hero__portal img');
+  const portal = $('.hero__portal'), heroPoster = $('.hero__portal .slide--first');
   const cine = $('#cine'), cineVideo = $('video', cine), lb = $('#lb'), sheet = $('#alarm');
   const dialogs = [sheet, lb, cine, menu];
   const openDialog = () => dialogs.find(d => d.open) || null;
@@ -40,7 +41,7 @@
   const quietEls = $$('.glance, .expect, .lineup, .night, .vol2');
   const dawn = $('.dawn'), sun = $('.dawn__sun'), ticket = $('.ticket');
 
-  let lang = params.get('lang') || store.get('smh-lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+  let lang = params.get('lang') || store.get('smh-lang') || 'de';      /* Deutsch, solange niemand Englisch gewählt hat (die Browsersprache entscheidet nicht) */
   if (lang !== 'en') lang = 'de';
   const savedCalm = store.get('smh-calm');
   let calm = params.get('calm') === '1' || savedCalm === '1' || (savedCalm === null && RMQ.matches);
@@ -77,13 +78,13 @@
     const lu = ev.lineup || {};
     const map = {
       edition: ev.edition, cat: 'SMH-' + n, num: n,
-      'date-long': ev.date ? fmtDate(ev.date) : L('Termin folgt', 'Date to be announced'),
-      'date-short': ev.date ? fmtDate(ev.date, 'short') : L('Termin folgt', 'Date TBA'),
-      venue: ev.venue || L('Ort folgt', 'Venue TBA'),
+      'date-long': ev.date ? fmtDate(ev.date) : L('noch kein Termin', 'no date yet'),
+      'date-short': ev.date ? fmtDate(ev.date, 'short') : L('noch offen', 'TBC'),
+      venue: ev.venue || L('noch offen', 'TBC'),
       city: ev.city || '',
       doors: ev.doors ? L(ev.doors + ' Uhr', ev.doors) : '',
       price: ev.priceFrom ? L('ab ' + ev.priceFrom + ' €', 'from €' + ev.priceFrom) : '',
-      'tix-cta': ev.priceFrom ? L('Tickets ab ' + ev.priceFrom + ' €', 'Tickets from €' + ev.priceFrom) : L('Tickets sichern', 'Get tickets'),
+      'tix-cta': ev.priceFrom ? L('Tickets ab ' + ev.priceFrom + ' €', 'Tickets from €' + ev.priceFrom) : L('Tickets kaufen', 'Buy tickets'),
       live: (ev.lineup && ev.lineup.live || []).join(' · '),
       djs: (ev.lineup && ev.lineup.djs || []).join(' · '),
       motto: ev.motto || '',
@@ -93,7 +94,7 @@
     };
     if (ev.date) {
       const days = Math.ceil((new Date(ev.date + 'T20:00:00') - Date.now()) / 864e5);
-      map.countdown = days > 1 ? L('Noch ' + days + ' Tage.', days + ' days to go.') : days === 1 ? L('Morgen!', 'Tomorrow!') : days === 0 ? L('Heute Nacht!', 'Tonight!') : '';
+      map.countdown = days > 1 ? L('Noch ' + days + ' Tage.', days + ' days to go.') : days === 1 ? L('Morgen ist es so weit.', 'It is tomorrow.') : days === 0 ? L('Heute Abend.', 'Tonight.') : '';
     } else map.countdown = '';
     $$('[data-bind]').forEach(el => {
       const v = map[el.dataset.bind]; if (v === undefined) return;
@@ -153,7 +154,7 @@
     needsMeasure = false; dirty = true;
   }
 
-  /* ---------- Hero: die Platte öffnet sich zum Film ---------- */
+  /* ---------- Hero: die Platte öffnet sich zur Film-Bühne (im Hintergrund Fotos der Premiere) ---------- */
   let heroP = 0, heroPe = 0;
   function updateHero(y) {
     const p = calm ? 0 : clamp((y - M.heroTop) / M.heroLen);
@@ -181,24 +182,27 @@
     if (film._live !== live) { film._live = live; film.classList.toggle('is-live', live); film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
   }
 
-  /* Hero-Film: quer oder hochkant, nur wenn sichtbar und Bewegung erwünscht */
-  const portraitMQ = matchMedia('not all and (min-aspect-ratio: 4/5)');
+  /* Hero-Fotos: das erste lädt sofort, die übrigen erst nach dem Laden der Seite. Der Wechsel beginnt, wenn alle da sind.
+     Sind die Animationen angehalten oder ist der Datensparmodus an, bleibt es beim ersten Foto. */
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  let heroVisible = true;
-  function playHero() {
-    if (!heroVideo || calm || saveData || !heroVisible || cine.open || doc.hidden) return;
-    const want = heroVideo.dataset[portraitMQ.matches ? 'port' : 'land'];
-    if (heroVideo.dataset.cur !== want) { heroVideo.dataset.cur = want; heroVideo.classList.remove('is-on'); heroVideo.src = want; }
-    const p = heroVideo.play(); if (p && p.catch) p.catch(() => {});
-  }
-  function pauseHero() { if (heroVideo && !heroVideo.paused) heroVideo.pause(); }
-  if (heroVideo) {
-    heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-on'));
-    const onMQ = () => { needsMeasure = true; playHero(); };
-    if (portraitMQ.addEventListener) portraitMQ.addEventListener('change', onMQ); else if (portraitMQ.addListener) portraitMQ.addListener(onMQ);
+  function loadSlides() {
+    if (!portal || portal._asked || calm) return;
+    portal._asked = true;
+    const base = $('.slide--base', portal);
+    if (base) { base.addEventListener('load', () => portal.classList.add('has-base'), { once: true }); base.srcset = base.dataset.srcset; base.src = base.dataset.src; }
+    if (saveData) return;
+    const rest = $$('.slide[data-srcset]:not(.slide--base)', portal);
+    let left = rest.length, ok = true;
+    if (!left) return;
+    const done = () => { if (--left === 0 && ok) portal.classList.add('is-show'); };
+    rest.forEach(im => {
+      im.addEventListener('load', done, { once: true });
+      im.addEventListener('error', () => { ok = false; done(); }, { once: true });
+      im.srcset = im.dataset.srcset; im.src = im.dataset.src;
+    });
   }
 
-  /* ---------- Bewegung anhalten (ruhige Darstellung) ---------- */
+  /* ---------- Animationen anhalten (ruhige Darstellung) ---------- */
   function setCalm(on, silent) {
     /* Stelle auf der Seite halten: der Hero ist in der ruhigen Ansicht kürzer */
     const ref = zoneEls.find(el => el !== hero && el.offsetHeight > 0 && el.getBoundingClientRect().bottom > 80);
@@ -207,7 +211,6 @@
     calm = on; root.classList.toggle('calm', calm);
     $$('[data-calm-toggle]').forEach(b => b.setAttribute('aria-pressed', String(calm)));
     if (calm) {
-      pauseHero();
       if (sun) sun.style.transform = '';
       stage.style.setProperty('--mx', '0'); stage.style.setProperty('--my', '0');
       if (ticket) ['--rx', '--ry'].forEach(k => ticket.style.setProperty(k, '0deg'));
@@ -218,10 +221,10 @@
       if (inHero) scrollTo({ top: 0, behavior: 'instant' });
       else if (ref) scrollTo({ top: scrollY + ref.getBoundingClientRect().top - before, behavior: 'instant' });
       store.set('smh-calm', calm ? '1' : '0');
-      toast(calm ? L('Bewegung ist angehalten.', 'Motion is paused.') : L('Bewegung läuft wieder.', 'Motion is back on.'));
+      toast(calm ? L('Die Animationen sind angehalten.', 'Animations are paused.') : L('Die Animationen laufen wieder.', 'Animations are back on.'));
     }
     clockState.minute = -1; dirty = true;
-    if (!calm) playHero();
+    if (!calm) loadSlides();
   }
   doc.addEventListener('click', e => { if (e.target.closest('[data-calm-toggle]')) setCalm(!calm); });
 
@@ -374,11 +377,10 @@
     $$('.reveal, .origins, .route').forEach(el => io.observe(el));
     /* Plattenhüllen: auf Touch-Geräten fährt die Platte heraus, sobald die Hülle im Bild ist */
     if (!FINE) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-play', e.isIntersecting)), { threshold: .75 }); $$('.sleeve').forEach(el => io2.observe(el)); }
-    new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; if (heroVisible) playHero(); else pauseHero(); }), { threshold: 0 }).observe(hero);
   } else $$('.reveal').forEach(el => el.classList.add('is-in'));
-  doc.addEventListener('visibilitychange', () => { dirty = true; if (doc.hidden) pauseHero(); else playHero(); });
+  doc.addEventListener('visibilitychange', () => { dirty = true; });
 
-  /* ---------- „Mehr zeigen“ auf dem Handy: Zeitstrahl, Vol. II, Stimmen ---------- */
+  /* ---------- „Mehr Stimmen lesen“ auf dem Handy ---------- */
   doc.addEventListener('click', e => {
     const b = e.target.closest('[data-more]'); if (!b) return;
     root.classList.add('more-' + b.dataset.more); measure(); dirty = true;
@@ -416,7 +418,7 @@
   }
   const cineWarn = $('.cine__warn', cine);
   function startFilm() { cineWarn.hidden = true; const p = cineVideo.play(); if (p && p.catch) p.catch(() => {}); }
-  /* ask = erst fragen: bei angehaltener Bewegung und bei Direktlinks startet der Film nicht von selbst */
+  /* ask = erst fragen: bei angehaltenen Animationen und bei Direktlinks startet der Film nicht von selbst */
   function openFilm(ask) {
     if (!cineVideo.getAttribute('src')) {
       /* Handys und Datensparmodus: kleine Fassung (rund 13 MB); große Bildschirme: 1080p; sonst 720p */
@@ -424,7 +426,7 @@
       cineVideo.src = cineVideo.dataset[side <= 520 || saveData ? 'xs' : side * (devicePixelRatio || 1) >= 1400 ? 'hd' : 'sd'];
     }
     const od = openDialog(); if (od && od !== cine) od.close();
-    pauseHero(); setTracks();
+    setTracks();
     if (!cine.open) cine.showModal();
     if (ask || calm) { cineWarn.hidden = false; $('[data-film-play]', cine).focus(); } else startFilm();
   }
@@ -442,46 +444,44 @@
   $('[data-film-play]', cine).addEventListener('click', startFilm);
   $('[data-film-full]', cine).addEventListener('click', filmFull);
   cineVideo.addEventListener('play', () => { cineWarn.hidden = true; });
-  cine.addEventListener('close', () => { cineVideo.pause(); playHero(); });
+  cine.addEventListener('close', () => { cineVideo.pause(); });
 
-  /* ---------- Galerie: zwei Alben, Übersicht, Wischen, Zoomen, Teilen ---------- */
-  const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb), lbCredit = $('.lb__credit', lb);
+  /* ---------- Galerie: die Fotos der Premiere. Übersicht, Wischen, Zoomen, Teilen ---------- */
+  const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb);
   const G = JSON.parse($('#smh-gallery').textContent);
-  let ga = 'a', gi = 0, built = '';
-  const gsrc = (al, it, w) => G[al].dir + it.id + '-' + w + '.webp';
+  let gi = 0, built = '';
+  const gsrc = (it, w) => G.dir + it.id + '-' + w + '.webp';
   const gcap = it => (lang === 'en' ? it.en : it.de);
   function buildAlbum() {
-    const items = G[ga].items; built = ga + lang;
+    built = lang;
     lbStrip.textContent = ''; lbGrid.textContent = '';
-    items.forEach((it, k) => {
-      const mk = () => { const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (it.t ? it.t + ' – ' : '') + gcap(it)); b.innerHTML = '<img loading="lazy" decoding="async" alt="" width="420" height="315" src="' + gsrc(ga, it, 420) + '">'; return b; };
+    G.items.forEach((it, k) => {
+      const mk = () => { const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.t + ', ' + L(it.ad, it.ae)); b.innerHTML = '<img loading="lazy" decoding="async" alt="" width="420" height="315" src="' + gsrc(it, 420) + '">'; return b; };
       const s = mk(); s.addEventListener('click', () => showPhoto(k)); lbStrip.append(s);
-      const g = mk(); if (it.t) { const sp = doc.createElement('span'); sp.textContent = it.t; g.append(sp); }
+      const g = mk(); const sp = doc.createElement('span'); sp.textContent = it.t; g.append(sp);
       g.addEventListener('click', () => { setGrid(false); showPhoto(k); }); lbGrid.append(g);
     });
-    $$('[data-album]', lb).forEach(t => t.setAttribute('aria-pressed', String(t.dataset.album === ga)));
   }
   function showPhoto(i) {
-    const items = G[ga].items; gi = (i + items.length) % items.length; const it = items[gi];
+    const items = G.items; gi = (i + items.length) % items.length; const it = items[gi];
     lbImg.removeAttribute('srcset');
     lbImg.width = it.w; lbImg.height = it.h;
     lbImg.sizes = '100vw';
-    lbImg.srcset = it.s.map(w => gsrc(ga, it, w) + ' ' + w + 'w').join(', ');
-    lbImg.src = gsrc(ga, it, it.s[Math.min(1, it.s.length - 1)]);
-    lbImg.alt = gcap(it);
+    lbImg.srcset = it.s.map(w => gsrc(it, w) + ' ' + w + 'w').join(', ');
+    lbImg.src = gsrc(it, it.s[Math.min(1, it.s.length - 1)]);
+    lbImg.alt = L(it.ad, it.ae);
     lbCap.textContent = '';
-    if (it.t) { const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm); }
-    lbCap.append(gcap(it));
+    const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm);
+    if (gcap(it)) lbCap.append(gcap(it));
     lbCount.textContent = (gi + 1) + ' / ' + items.length;
-    if (lbCredit) lbCredit.textContent = ga === 'a' ? L('Foto: Thomas Laukat', 'Photo: Thomas Laukat') : L('Bild aus dem Aftermovie von Vol. II', 'Picture from the Vol. II aftermovie');
     [lbStrip, lbGrid].forEach(box => Array.from(box.children).forEach((b, k) => { if (k === gi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }));
     const cur = lbStrip.children[gi]; if (cur && lbStrip.offsetWidth) lbStrip.scrollTo({ left: cur.offsetLeft - lbStrip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'instant' });
-    const nx = items[(gi + 1) % items.length]; new Image().src = gsrc(ga, nx, nx.s[Math.min(1, nx.s.length - 1)]);
+    const nx = items[(gi + 1) % items.length]; new Image().src = gsrc(nx, nx.s[Math.min(1, nx.s.length - 1)]);
     prepShare();
   }
-  /* Das Bild selbst teilen und speichern: als JPEG, im Browser aus dem angezeigten Bild erzeugt */
+  /* Das Foto selbst teilen und speichern: als JPEG, im Browser aus dem angezeigten Bild erzeugt */
   let shareFile = null, shareKey = '', prepT = 0;
-  function jpegOf(al, it) {
+  function jpegOf(it) {
     return new Promise((res, rej) => {
       const im = new Image();
       im.onload = () => {
@@ -491,46 +491,43 @@
           c.toBlob(b => (b ? res(new File([b], 'soul-meets-heide-' + it.id + '.jpg', { type: 'image/jpeg' })) : rej(new Error('blob'))), 'image/jpeg', .9);
         } catch (e) { rej(e); }
       };
-      im.onerror = rej; im.src = gsrc(al, it, it.s[0]);
+      im.onerror = rej; im.src = gsrc(it, it.s[0]);
     });
   }
   function prepShare() {
     clearTimeout(prepT); shareFile = null;
     if (FINE || !navigator.canShare || !lbSave) return;
-    const al = ga, it = G[ga].items[gi], key = al + it.id; shareKey = key;
-    prepT = setTimeout(() => jpegOf(al, it).then(f => { if (shareKey === key) shareFile = f; }, () => {}), 700);
+    const it = G.items[gi], key = it.id; shareKey = key;
+    prepT = setTimeout(() => jpegOf(it).then(f => { if (shareKey === key) shareFile = f; }, () => {}), 700);
   }
   function setGrid(on) {
     lb.classList.toggle('is-grid', on); lbGrid.hidden = !on; lbGridBtn.setAttribute('aria-pressed', String(on));
     if (on) { const cur = lbGrid.children[gi]; if (cur) { cur.scrollIntoView({ block: 'center', behavior: 'instant' }); cur.focus({ preventScroll: true }); } }
   }
-  function openLb(spec, grid) {
-    const k = spec.indexOf(':'), al = spec.slice(0, k), id = spec.slice(k + 1);
-    if (!G[al]) return;
-    ga = al; if (built !== ga + lang) buildAlbum();
+  function openLb(id, grid) {
+    if (built !== lang) buildAlbum();
     if (!lb.open) lb.showModal();
-    showPhoto(Math.max(0, G[ga].items.findIndex(g => g.id === id)));
+    showPhoto(Math.max(0, G.items.findIndex(g => g.id === id)));
     setGrid(!!grid);
   }
   doc.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLb(b.dataset.lb, b.hasAttribute('data-lb-grid-open')); });
-  $$('[data-album]', lb).forEach(t => t.addEventListener('click', () => { if (t.dataset.album === ga) return; ga = t.dataset.album; buildAlbum(); showPhoto(0); if (lb.classList.contains('is-grid')) lbGrid.scrollTop = 0; }));
   lbGridBtn.addEventListener('click', () => setGrid(!lb.classList.contains('is-grid')));
   $('.lb__nav--p', lb).addEventListener('click', () => showPhoto(gi - 1));
   $('.lb__nav--n', lb).addEventListener('click', () => showPhoto(gi + 1));
   lb.addEventListener('keydown', e => { if (lb.classList.contains('is-grid')) return; if (e.key === 'ArrowLeft') showPhoto(gi - 1); if (e.key === 'ArrowRight') showPhoto(gi + 1); });
   lbStage.addEventListener('click', e => { if (e.target === lbStage) lb.close(); });
   $('[data-lb-share]', lb).addEventListener('click', () => {
-    const it = G[ga].items[gi], data = { title: 'Soul meets Heide', text: gcap(it) + ' – Soul meets Heide', url: BASE + '?bild=' + ga + '-' + it.id };
-    if (shareFile && shareKey === ga + it.id && navigator.canShare({ files: [shareFile] }))
+    const it = G.items[gi], data = { title: 'Soul meets Heide', text: L('Foto von der Premiere, ' + it.t + ' Uhr. ', 'Photo from the first night, ' + it.t + '. ') + (gcap(it) ? gcap(it) + ' ' : '') + 'Soul meets Heide', url: BASE + '?bild=' + it.id };
+    if (shareFile && shareKey === it.id && navigator.canShare({ files: [shareFile] }))
       navigator.share({ files: [shareFile], title: data.title, text: data.text + ' ' + data.url }).catch(e => { if (!e || e.name !== 'AbortError') shareIt(data); });
     else shareIt(data);
   });
   if (lbSave) lbSave.addEventListener('click', () => {
-    jpegOf(ga, G[ga].items[gi]).then(f => {
+    jpegOf(G.items[gi]).then(f => {
       const a = doc.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; lb.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(u), 5000);
-      toast(L('Bild gespeichert – du findest es bei deinen Downloads.', 'Picture saved — you will find it in your downloads.'));
-    }, () => toast(L('Das Speichern hat nicht geklappt. Tipp: das Bild lange gedrückt halten.', 'Saving didn’t work. Tip: press and hold the picture.')));
+      toast(L('Das Foto ist gespeichert und liegt bei euren Downloads.', 'The photo is saved. You will find it in your downloads.'));
+    }, () => toast(L('Das Speichern hat nicht geklappt. Haltet das Foto stattdessen lange gedrückt.', 'Saving did not work. Press and hold the photo instead.')));
   });
   /* Wischen (ein Finger, nicht gezoomt) */
   const touches = new Set(); let sx = null, sy = 0, multi = false;
@@ -549,7 +546,7 @@
   $('.head__menu').addEventListener('click', () => menu.showModal());
   $$('a', menu).forEach(a => a.addEventListener('click', () => menu.close()));
 
-  /* ---------- Termin-Alarm ---------- */
+  /* ---------- Bescheid-Fenster ---------- */
   const aForm = $('[data-alarm-form]', sheet), aMail = $('[data-alarm-ways]', sheet), aDone = $('[data-alarm-done]', sheet);
   const endpoint = CFG.alert && CFG.alert.endpoint;
   const demoForm = !endpoint && params.get('preview') === 'signup';     /* zeigt das Eingabefeld, ohne etwas zu senden */
@@ -571,14 +568,14 @@
   aForm.addEventListener('submit', e => {
     e.preventDefault();
     const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('button', aForm), v = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = L('Bitte prüfe die E-Mail-Adresse.', 'Please check the email address.'); err.hidden = false; input.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = L('Bitte seht euch die E-Mail-Adresse noch einmal an.', 'Please check the email address.'); err.hidden = false; input.focus(); return; }
     err.hidden = true;
     const done = () => { $('.sheet__row', aForm).hidden = true; $$('label', aForm).forEach(l => { l.hidden = true; l.style.display = 'none'; }); $('.sheet__fine', aForm).hidden = true; $('.sheet__ok2', aForm).hidden = false; $('.sheet__demo', aForm).hidden = !demoForm; };
     if (demoForm) { done(); return; }
     btn.disabled = true;
-    fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ email: v, lang, future: !!(aForm.elements.future && aForm.elements.future.checked), subject: 'Termin-Alarm Soul meets Heide' }, CFG.alert.extraFields || {})) })
+    fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ email: v, lang, future: !!(aForm.elements.future && aForm.elements.future.checked), subject: 'Bitte Bescheid geben: Soul meets Heide' }, CFG.alert.extraFields || {})) })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); done(); })
-      .catch(() => { err.textContent = L('Das hat gerade nicht geklappt. Bitte nimm den Weg per E-Mail hier unten.', 'That didn’t work just now. Please use the email option below.'); err.hidden = false; aMail.hidden = false; })
+      .catch(() => { err.textContent = L('Das hat gerade nicht geklappt. Bitte nehmt die E-Mail hier unten.', 'That did not work just now. Please use the email below.'); err.hidden = false; aMail.hidden = false; })
       .then(() => { btn.disabled = false; });
   });
 
@@ -595,7 +592,7 @@
   }
   function shareIt(data) {
     const sep = data.text && data.text.indexOf('\n') >= 0 ? '\n' : ' ';
-    const copy = () => copyText((data.text ? data.text + sep : '') + data.url, L('Text und Link kopiert – jetzt in WhatsApp oder E-Mail einfügen.', 'Text and link copied — paste them into WhatsApp or an email.'));
+    const copy = () => copyText((data.text ? data.text + sep : '') + data.url, L('Text und Link sind kopiert. Ihr könnt sie jetzt in WhatsApp oder eine E-Mail einfügen.', 'Text and link are copied. You can now paste them into WhatsApp or an email.'));
     /* Handy und Tablet: Teilen-Menü des Geräts. Am Rechner (und wenn das Menü fehlt): Text und Link kopieren */
     if (navigator.share && !FINE) navigator.share(data).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); else copy();
   }
@@ -605,8 +602,8 @@
     const lu = ev.lineup || {}, live = (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : '');
     const eb = CFG.history && CFG.history.vol2EarlyBird;
     const hotel = L('• Hotel: Heide Hotel Reinstorf, Stichwort „Soul meets Heide“, Tel. 04137 8090', '• Hotel: Heide Hotel Reinstorf, keyword “Soul meets Heide”, phone +49 4137 8090');
-    const bus = L('• Bus-Shuttle ab Hotel: 20 Uhr hin, 2 Uhr zurück, 10 € pro Person (hin und zurück)', '• Shuttle bus from the hotel: out at 8 pm, back at 2 am, €10 per person return');
-    const btix = L('• Bustickets: 19–20 Uhr in der Hotel-Lobby', '• Bus tickets: 7–8 pm in the hotel lobby');
+    const bus = L('• Bus ab Hotel: 20 Uhr hin, 2 Uhr zurück, 10 € pro Person für beide Fahrten', '• Bus from the hotel: out at 8 pm, back at 2 am, €10 per person, there and back');
+    const btix = L('• Bustickets: zwischen 19 und 20 Uhr in der Hotellobby', '• Bus tickets: between 7 and 8 pm in the hotel lobby');
     let lines;
     if (ev.state !== 'tba' && ev.date) {
       const pn = lang === 'en' ? ev.priceNote_en : ev.priceNote_de;
@@ -614,34 +611,34 @@
         'Soul meets Heide ' + ev.edition,
         fmtDate(ev.date) + (where ? ' · ' + where : ''),
         live ? 'Live: ' + live : '',
-        L('Tickets nur im Vorverkauf, keine Abendkasse', 'Tickets: advance sale only, none on the door') + (ev.priceFrom ? L(' · ab ' + ev.priceFrom + ' €', ' · from €' + ev.priceFrom) + (pn ? ' (' + pn + ')' : '') : ''),
+        L('Tickets gibt es nur im Vorverkauf, nicht an der Abendkasse', 'Tickets are only sold in advance, not on the door') + (ev.priceFrom ? L(' · ab ' + ev.priceFrom + ' €', ' · from €' + ev.priceFrom) + (pn ? ' (' + pn + ')' : '') : ''),
         '',
-        L('So lief es bisher:', 'How it has worked so far:'), hotel, bus, btix,
+        L('So war es 2026:', 'How it was in 2026:'), hotel, bus, btix,
         '',
-        L('Tickets und alle Infos:', 'Tickets and all details:')
+        L('Tickets und alles Weitere:', 'Tickets and everything else:')
       ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''));
     } else lines = [
-      L('Soul meets Heide – Lüneburgs Soul Night', 'Soul meets Heide – Lüneburg’s Soul Night near Hamburg'),
-      L('Vol. III: Termin folgt (bisher immer im Oktober)', 'Vol. III: date to be announced (so far always in October)'),
-      L('Live bisher: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
+      L('Soul meets Heide, Lüneburgs Soul Night', 'Soul meets Heide, Lüneburg’s Soul Night near Hamburg'),
+      L('Vol. III hat noch keinen Termin. Die ersten beiden Abende waren im Oktober.', 'Vol. III has no date yet. The first two nights were in October.'),
+      L('Bisher live: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
       '',
-      L('So lief es 2026:', 'How it worked in 2026:'),
+      L('So war es 2026:', 'How it was in 2026:'),
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
-      L('• Tickets: nur im Vorverkauf, keine Abendkasse', '• Tickets: advance sale only, none on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
+      L('• Tickets: nur im Vorverkauf, nicht an der Abendkasse', '• Tickets: only in advance, not on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
       hotel, bus, btix,
       '',
-      L('Für Vol. III noch offen: Termin, Ort, Hotel und Shuttle. Bitte noch nichts buchen.', 'Still open for Vol. III: date, venue, hotel and shuttle. Please don’t book anything yet.'),
+      L('Für Vol. III stehen Termin, Ort, Hotel und Bus noch nicht fest. Bucht bitte noch nichts.', 'For Vol. III the date, venue, hotel and bus are not fixed yet. Please do not book anything yet.'),
       '',
-      L('Alle Infos:', 'All details:')
+      L('Mehr steht hier:', 'More here:')
     ];
     return lines.join('\n').replace(/\u2011/g, '-');
   }
   doc.addEventListener('click', e => {
     const b = e.target.closest('[data-share]'); if (!b) return;
     const kind = b.dataset.share;
-    if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Aftermovie von Soul meets Heide Vol. II (1:53):', 'The Soul meets Heide Vol. II aftermovie (1:53):'), url: BASE + '?film=1' });
+    if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Film von Soul meets Heide Vol. II (knapp zwei Minuten):', 'The film of Soul meets Heide Vol. II (just under two minutes):'), url: BASE + '?film=1' });
     else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + (ev.state !== 'tba' && ev.date ? '#tickets' : '#anreise') });
-    else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide – Lüneburgs Soul Night. Schau mal:', 'Soul meets Heide – Lüneburg’s Soul Night. Have a look:'), url: BASE });
+    else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide, Lüneburgs Soul Night. Schaut mal:', 'Soul meets Heide, Lüneburg’s Soul Night. Have a look:'), url: BASE });
   });
   doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b.dataset.copyMsg || L('Adresse kopiert.', 'Address copied.')); });
   doc.addEventListener('click', e => { if (e.target.closest('[data-print]')) print(); });
@@ -663,7 +660,7 @@
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soul meets Heide//DE', 'BEGIN:VEVENT', 'UID:smh-' + d + '@soulmeetsheide.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
       'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ')), 'URL:' + BASE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = doc.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'soul-meets-heide.ics'; doc.body.append(a); a.click(); a.remove();
-    toast(L('Kalendereintrag geladen.', 'Calendar entry downloaded.'));
+    toast(L('Der Kalendereintrag ist geladen.', 'The calendar entry has been downloaded.'));
   }));
 
   /* ---------- Ticket: Kippen + Schimmer ---------- */
@@ -718,10 +715,11 @@
   updateHero(scrollY);
   stage.classList.add('is-ready');
   fitPosts();
+  if (doc.readyState === 'complete') loadSlides(); else addEventListener('load', loadSlides);
   requestAnimationFrame(frame);
-  /* Direktlinks: ?film=1 · ?bild=a-2119b · ?alarm=1 */
+  /* Direktlinks: ?film=1, ?bild=2119b (ältere Links mit „a-“ davor gehen weiter), ?alarm=1 */
   if (params.get('film') === '1') openFilm(true);
-  const deep = params.get('bild');
-  if (deep) { const k = deep.indexOf('-'), al = deep.slice(0, k), id = deep.slice(k + 1); if (G[al] && G[al].items.some(x => x.id === id)) openLb(al + ':' + id); }
+  const deep = (params.get('bild') || '').replace(/^a-/, '');
+  if (deep && G.items.some(x => x.id === deep)) openLb(deep);
   if ((params.get('alarm') === '1' || demoForm) && ev.state === 'tba') openAlarm();
 })();

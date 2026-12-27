@@ -4,7 +4,7 @@ PRODID:-//Soul meets Heide//Kalender//DE
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:Soul meets Heide
-X-WR-CALDESC:Termine von Soul meets Heide – Lüneburgs Soul Night
+X-WR-CALDESC:Termine von Soul meets Heide\, Lüneburgs Soul Night
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
@@ -12,7 +12,7 @@ UID:smh-001@soulmeetsheide.com
 DTSTAMP:20261226T120000Z
 DTSTART;VALUE=DATE:20251003
 DTEND;VALUE=DATE:20251004
-SUMMARY:Soul meets Heide Vol. I – live: D-Train
+SUMMARY:Soul meets Heide Vol. I\, live: D-Train
 LOCATION:Embsen bei Lüneburg
 URL:https://ddaehling.github.io/soul-meets-heide/
 END:VEVENT
@@ -21,7 +21,7 @@ UID:smh-002@soulmeetsheide.com
 DTSTAMP:20261226T120000Z
 DTSTART;VALUE=DATE:20261017
 DTEND;VALUE=DATE:20261018
-SUMMARY:Soul meets Heide Vol. II – live: The British Collective
+SUMMARY:Soul meets Heide Vol. II\, live: The British Collective
 LOCATION:Event-Fabrik Bardowick\, Viti-Furth 2\, 21357 Bardowick
 URL:https://ddaehling.github.io/soul-meets-heide/
 END:VEVENT

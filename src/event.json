@@ -1,10 +1,9 @@
 {
- "_hinweis": "state: 'tba' (Termin folgt), 'onsale' (Vorverkauf läuft) oder 'soldout'. Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen (lineup.live = Act, lineup.djs = Liste, lineup.about_de/_en = ein, zwei Sätze zum Act, lineup.cover = Bildpfad für die Plattenhülle, lineup.feat = Namen hinter „feat.“, lineup.coverPos = Bildausschnitt der Hülle (z. B. \"69% 50%\"), lineup.listen = Liste aus {\"t\": Songtitel, \"q\": Suchbegriff}) und state auf 'onsale' setzen. Danach: python3 tools/build.py",
+ "_hinweis": "state: 'tba' (Termin folgt), 'onsale' (Vorverkauf läuft) oder 'soldout'. Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen (lineup.live = Act, lineup.djs = Liste, lineup.about_de/_en = ein, zwei Sätze zum Act, lineup.cover = Bildpfad für die Plattenhülle (nur ein Foto, das Kerstin für die Seite freigegeben hat; ohne Bild bleibt die Hülle weiß), lineup.feat = Namen hinter „feat.“, lineup.coverPos = Bildausschnitt der Hülle (z. B. \"69% 50%\"), lineup.listen = Liste aus {\"t\": Songtitel, \"q\": Suchbegriff}) und state auf 'onsale' setzen. Danach: python3 tools/build.py",
  "site": {
   "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
   "url": "https://ddaehling.github.io/soul-meets-heide/",
-  "noindex": true,
-  "clipSeconds": 10
+  "noindex": true
  },
  "event": {
   "state": "tba",
@@ -59,9 +58,9 @@
     "Jon Jules (Mi-Soul Radio, UK)",
     "Captain Funk (Nord, FR)"
    ],
-   "about_de": "Britischer Soul im Verbund: Omar, Junior und Don‑E, drei prägende Stimmen des UK-Soul, an einem Abend auf einer Bühne.",
-   "about_en": "British soul united: Omar, Junior and Don‑E, three defining voices of UK soul, on one stage for one night.",
-   "cover": "assets/img/vol2/trio-720.webp",
+   "about_de": "In The British Collective haben sich britische Soulsänger zusammengetan. Nach Bardowick kommen Omar, Junior Giscombe und Don‑E.",
+   "about_en": "The British Collective brings British soul singers together. Omar, Junior Giscombe and Don‑E are coming to Bardowick.",
+   "cover": null,
    "listen": [
     {
      "t": "There’s Nothing Like This",
@@ -87,7 +86,7 @@
   "priceNote_en": "early-bird price"
  },
  "alert": {
-  "_hinweis": "Termin-Alarm. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes). whatsapp: Nummer mit Ländervorwahl (z. B. \"491701234567\") blendet zusätzlich den Weg „Per WhatsApp“ ein; null lässt ihn weg. Nur eintragen, wenn Kerstin Anfragen auf diesem Weg bekommen möchte.",
+  "_hinweis": "Fenster „Sagt mir Bescheid“. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes). whatsapp: Nummer mit Ländervorwahl (z. B. \"491701234567\") blendet zusätzlich den Weg „Per WhatsApp“ ein; null lässt ihn weg. Nur eintragen, wenn Kerstin Anfragen auf diesem Weg bekommen möchte.",
   "endpoint": null,
   "extraFields": {},
   "whatsapp": null,
@@ -100,13 +99,13 @@
   "vol1DJs": []
  },
  "gallery": {
-  "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst (nicht nur den Link). Bitte mit dem Fotografen abstimmen; false schaltet beides ab.",
+  "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst (nicht nur den Link). Bitte mit dem Fotografen abstimmen; false schaltet beides ab.",
   "allowSave": true
  },
  "team": {
   "_hinweis": "Wer zum Team gehört: members = Liste aus {\"role\": \"Bar\", \"name\": \"Vorname\"}. Erscheint im Abschnitt „Kerstin & Team“. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.",
   "members": [],
   "film": null,
-  "_hinweis_film": "film: Name der Person oder Firma, die den Aftermovie von Vol. II gedreht hat. Solange leer, steht dort „Name folgt“."
+  "_hinweis_film": "film: Name der Person oder Firma, die den Aftermovie von Vol. II gedreht hat. Solange das Feld leer ist, fehlt die Zeile auf der Seite."
  }
 }

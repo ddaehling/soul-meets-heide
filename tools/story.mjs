@@ -1,4 +1,5 @@
-// Drei Hochkant-Bilder (1080 x 1920) für den Block „Für deine Story“, jeweils mit @soulmeetsheide.
+// Drei Hochkant-Bilder (1080 x 1920) für den Block „Für eure Story“, jeweils mit @soulmeetsheide, und das Vorschaubild
+// für geteilte Links (og.jpg, 1200 x 630). Alle zeigen nur Fotos aus Kerstins Auswahl.
 // Bewusst ohne deutschen oder englischen Fließtext und ohne Nahaufnahmen einzelner Gäste, damit sie jede und jeder posten kann.
 // Aufruf, während die Seite lokal läuft (siehe README): node tools/story.mjs http://localhost:8765/ site/assets/img/brand
 // Danach die Vorschaubilder story-N-thumb.jpg (216 x 384) aus den drei Bildern erzeugen.
@@ -17,6 +18,13 @@ await page.addStyleTag({ content: `.head,.hero__ctas,.hero__calm,.hero__row,.her
 .hero__hills g[fill="#2B0745"]{display:none}
 .hero__content{padding-bottom:214px!important}.hero__content::before{display:none}
 .hero__content::after{content:"${LINE}\\A @soulmeetsheide";white-space:pre;position:absolute;left:0;right:0;bottom:62px;text-align:center;font:650 .98rem/2.5 Archivo,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FBF1E4}` });
+// im runden Fenster steht hier der Blick vom DJ-Pult in den Saal (das Neonschild ist schon Bild 3)
+await page.evaluate(() => new Promise(done => {
+  const im = document.querySelector('.hero__portal .slide--first');
+  im.onload = done; im.onerror = done; im.removeAttribute('srcset');
+  im.style.setProperty('--pos', '50% 50%'); im.style.setProperty('--dx', '0%');
+  im.src = 'assets/img/photos/p0057b-1100.webp';
+}));
 await page.evaluate(() => window.dispatchEvent(new Event('resize')));
 await page.waitForTimeout(1800);
 await shot(1);
@@ -59,4 +67,27 @@ await page.setContent(`<style>${css}
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(700);
 await shot(3);
-await browser.close(); console.log('saved 3 stories to', outDir);
+
+// Vorschaubild für geteilte Links: Logo über der Heide, im runden Fenster die Tanzfläche um 22:12 Uhr
+const og = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+const op = await og.newPage();
+await op.setContent(`<style>
+@font-face{font-family:Archivo;src:url(${base}assets/fonts/archivo-var.woff2) format("woff2");font-weight:400 900;font-stretch:62% 125%}
+html,body{margin:0}
+.c{position:relative;width:1200px;height:630px;overflow:hidden;background:linear-gradient(180deg,#170431 0%,#330D5E 22%,#6F278A 46%,#B8438F 66%,#EE7F83 84%,#FBBE78 100%);font-family:Archivo,sans-serif}
+.ball{position:absolute;right:-60px;top:-40px;width:760px;height:760px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px rgba(253,209,116,.7),0 0 120px 30px rgba(253,13,145,.35)}
+.ball img{width:100%;height:100%;object-fit:cover;object-position:46% 50%}
+.hill{position:absolute;left:-40px;bottom:-10px;width:1280px;height:300px}
+.logo{position:absolute;left:64px;top:70px;width:470px}
+.t{position:absolute;left:70px;bottom:54px;color:#FBF1E4;font-size:30px;font-weight:600;letter-spacing:.01em;text-shadow:0 2px 20px rgba(26,3,44,.8)}
+.t b{color:#FDD174;font-weight:750}
+</style><div class="c">
+<div class="ball"><img src="${base}assets/img/photos/p2212-1600.webp" alt=""></div>
+<svg class="hill" viewBox="0 60 1600 500" preserveAspectRatio="none"><path fill="#A63A9B" d="M-40,210C120,150 300,118 480,150C660,182 760,214 940,150C1100,94 1300,60 1440,84C1520,98 1590,120 1640,140V560H-40Z"/><path fill="#75208A" d="M-40,262C140,204 320,212 520,266C700,314 860,304 1040,252C1220,200 1420,212 1640,266V560H-40Z"/><path fill="#4A0D66" d="M-40,356C200,298 420,340 660,368C900,396 1160,322 1640,350V560H-40Z"/></svg>
+<img class="logo" src="${base}assets/img/brand/logo-primary.svg" alt="">
+<div class="t"><b>Lüneburgs Soul Night.</b> Soul, Funk und Disco bei Lüneburg.</div>
+</div>`, { waitUntil: 'load' });
+await op.evaluate(() => document.fonts.ready);
+await op.waitForTimeout(700);
+await op.screenshot({ path: `${outDir}/og.jpg`, type: 'jpeg', quality: 88 });
+await browser.close(); console.log('saved 3 stories and og.jpg to', outDir);
