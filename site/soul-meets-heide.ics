@@ -14,7 +14,6 @@ DTSTART;VALUE=DATE:20251003
 DTEND;VALUE=DATE:20251004
 SUMMARY:Soul meets Heide Vol. I – live: D-Train
 LOCATION:Embsen bei Lüneburg
-DESCRIPTION:
 URL:https://ddaehling.github.io/soul-meets-heide/
 END:VEVENT
 BEGIN:VEVENT
@@ -24,7 +23,6 @@ DTSTART;VALUE=DATE:20261017
 DTEND;VALUE=DATE:20261018
 SUMMARY:Soul meets Heide Vol. II – live: The British Collective
 LOCATION:Event-Fabrik Bardowick\, Viti-Furth 2\, 21357 Bardowick
-DESCRIPTION:
 URL:https://ddaehling.github.io/soul-meets-heide/
 END:VEVENT
 END:VCALENDAR

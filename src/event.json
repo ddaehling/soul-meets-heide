@@ -1,5 +1,5 @@
 {
- "_hinweis": "state: 'tba' (Termin folgt) oder 'onsale' (Vorverkauf läuft). Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen und state auf 'onsale' setzen. Danach: python3 tools/build.py",
+ "_hinweis": "state: 'tba' (Termin folgt), 'onsale' (Vorverkauf läuft) oder 'soldout'. Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen (lineup.live = Act, lineup.djs = Liste, lineup.about_de/_en = ein, zwei Sätze zum Act, lineup.cover = Bildpfad für die Plattenhülle, lineup.listen = Liste aus {\"t\": Songtitel, \"q\": Suchbegriff}) und state auf 'onsale' setzen. Danach: python3 tools/build.py",
  "site": {
   "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
   "url": "https://ddaehling.github.io/soul-meets-heide/",
@@ -16,7 +16,11 @@
   "motto": null,
   "lineup": {
    "live": [],
-   "djs": []
+   "djs": [],
+   "about_de": null,
+   "about_en": null,
+   "cover": null,
+   "listen": []
   },
   "eventim": {
    "account": "6808da7a27727a1cd0cc1b5e"
@@ -24,7 +28,11 @@
   "contact": "contact@soulmeetsheide.com",
   "facebookGroup": "https://www.facebook.com/groups/1696045967972162",
   "instagram": "https://www.instagram.com/soulmeetsheide/",
-  "doorsNote": null
+  "doorsNote": null,
+  "phone": "+49 172 6559899",
+  "showPhone": true,
+  "presaleStart": null,
+  "_hinweis_kontakt": "phone = Telefonnummer aus dem Impressum. showPhone: true zeigt sie auch auf der Kontaktkarte und auf dem Ausdruck; false lässt sie nur im Impressum. presaleStart (z. B. \"2027-05-01\") trägt den Vorverkaufsstart in Kalender-Abo und RSS ein."
  },
  "preview": {
   "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
@@ -33,17 +41,34 @@
   "date": "2026-10-17",
   "doors": null,
   "venue": "Event-Fabrik Bardowick",
-  "city": "Bardowick bei Lüneburg",
+  "city": "bei Lüneburg",
   "priceFrom": 49,
   "motto": "Back to Disco",
   "lineup": {
    "live": [
-    "The British Collective feat. Omar · Junior · Don-E"
+    "The British Collective"
    ],
    "djs": [
     "Akim B",
     "Jon Jules",
     "Captain Funk"
+   ],
+   "about_de": "Britischer Soul im Verbund: Omar, Junior und Don‑E, drei prägende Stimmen des UK-Soul, an einem Abend auf einer Bühne.",
+   "about_en": "British soul united: Omar, Junior and Don‑E, three defining voices of UK soul, on one stage for one night.",
+   "cover": "assets/img/vol2/trio-720.webp",
+   "listen": [
+    {
+     "t": "There’s Nothing Like This",
+     "q": "Omar There's Nothing Like This"
+    },
+    {
+     "t": "Mama Used to Say",
+     "q": "Junior Mama Used to Say"
+    },
+    {
+     "t": "Love Makes the World Go Round",
+     "q": "Don-E Love Makes the World Go Round"
+    }
    ]
   }
  },
@@ -55,5 +80,9 @@
  "history": {
   "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen.",
   "vol2EarlyBird": 49
+ },
+ "gallery": {
+  "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst (nicht nur den Link). Bitte mit dem Fotografen abstimmen; false schaltet beides ab.",
+  "allowSave": true
  }
 }
