@@ -522,6 +522,7 @@ def head_html(title_de, title_en, desc_de, desc_en, extra_head="", base=""):
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>{extra_head}
 <link rel="stylesheet" href="assets/css/main.css?v={VERSION}">
+<noscript><style>[data-alarm],.head__menu,.lang,[data-share],[data-print],[data-calm-toggle],[data-lb-grid-open]{{display:none!important}}.toc{{display:grid!important}}.nojs-note{{display:block!important}}</style></noscript>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>

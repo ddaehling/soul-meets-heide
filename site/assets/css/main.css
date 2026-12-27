@@ -1527,11 +1527,11 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
   :focus-visible{outline:3px solid Highlight!important}
 }
 
-/* Ohne JavaScript: Was dann nicht funktioniert, wird nicht gezeigt; das Inhaltsverzeichnis ersetzt das Menü */
-.no-js [data-alarm],.no-js .head__menu,.no-js .lang,.no-js [data-share],.no-js [data-print],.no-js [data-calm-toggle],.no-js [data-lb-grid-open]{display:none!important}
-.nojs-note{display:none}
-.no-js .nojs-note{display:block;margin-top:14px;color:var(--cream);font-size:1.08rem}
-.no-js .nojs-note a{color:var(--peach);font-weight:650}
+/* Ohne JavaScript: Was dann nicht funktioniert, wird nicht gezeigt; das Inhaltsverzeichnis ersetzt das Menü.
+   Die Regeln dafür stehen in einem <noscript>-Block im Seitenkopf: So greifen sie nur, wenn wirklich kein JavaScript läuft,
+   und beim normalen Laden springt nichts (vorher erschienen die Knöpfe erst, wenn das Skript geladen war). */
+.nojs-note{display:none;margin-top:14px;color:var(--cream);font-size:1.08rem}
+.nojs-note a{color:var(--peach);font-weight:650}
 
 /* Druck */
 @media print{
@@ -1590,7 +1590,10 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
 .menu__close{flex:none}
 .menu__calm{min-width:0;flex:0 1 auto}
 @media (max-width:360px){.menu__calm{white-space:normal;line-height:1.1;text-align:left;padding-block:4px}}
-/* Ohne JavaScript steht das Inhaltsverzeichnis auch auf dem Handy da (es ersetzt das Menü) */
-.no-js .toc{display:grid!important}
 /* Knöpfe im Startbild auf dem Handy: 16 px wie alle Knöpfe */
 @media (max-width:720px){.hero__ctas .btn{font-size:1rem}}
+/* Startbild auf dem Handy: Die beiden Knöpfe stehen bis 430 px Breite immer untereinander. Vorher saßen sie genau an der
+   Umbruchgrenze und sprangen, sobald die Schrift geladen war (Layout-Verschiebung). */
+@media (max-width:430px){.hero__ctas{flex-direction:column;align-items:center;gap:8px}}
+/* Menü: das Zeichen oben links ist 44 px breit */
+.menu__top .head__logo{min-width:44px}
