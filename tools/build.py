@@ -679,7 +679,7 @@ def alarm_dialog():
 
 ALLOW_SAVE = (EVENT.get("gallery") or {}).get("allowSave", True)
 SAVE_HINT_DE = " Sucht euch ruhig: Jedes Foto könnt ihr dort speichern und weiterschicken." if ALLOW_SAVE else ""
-SAVE_HINT_EN = " Go and find yourselves: you can save and share every photo there." if ALLOW_SAVE else ""
+SAVE_HINT_EN = " See if you can spot yourselves: you can save and share every photo there." if ALLOW_SAVE else ""
 SAVE_BTN = (f'<button class="lb__save" type="button" data-lb-save>{I["dl"]}<span{en("Save this picture")}>Dieses Bild speichern</span></button>'
             if (EVENT.get("gallery") or {}).get("allowSave", True) else "")
 
@@ -829,7 +829,7 @@ def page():
                   '<h2 class="display film__title"{hid}' + en("The film") + '>Der Film</h2>'
                   f'<a class="film__play" href="{FILM_SRC}" data-film {film_btn_label}>{I["play"]}</a>'
                   f'<p class="film__meta"><span{en("1:53 · with sound · English subtitles · flashing lights")}>1:53 · mit Ton · schnelle Lichtwechsel</span><span class="film__mb"{en(f" · {FILM_MB} MB")}> · {FILM_MB} MB</span></p>')
-    film_bg = f'<p class="film__bg"{en("In the background: photos from Vol. I in 2025.")}>Im Hintergrund: Fotos von der Premiere 2025.</p>'
+    film_bg = f'<p class="film__bg"{en("In the background: a photo from Vol. I in 2025.")}>Im Hintergrund: ein Foto von der Premiere 2025.</p>'
     S = [head_html("Soul meets Heide · Lüneburgs Soul Night", "Soul meets Heide · Lüneburg’s Soul Night",
                    f"Soul meets Heide ist ein Abend zum Tanzen bei Lüneburg, mit Soul, Funk und Disco. Live waren bisher {DT} und The British Collective da. Hier stehen Termin, Fotos, Anreise und Tickets.",
                    f"Soul meets Heide is a night of dancing to soul, funk and disco near Lüneburg, south-east of Hamburg. {DT} and The British Collective have played live so far. Date, photos, travel and tickets are all here.",
