@@ -87,6 +87,7 @@
       djs: (ev.lineup && ev.lineup.djs || []).join(' · '),
       motto: ev.motto || '',
       'motto-dot': ev.motto ? ' · ' + ev.motto : '',
+      'live-full': (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : ''),
       about: (lang === 'en' ? lu.about_en : lu.about_de) || ''
     };
     if (ev.date) {
@@ -97,6 +98,8 @@
       const v = map[el.dataset.bind]; if (v === undefined) return;
       el.textContent = v; (el.closest('[data-row]') || el).hidden = v === '';
     });
+    const pn = lang === 'en' ? ev.priceNote_en : ev.priceNote_de;
+    $$('[data-bind="price-full"]').forEach(el => { const v = map.price ? map.price + (pn ? ' · ' + pn : '') : ''; el.textContent = v; (el.closest('[data-row]') || el).hidden = v === ''; });
     const listen = $('[data-bind-listen]');
     if (listen) {
       listen.textContent = '';
@@ -111,6 +114,7 @@
     if (cover) {
       const on = !!lu.cover && ev.state !== 'tba';
       cover.hidden = !on; if (on && cover.getAttribute('src') !== lu.cover) cover.src = lu.cover;
+      if (on && lu.coverPos) cover.style.setProperty('--pos', lu.coverPos);
       const sl = cover.closest('.sleeve'); if (sl) sl.classList.toggle('sleeve--white', !on);
     }
   }
@@ -139,9 +143,9 @@
     M.heroTop = pageY(hero); M.heroLen = Math.max(1, hero.offsetHeight - sh);
     M.themes = themed.map(el => ({ y: pageY(el), h: el.offsetHeight, t: el.dataset.theme }));
     M.zones = zoneEls.filter(el => el.offsetHeight > 0).map(el => ({ y: pageY(el), id: el.classList.contains('filmstatic') ? 'film' : (el.id || '') }));
-    moments.forEach(m => { const r = m.el.getBoundingClientRect(); m.y = r.top + scrollY + r.height / 2; });
-    M.pts = moments.slice().sort((a, b) => a.y - b.y);
-    M.pts.forEach((p, i) => { p.tm = i ? Math.max(p.t, M.pts[i - 1].tm) : p.t; });
+    M.pts = moments.filter(m => m.el.offsetParent !== null);
+    M.pts.forEach(p => { const r = p.el.querySelector('.m__pic').getBoundingClientRect(); p.top = r.top + scrollY; p.bot = p.top + r.height; p.w = r.width; });
+    M.band = head.offsetHeight + (vw < 1000 && hud ? hud.offsetHeight : 0);
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
     if (dawn) M.dawn = [pageY(dawn), dawn.offsetHeight];
     M.quiet = quietEls.map(el => [pageY(el), pageY(el) + el.offsetHeight]);
@@ -242,30 +246,38 @@
   /* ---------- Zeitstrahl: die Uhr läuft mit dem Scrollen ---------- */
   const clockState = { minute: -1, idx: -1, lang: '' };
   const T0 = 18 * 60, T1 = 25 * 60;
+  /* Die Uhr zeigt immer die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
+     Beim Wechsel läuft sie kurz von der alten zur neuen Zeit (in frame()). */
   function updateClock(y) {
-    const P = M.pts; if (!P.length || !hud) return;
+    const P = M.pts; if (!P.length || !hud || calm) return;
     if (y + vh < M.night[0] - 200 || y > M.night[1] + 200) return;
-    const ref = y + vh * .52;
-    let t = P[0].tm, idx = 0;
-    if (ref >= P[P.length - 1].y) { t = P[P.length - 1].tm; idx = P.length - 1; }
-    else for (let i = 0; i < P.length - 1; i++) {
-      const a = P[i], b = P[i + 1];
-      if (ref >= a.y && ref < b.y) { t = lerp(a.tm, b.tm, b.y === a.y ? 0 : (ref - a.y) / (b.y - a.y)); idx = i; break; }
+    const top = y + M.band, bot = y + vh;
+    let idx = -1, best = 0;
+    for (let i = 0; i < P.length; i++) {
+      const a = Math.max(0, Math.min(P[i].bot, bot) - Math.max(P[i].top, top)) * P[i].w;
+      if (a > 0 && a >= best * .98) { idx = i; best = Math.max(best, a); }
     }
-    const minute = Math.floor(t);
-    if (minute !== clockState.minute) {
-      clockState.minute = minute;
-      const hh = Math.floor(minute / 60) % 24, mm = minute % 60;
-      hudH.textContent = String(hh).padStart(2, '0'); hudM.textContent = String(mm).padStart(2, '0');
-      if (needle) needle.style.top = (clamp((t - T0) / (T1 - T0)) * 100).toFixed(2) + '%';
-      hud.classList.toggle('is-next', minute >= 1440);
-    }
+    if (idx < 0) idx = clockState.idx >= 0 ? clockState.idx : 0;
+    clockState.target = P[idx].t;
+    if (clockState.minute < 0) setClock(clockState.target);
     if (idx !== clockState.idx || clockState.lang !== lang) {
       clockState.idx = idx; clockState.lang = lang;
       const m = P[idx];
       hudChapter.textContent = lang === 'en' ? m.chEn : m.ch;
       night.style.setProperty('--amb1', m.c1); night.style.setProperty('--amb2', m.c2);
     }
+  }
+  function setClock(minute) {
+    clockState.minute = minute;
+    const hh = Math.floor(minute / 60) % 24, mm = minute % 60;
+    hudH.textContent = String(hh).padStart(2, '0'); hudM.textContent = String(mm).padStart(2, '0');
+    if (needle) needle.style.top = (clamp((minute - T0) / (T1 - T0)) * 100).toFixed(2) + '%';
+    hud.classList.toggle('is-next', minute >= 1440);
+  }
+  function tickClock() {
+    const d = clockState.target - clockState.minute;
+    if (clockState.target === undefined || clockState.minute < 0 || !d) return;
+    setClock(clockState.minute + Math.sign(d) * Math.max(1, Math.ceil(Math.abs(d) / 7)));
   }
 
   /* ---------- Morgen: die Sonne steigt ---------- */
@@ -340,7 +352,7 @@
       lastY = y; dirty = false;
       updateHero(y); updateHead(y); updateClock(y); updateDawn(y); updateFlecks(y);
     }
-    drawFlecks(ts);
+    tickClock(); drawFlecks(ts);
     requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { needsMeasure = true; clearTimeout(sizeFlecks._t); sizeFlecks._t = setTimeout(() => { vw = root.clientWidth; vh = innerHeight; sizeFlecks(); }, 150); }, { passive: true });
@@ -356,13 +368,22 @@
 
   /* ---------- Einblenden beim Scrollen ---------- */
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px 10% 0px', threshold: .01 });
     $$('.reveal, .origins, .route').forEach(el => io.observe(el));
     /* Plattenhüllen: auf Touch-Geräten fährt die Platte heraus, sobald die Hülle im Bild ist */
     if (!FINE) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-play', e.isIntersecting)), { threshold: .75 }); $$('.sleeve').forEach(el => io2.observe(el)); }
     new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; if (heroVisible) playHero(); else pauseHero(); }), { threshold: 0 }).observe(hero);
   } else $$('.reveal').forEach(el => el.classList.add('is-in'));
   doc.addEventListener('visibilitychange', () => { dirty = true; if (doc.hidden) pauseHero(); else playHero(); });
+
+  /* ---------- „Mehr zeigen“ auf dem Handy: Zeitstrahl, Vol. II, Stimmen ---------- */
+  doc.addEventListener('click', e => {
+    const b = e.target.closest('[data-more]'); if (!b) return;
+    const kind = b.dataset.more; root.classList.add('more-' + kind); measure();
+    const first = kind === 'night' ? $('.m--more') : kind === 'vol2' ? $('.v2') : null;
+    if (first) scrollTo({ top: first.getBoundingClientRect().top + scrollY - head.offsetHeight - 70, behavior: calm ? 'instant' : 'smooth' });
+    clockState.minute = -1; dirty = true;
+  });
 
   /* ---------- Dialoge allgemein ---------- */
   doc.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) b.closest('dialog').close(); });
@@ -401,7 +422,7 @@
   cine.addEventListener('close', () => { cineVideo.pause(); playHero(); });
 
   /* ---------- Galerie: zwei Alben, Übersicht, Wischen, Zoomen, Teilen ---------- */
-  const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb);
+  const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb), lbCredit = $('.lb__credit', lb);
   const G = JSON.parse($('#smh-gallery').textContent);
   let ga = 'a', gi = 0, built = '';
   const gsrc = (al, it, w) => G[al].dir + it.id + '-' + w + '.webp';
@@ -429,6 +450,7 @@
     if (it.t) { const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm); }
     lbCap.append(gcap(it));
     lbCount.textContent = (gi + 1) + ' / ' + items.length;
+    if (lbCredit) lbCredit.textContent = ga === 'a' ? L('Foto: Thomas Laukat', 'Photo: Thomas Laukat') : L('Bild aus dem Aftermovie von Vol. II', 'Picture from the Vol. II aftermovie');
     [lbStrip, lbGrid].forEach(box => Array.from(box.children).forEach((b, k) => { if (k === gi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }));
     const cur = lbStrip.children[gi]; if (cur && lbStrip.offsetWidth) lbStrip.scrollTo({ left: cur.offsetLeft - lbStrip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'instant' });
     const nx = items[(gi + 1) % items.length]; new Image().src = gsrc(ga, nx, nx.s[Math.min(1, nx.s.length - 1)]);
@@ -507,9 +529,11 @@
   /* ---------- Termin-Alarm ---------- */
   const aForm = $('[data-alarm-form]', sheet), aMail = $('[data-alarm-ways]', sheet), aDone = $('[data-alarm-done]', sheet);
   const endpoint = CFG.alert && CFG.alert.endpoint;
+  const demoForm = !endpoint && params.get('preview') === 'signup';     /* zeigt das Eingabefeld, ohne etwas zu senden */
+  const useForm = !!endpoint || demoForm;
   function openAlarm() {
     const od = openDialog(); if (od && od !== sheet) od.close();
-    aDone.hidden = true; aForm.hidden = !endpoint; aMail.hidden = !!endpoint;
+    aDone.hidden = true; aForm.hidden = !useForm; aMail.hidden = useForm;
     const err = $('.sheet__err', aForm); if (err) err.hidden = true;
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0; const card = $('.sheet__card', sheet); if (card) card.scrollTop = 0;
@@ -519,14 +543,17 @@
   $$('[data-alarm-sent]', sheet).forEach(a => a.addEventListener('click', () => setTimeout(() => { aDone.hidden = false; }, 600)));
   /* Kalender-Abo: Android-Geräte öffnen Google Kalender, alle anderen das Kalenderprogramm des Geräts */
   const calBtn = $('[data-cal]', sheet);
-  if (calBtn && /Android/i.test(navigator.userAgent)) { calBtn.href = calBtn.dataset.gcal; calBtn.target = '_blank'; calBtn.rel = 'noopener'; }
+  if (calBtn && /Android/i.test(navigator.userAgent)) { calBtn.href = calBtn.dataset.gcal; calBtn.target = '_blank'; calBtn.rel = 'noopener'; const n = $('[data-cal-android]', sheet); if (n) n.hidden = false; }
   aForm.addEventListener('submit', e => {
     e.preventDefault();
     const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('button', aForm), v = input.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = L('Bitte prüfe die E-Mail-Adresse.', 'Please check the email address.'); err.hidden = false; input.focus(); return; }
-    err.hidden = true; btn.disabled = true;
+    err.hidden = true;
+    const done = () => { $('.sheet__row', aForm).hidden = true; $('label', aForm).hidden = true; $('.sheet__fine', aForm).hidden = true; $('.sheet__ok2', aForm).hidden = false; $('.sheet__demo', aForm).hidden = !demoForm; };
+    if (demoForm) { done(); return; }
+    btn.disabled = true;
     fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ email: v, lang, subject: 'Termin-Alarm Soul meets Heide' }, CFG.alert.extraFields || {})) })
-      .then(r => { if (!r.ok) throw new Error(String(r.status)); $('.sheet__row', aForm).hidden = true; $('label', aForm).hidden = true; $('.sheet__ok2', aForm).hidden = false; })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); done(); })
       .catch(() => { err.textContent = L('Das hat gerade nicht geklappt. Bitte nimm den Weg per E-Mail hier unten.', 'That didn’t work just now. Please use the email option below.'); err.hidden = false; aMail.hidden = false; })
       .then(() => { btn.disabled = false; });
   });
@@ -548,39 +575,46 @@
     /* Handy und Tablet: Teilen-Menü des Geräts. Am Rechner (und wenn das Menü fehlt): Text und Link kopieren */
     if (navigator.share && !FINE) navigator.share(data).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); else copy();
   }
-  /* Infos für die Gruppe: kurze Zeilen, damit sie in WhatsApp gut lesbar sind */
+  /* Infos für Freunde: kurze Zeilen, damit sie in WhatsApp gut lesbar sind */
   function infoText() {
     const where = [ev.venue, ev.city].filter(Boolean).join(', ');
-    const live = (ev.lineup && ev.lineup.live || []).join(' · ');
+    const lu = ev.lineup || {}, live = (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : '');
+    const eb = CFG.history && CFG.history.vol2EarlyBird;
     const hotel = L('• Hotel: Heide Hotel Reinstorf, Stichwort „Soul meets Heide“, Tel. 04137 8090', '• Hotel: Heide Hotel Reinstorf, keyword “Soul meets Heide”, phone +49 4137 8090');
     const bus = L('• Bus-Shuttle ab Hotel: 20 Uhr hin, 2 Uhr zurück, 10 €', '• Shuttle bus from the hotel: out at 8 pm, back at 2 am, €10');
-    if (ev.state !== 'tba' && ev.date) return [
-      'Soul meets Heide ' + ev.edition,
-      fmtDate(ev.date) + (where ? ' · ' + where : ''),
-      live ? 'Live: ' + live : '',
-      L('Tickets nur im Vorverkauf', 'Tickets: advance sale only') + (ev.priceFrom ? L(', ab ' + ev.priceFrom + ' €', ', from €' + ev.priceFrom) : ''),
-      '',
-      L('So lief es bisher:', 'How it has worked so far:'), hotel, bus,
-      '',
-      L('Tickets und alle Infos:', 'Tickets and all details:')
-    ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n');
-    return [
+    const btix = L('• Bustickets: 19–20 Uhr in der Hotel-Lobby', '• Bus tickets: 7–8 pm in the hotel lobby');
+    let lines;
+    if (ev.state !== 'tba' && ev.date) {
+      const pn = lang === 'en' ? ev.priceNote_en : ev.priceNote_de;
+      lines = [
+        'Soul meets Heide ' + ev.edition,
+        fmtDate(ev.date) + (where ? ' · ' + where : ''),
+        live ? 'Live: ' + live : '',
+        L('Tickets nur im Vorverkauf, keine Abendkasse', 'Tickets: advance sale only, none on the door') + (ev.priceFrom ? L(' · ab ' + ev.priceFrom + ' €', ' · from €' + ev.priceFrom) + (pn ? ' (' + pn + ')' : '') : ''),
+        '',
+        L('So lief es bisher:', 'How it has worked so far:'), hotel, bus, btix,
+        '',
+        L('Tickets und alle Infos:', 'Tickets and all details:')
+      ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''));
+    } else lines = [
       L('Soul meets Heide – Lüneburgs Soul Night', 'Soul meets Heide – Lüneburg’s Soul Night near Hamburg'),
       L('Vol. III: Termin folgt (bisher immer im Oktober)', 'Vol. III: date to be announced (so far always in October)'),
+      L('Live bisher: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
       '',
       L('So lief es 2026:', 'How it worked in 2026:'),
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
-      L('• Tickets: nur im Vorverkauf', '• Tickets: advance sale only'),
-      hotel, bus,
+      L('• Tickets: nur im Vorverkauf, keine Abendkasse', '• Tickets: advance sale only, none on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
+      hotel, bus, btix,
       '',
       L('Alle Infos:', 'All details:')
-    ].join('\n');
+    ];
+    return lines.join('\n').replace(/\u2011/g, '-');
   }
   doc.addEventListener('click', e => {
     const b = e.target.closest('[data-share]'); if (!b) return;
     const kind = b.dataset.share;
     if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Aftermovie von Soul meets Heide Vol. II (1:53):', 'The Soul meets Heide Vol. II aftermovie (1:53):'), url: BASE + '?film=1' });
-    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + '#anreise' });
+    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + (ev.state !== 'tba' && ev.date ? '#tickets' : '#anreise') });
     else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide – Lüneburgs Soul Night. Schau mal:', 'Soul meets Heide – Lüneburg’s Soul Night. Have a look:'), url: BASE });
   });
   doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b.dataset.copyMsg || L('Adresse kopiert.', 'Address copied.')); });
@@ -639,7 +673,8 @@
   }
 
   /* ---------- Start ---------- */
-  const flag = $('.preview-flag'); if (flag) flag.hidden = root.dataset.preview !== '1';
+  const flag = $('.preview-flag:not(.preview-flag--signup)'); if (flag) flag.hidden = root.dataset.preview !== '1';
+  const flag2 = $('.preview-flag--signup'); if (flag2) flag2.hidden = !demoForm;
   applyLang(true);
   if (calm) setCalm(true, true);
   initFlecks();
@@ -652,5 +687,5 @@
   if (params.get('film') === '1') openFilm(true);
   const deep = params.get('bild');
   if (deep) { const k = deep.indexOf('-'), al = deep.slice(0, k), id = deep.slice(k + 1); if (G[al] && G[al].items.some(x => x.id === id)) openLb(al + ':' + id); }
-  if (params.get('alarm') === '1' && ev.state === 'tba') openAlarm();
+  if ((params.get('alarm') === '1' || demoForm) && ev.state === 'tba') openAlarm();
 })();

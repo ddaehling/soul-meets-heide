@@ -24,8 +24,9 @@ reines HTML, CSS und JavaScript, Schriften, Fotos und Film liegen im Projekt.
 
 **Vorverkauf starten:** in `src/event.json` unter `event` das Feld `state` auf `"onsale"` setzen und
 `date` (z. B. `"2027-10-16"`), `venue`, `city`, `doors`, `priceFrom`, `motto` und `lineup` füllen.
-Zum Line-up gehören `live` (Act), `djs` (Liste), `about_de` / `about_en` (ein, zwei Sätze zum Act), `cover` (Bild für die Plattenhülle)
-und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff}`). Was fehlt, wird einfach weggelassen.
+Zum Line-up gehören `live` (Act), `feat` (Namen hinter „feat.“), `djs` (Liste), `about_de` / `about_en` (ein, zwei Sätze zum Act),
+`cover` (Bild für die Plattenhülle), `coverPos` (Bildausschnitt, z. B. `"69% 50%"`) und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff}`).
+`priceNote_de` / `priceNote_en` setzen einen kurzen Zusatz hinter den Preis (z. B. „Early Bird bis 31. Mai“). Was fehlt, wird einfach weggelassen.
 Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 
 **Vorverkaufsstart ankündigen:** `event.presaleStart` (z. B. `"2027-05-01"`) trägt den Tag in das Kalender-Abo und den RSS-Feed ein.
@@ -33,13 +34,19 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch auf der Kontaktkarte, beim Kartenkauf
 und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**Termin-Alarm:** Der Knopf öffnet ein Fenster mit drei Wegen: 1. fertig geschriebene E-Mail an Kerstin (Mail-App, Gmail, Outlook.com
-oder Text kopieren), 2. Kalender-Abo (auf Android über Google Kalender), 3. mitlesen (Instagram, Facebook-Gruppe, RSS).
-Wer lieber ein Eingabefeld direkt auf der Seite möchte, trägt in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder
-Newsletter-Dienstes ein (nimmt JSON mit dem Feld `email` per POST an); das Feld ersetzt dann den E-Mail-Weg.
+**Termin-Alarm:** Der Knopf öffnet ein Fenster mit zwei Hauptwegen, je ein Knopf: die fertig geschriebene E-Mail an Kerstin und das
+Kalender-Abo. Alles Weitere (Gmail, Outlook.com, Adresse und Text kopieren, Abo-Adresse für andere Kalender) ist eingeklappt; darunter stehen
+Instagram, Facebook-Gruppe, RSS und die Telefonnummer.
+- **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
+  (nimmt JSON mit dem Feld `email` per POST an). So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts).
+- **WhatsApp:** `alert.whatsapp` mit einer Nummer samt Ländervorwahl blendet zusätzlich „Per WhatsApp“ ein. Nur eintragen, wenn Anfragen auf
+  diesem Weg erwünscht sind.
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
 automatisch bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
+
+**Team und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
+`history.vol1DJs` (Liste) die DJs der Premiere im Line-up. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
 
 **Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst statt nur den Link.
 **Bitte mit dem Fotografen abstimmen**; `false` schaltet beides ab.
@@ -67,8 +74,12 @@ python3 -m http.server 8765 --directory site
 - **Bewegung anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und in der Fußzeile. Bei „Bewegung reduzieren“
   im Gerät ist sie automatisch angehalten. Dann wächst die Scheibe nicht, der Film steht als ruhiger Block darunter, Lichtflecken und
   Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle Lichtwechsel).
-- **Direktlinks:** `?film=1` öffnet den Film, `?bild=a-2119b` ein Foto, `?alarm=1` den Termin-Alarm, `?calm=1` hält die Bewegung an.
-- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt zwei ruhige Seiten mit Überblick, Anreise, Kontakt (mit Telefonnummer) und Kartenkauf aus.
+- **Direktlinks:** `?film=1` öffnet den Film, `?bild=a-2119b` ein Foto, `?alarm=1` den Termin-Alarm, `?calm=1` hält die Bewegung an,
+  `?preview=onsale` zeigt den Vorverkauf, `?preview=signup` den Termin-Alarm mit Eingabefeld.
+- **Auf dem Handy** zeigen Zeitstrahl, Vol. II und Stimmen zuerst eine Auswahl; „Mehr zeigen“ klappt den Rest auf. Am Rechner ist alles offen.
+- **Zeitstrahl:** Die Fotos stehen in der Reihenfolge ihrer Aufnahme (`ROWS` in `tools/build.py`; der Bau bricht ab, wenn die Reihenfolge nicht stimmt).
+  Die Uhr zeigt immer die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
+- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt zwei bis drei ruhige Seiten mit Überblick, Anreise, Kontakt (mit Telefonnummer) und Kartenkauf aus. Der Knopf steht im Überblick und bei der Anreise.
 - **Rechtstexte:** Impressum und Datenschutz liegen jetzt auf der Seite selbst (`tools/build.py`). Die Datenschutzerklärung beschreibt
   genau diesen Aufbau (keine Cookies, kein Tracking) – **bitte vor dem Livegang rechtlich prüfen lassen**.
 - **Sprache:** Deutsch und Englisch; die Seite wählt nach Browsersprache, umschaltbar oben rechts (`?lang=en` erzwingt Englisch).

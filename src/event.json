@@ -1,5 +1,5 @@
 {
- "_hinweis": "state: 'tba' (Termin folgt), 'onsale' (Vorverkauf läuft) oder 'soldout'. Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen (lineup.live = Act, lineup.djs = Liste, lineup.about_de/_en = ein, zwei Sätze zum Act, lineup.cover = Bildpfad für die Plattenhülle, lineup.listen = Liste aus {\"t\": Songtitel, \"q\": Suchbegriff}) und state auf 'onsale' setzen. Danach: python3 tools/build.py",
+ "_hinweis": "state: 'tba' (Termin folgt), 'onsale' (Vorverkauf läuft) oder 'soldout'. Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen (lineup.live = Act, lineup.djs = Liste, lineup.about_de/_en = ein, zwei Sätze zum Act, lineup.cover = Bildpfad für die Plattenhülle, lineup.feat = Namen hinter „feat.“, lineup.coverPos = Bildausschnitt der Hülle (z. B. \"69% 50%\"), lineup.listen = Liste aus {\"t\": Songtitel, \"q\": Suchbegriff}) und state auf 'onsale' setzen. Danach: python3 tools/build.py",
  "site": {
   "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
   "url": "https://ddaehling.github.io/soul-meets-heide/",
@@ -20,7 +20,9 @@
    "about_de": null,
    "about_en": null,
    "cover": null,
-   "listen": []
+   "listen": [],
+   "feat": [],
+   "coverPos": null
   },
   "eventim": {
    "account": "6808da7a27727a1cd0cc1b5e"
@@ -32,7 +34,10 @@
   "phone": "+49 172 6559899",
   "showPhone": true,
   "presaleStart": null,
-  "_hinweis_kontakt": "phone = Telefonnummer aus dem Impressum. showPhone: true zeigt sie auch auf der Kontaktkarte und auf dem Ausdruck; false lässt sie nur im Impressum. presaleStart (z. B. \"2027-05-01\") trägt den Vorverkaufsstart in Kalender-Abo und RSS ein."
+  "_hinweis_kontakt": "phone = Telefonnummer aus dem Impressum. showPhone: true zeigt sie auch auf der Kontaktkarte und auf dem Ausdruck; false lässt sie nur im Impressum. presaleStart (z. B. \"2027-05-01\") trägt den Vorverkaufsstart in Kalender-Abo und RSS ein.",
+  "priceNote_de": null,
+  "priceNote_en": null,
+  "_hinweis_preis": "priceNote_de / priceNote_en: kurzer Zusatz hinter dem Preis, z. B. \"Early Bird bis 31. Mai\" / \"early bird until 31 May\"."
  },
  "preview": {
   "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
@@ -69,20 +74,34 @@
      "t": "Love Makes the World Go Round",
      "q": "Don-E Love Makes the World Go Round"
     }
-   ]
-  }
+   ],
+   "feat": [
+    "Omar",
+    "Junior",
+    "Don‑E"
+   ],
+   "coverPos": "69% 50%"
+  },
+  "priceNote_de": "Early-Bird-Preis",
+  "priceNote_en": "early-bird price"
  },
  "alert": {
-  "_hinweis": "Termin-Alarm. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes).",
+  "_hinweis": "Termin-Alarm. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes). whatsapp: Nummer mit Ländervorwahl (z. B. \"491701234567\") blendet zusätzlich den Weg „Per WhatsApp“ ein; null lässt ihn weg. Nur eintragen, wenn Kerstin Anfragen auf diesem Weg bekommen möchte.",
   "endpoint": null,
-  "extraFields": {}
+  "extraFields": {},
+  "whatsapp": null
  },
  "history": {
-  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen.",
-  "vol2EarlyBird": 49
+  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, steht im Line-up „Ausgewählte DJs der deutschen Soul-Szene“.",
+  "vol2EarlyBird": 49,
+  "vol1DJs": []
  },
  "gallery": {
   "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst (nicht nur den Link). Bitte mit dem Fotografen abstimmen; false schaltet beides ab.",
   "allowSave": true
+ },
+ "team": {
+  "_hinweis": "Wer zum Team gehört: members = Liste aus {\"role\": \"Bar\", \"name\": \"Vorname\"}. Erscheint im Abschnitt „Kerstin & Team“. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.",
+  "members": []
  }
 }
