@@ -3,7 +3,8 @@
  "site": {
   "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
   "url": "https://ddaehling.github.io/soul-meets-heide/",
-  "noindex": true
+  "noindex": true,
+  "clipSeconds": 10
  },
  "event": {
   "state": "tba",
@@ -54,9 +55,9 @@
     "The British Collective"
    ],
    "djs": [
-    "Akim B",
-    "Jon Jules",
-    "Captain Funk"
+    "Akim B (Absolut Soul, DE)",
+    "Jon Jules (Mi-Soul Radio, UK)",
+    "Captain Funk (Nord, FR)"
    ],
    "about_de": "Britischer Soul im Verbund: Omar, Junior und Don‑E, drei prägende Stimmen des UK-Soul, an einem Abend auf einer Bühne.",
    "about_en": "British soul united: Omar, Junior and Don‑E, three defining voices of UK soul, on one stage for one night.",
@@ -89,7 +90,9 @@
   "_hinweis": "Termin-Alarm. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes). whatsapp: Nummer mit Ländervorwahl (z. B. \"491701234567\") blendet zusätzlich den Weg „Per WhatsApp“ ein; null lässt ihn weg. Nur eintragen, wenn Kerstin Anfragen auf diesem Weg bekommen möchte.",
   "endpoint": null,
   "extraFields": {},
-  "whatsapp": null
+  "whatsapp": null,
+  "doubleOptIn": true,
+  "_hinweis_optin": "doubleOptIn: true zeigt im Formular den Satz, dass die Adresse zuerst über einen Link bestätigt wird. Nur so lassen, wenn der angeschlossene Dienst das auch tut."
  },
  "history": {
   "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, steht im Line-up „Ausgewählte DJs der deutschen Soul-Szene“.",
@@ -102,6 +105,8 @@
  },
  "team": {
   "_hinweis": "Wer zum Team gehört: members = Liste aus {\"role\": \"Bar\", \"name\": \"Vorname\"}. Erscheint im Abschnitt „Kerstin & Team“. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.",
-  "members": []
+  "members": [],
+  "film": null,
+  "_hinweis_film": "film: Name der Person oder Firma, die den Aftermovie von Vol. II gedreht hat. Solange leer, steht dort „Name folgt“."
  }
 }

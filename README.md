@@ -34,19 +34,30 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch auf der Kontaktkarte, beim Kartenkauf
 und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**Termin-Alarm:** Der Knopf öffnet ein Fenster mit zwei Hauptwegen, je ein Knopf: die fertig geschriebene E-Mail an Kerstin und das
-Kalender-Abo. Alles Weitere (Gmail, Outlook.com, Adresse und Text kopieren, Abo-Adresse für andere Kalender) ist eingeklappt; darunter stehen
-Instagram, Facebook-Gruppe, RSS und die Telefonnummer.
+**„Sag mir Bescheid“ (Termin-Nachricht):** Der Knopf öffnet ein Fenster mit zwei Wegen, je ein Knopf: die fertig geschriebene E-Mail an
+Kerstin und das Kalender-Abo. Auf iPhone, iPad und Mac steht der Kalender zuerst, auf allen anderen Geräten die E-Mail. Alles Weitere
+(Gmail, Outlook.com, Adresse und Text kopieren, Abo-Adresse für andere Kalender, Instagram, Facebook-Gruppe, RSS, Telefonnummer) liegt
+unter „Andere Wege und Hilfe“.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
-  (nimmt JSON mit dem Feld `email` per POST an). So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts).
+  (nimmt JSON per POST an: `email`, `lang` und `future` – `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
+  So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
+  zuerst über einen Link bestätigt wird; nur so lassen, wenn der Dienst das auch tut.
 - **WhatsApp:** `alert.whatsapp` mit einer Nummer samt Ländervorwahl blendet zusätzlich „Per WhatsApp“ ein. Nur eintragen, wenn Anfragen auf
   diesem Weg erwünscht sind.
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
 automatisch bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
 
-**Team und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
-`history.vol1DJs` (Liste) die DJs der Premiere im Line-up. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
+**Team, Film und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
+`team.film` nennt, wer den Aftermovie gedreht hat (solange leer, steht dort „Name folgt“), `history.vol1DJs` (Liste) die DJs der Premiere
+im Line-up (solange leer: „Ihre Namen stehen bald hier“). Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
+
+**Anreise & Hotel:** Solange Vol. III offen ist, steht oben ein Kasten „Vol. III · noch offen“, darunter „So war es bisher“. Auf jeder Karte
+steht vorn, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. III). Sobald Ort, Hotel und Zeiten feststehen, die Karten in `tools/build.py`
+(Abschnitt „ANREISE & HOTEL“) auf den neuen Stand bringen.
+
+**Film und Clips:** Handys laden den Film in einer kleinen Fassung (`film-480.mp4`, rund 13 MB), sonst `film-720.mp4` oder `film-1080.mp4`.
+`site.clipSeconds` ist die Länge des Story-Clips (`hero-loop-p.mp4`) für den Text im Fuß.
 
 **Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Bild selbst statt nur den Link.
 **Bitte mit dem Fotografen abstimmen**; `false` schaltet beides ab.
@@ -74,12 +85,14 @@ python3 -m http.server 8765 --directory site
 - **Bewegung anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und in der Fußzeile. Bei „Bewegung reduzieren“
   im Gerät ist sie automatisch angehalten. Dann wächst die Scheibe nicht, der Film steht als ruhiger Block darunter, Lichtflecken und
   Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle Lichtwechsel).
-- **Direktlinks:** `?film=1` öffnet den Film, `?bild=a-2119b` ein Foto, `?alarm=1` den Termin-Alarm, `?calm=1` hält die Bewegung an,
-  `?preview=onsale` zeigt den Vorverkauf, `?preview=signup` den Termin-Alarm mit Eingabefeld.
-- **Auf dem Handy** zeigen Zeitstrahl, Vol. II und Stimmen zuerst eine Auswahl; „Mehr zeigen“ klappt den Rest auf. Am Rechner ist alles offen.
+- **Direktlinks:** `?film=1` öffnet den Film, `?bild=a-2119b` ein Foto, `?alarm=1` das Fenster „Sag mir Bescheid“, `?calm=1` hält die Bewegung an,
+  `?preview=onsale` zeigt den Vorverkauf, `?preview=signup` das Fenster mit Eingabefeld.
+- **Auf dem Handy** ist die Seite kürzer: Der Zeitstrahl zeigt eine feste Auswahl von acht Fotos (alle 32 stehen in der Galerie), die Bilder
+  eines Vol.-II-Kapitels liegen nebeneinander zum Wischen, die Fragen unter „Was dich erwartet“ und die Wege unter „Anreise“ klappen auf,
+  das Inhaltsverzeichnis entfällt (es steht im Menü). Nur die Stimmen haben noch „Mehr Stimmen lesen“. Am Rechner ist alles offen.
 - **Zeitstrahl:** Die Fotos stehen in der Reihenfolge ihrer Aufnahme (`ROWS` in `tools/build.py`; der Bau bricht ab, wenn die Reihenfolge nicht stimmt).
   Die Uhr zeigt immer die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
-- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt zwei bis drei ruhige Seiten mit Überblick, Anreise, Kontakt (mit Telefonnummer) und Kartenkauf aus. Der Knopf steht im Überblick und bei der Anreise.
+- **Drucken:** „Das Wichtigste drucken“ (oder Strg/Cmd + P) gibt drei ruhige Seiten mit Überblick, Anreise, Kontakt (mit Telefonnummer) und Kartenkauf aus (Schrift mindestens 9,5 Punkt). Der Knopf steht im Überblick und bei der Anreise.
 - **Rechtstexte:** Impressum und Datenschutz liegen jetzt auf der Seite selbst (`tools/build.py`). Die Datenschutzerklärung beschreibt
   genau diesen Aufbau (keine Cookies, kein Tracking) – **bitte vor dem Livegang rechtlich prüfen lassen**.
 - **Sprache:** Deutsch und Englisch; die Seite wählt nach Browsersprache, umschaltbar oben rechts (`?lang=en` erzwingt Englisch).
