@@ -6,6 +6,9 @@
 /* ---------- Schriften (selbst gehostet, keine Fremdserver) ---------- */
 @font-face{font-family:"Fraunces";src:url("../fonts/fraunces-var.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces";src:url("../fonts/fraunces-italic-var.woff2") format("woff2");font-weight:300 900;font-style:italic;font-display:swap}
+/* Ersatzschriften mit angepasster Breite: Solange Archivo und Fraunces laden, bricht der Text fast genauso um, und nichts springt */
+@font-face{font-family:"Archivo Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto");size-adjust:97%}
+@font-face{font-family:"Fraunces Fallback";src:local("Georgia");size-adjust:85%}
 @font-face{font-family:"Archivo";src:url("../fonts/archivo-var.woff2") format("woff2");font-weight:400 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
 
 /* ---------- Tokens ---------- */
@@ -17,8 +20,8 @@
   --peach:#FDD174; --peach-deep:#F2A64B;
   --pink:#FD0D91; --pink-ink:#B80A6A;
   --orchid:#A32BA6; --heath-l:#C64AA5; --heath-m:#832290; --heath-d:#6B117E; --heath-x:#3D0A55;
-  --font-display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --font-ui:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-display:"Fraunces","Fraunces Fallback","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --font-ui:"Archivo","Archivo Fallback",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --gut:clamp(20px,5vw,72px);
   --wrap:min(1240px,calc(100% - 2*var(--gut)));
   --header-h:68px;
@@ -126,7 +129,7 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 .head__menu{display:none;height:44px;padding:0 15px 0 13px;border-radius:999px;align-items:center;gap:9px;flex:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 38%,transparent);font-size:.88rem;font-weight:650;letter-spacing:.02em}
 .head__menu i{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 6px 0 currentColor,0 -6px 0 currentColor;flex:none}
 @media (max-width:1420px){.head__nav{display:none}.head__menu{display:inline-flex}}
-@media (max-width:560px){
+@media (max-width:759px){
   .head{gap:6px;padding-inline:16px}
   .head__logo{gap:8px}
   .head__logo .word{width:96px}.head__logo .ico{width:34px;height:34px}
@@ -173,7 +176,8 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 .hero__sky{position:absolute;inset:0;background:linear-gradient(180deg,#170431 0%,#330D5E 18%,#6F278A 38%,#B8438F 55%,#EE7F83 70%,#FBBE78 84%,#FDD99A 100%)}
 .hero__sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--night-deep),var(--night));opacity:var(--night-o)}
 .hero__stars{position:absolute;inset:0;opacity:calc(.25 + var(--night-o)*.75)}
-.hero__stars i{position:absolute;width:var(--s,3px);height:var(--s,3px);left:var(--x);top:var(--y);background:var(--cream);border-radius:50%;opacity:var(--o,.7);animation:twinkle var(--d,4s) ease-in-out var(--dl,0s) infinite alternate}
+.hero__stars i{position:absolute;width:var(--s,3px);height:var(--s,3px);left:var(--x);top:var(--y);background:var(--cream);border-radius:50%;opacity:var(--o,.7)}
+.hero__stars i.spark{animation:twinkle var(--d,4s) ease-in-out var(--dl,0s) infinite alternate}
 .hero__stars i.spark{background:none;width:calc(var(--s)*5);height:calc(var(--s)*5);border-radius:0}
 .hero__stars i.spark::before{content:"";position:absolute;inset:0;background:var(--peach);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
 @keyframes twinkle{from{opacity:calc(var(--o,.7)*.25);transform:scale(.8)}to{opacity:var(--o,.7);transform:scale(1.1)}}
@@ -220,11 +224,6 @@ a.hero__status:hover>svg{translate:0 3px}
 .hero__calm:hover{background:rgba(26,3,44,.82)}
 .hero__calm svg{width:14px;height:14px}
 .hero__calm .ic{display:inline-flex}
-.hero__calm--corner{position:absolute;right:16px;top:calc(var(--header-h) + 10px);z-index:3;min-height:40px;font-size:.82rem;opacity:var(--ui-o)}
-html:not(.calm) .hero__calm--corner{width:40px;padding:0;justify-content:center}
-html:not(.calm) .hero__calm--corner .lbl{display:none!important}
-@media (min-width:740px){.hero__calm--corner{display:none}}
-@media (max-width:739px){.hero__calm--inline{display:none}}
 @media (max-width:720px){.hero__status{white-space:normal;text-align:center;border-radius:22px;letter-spacing:.07em;font-size:.86rem;line-height:1.3;padding:.5em 1em}.hero__sub{max-width:30ch}.hero__sub b{display:block}.hero__ctas{gap:10px}.hero__ctas .btn{min-height:50px;padding-inline:1.05em;font-size:.95rem}.hero__ctas .opt{display:none}}
 @media (max-width:720px) and (max-height:700px){.hero__stage{--cy:26.5svh;--r0:min(17.5svh,36vw)}.hero__content{gap:9px}}
 @media (max-width:720px) and (max-height:620px){.hero__content .hero__live{display:none}}
@@ -1188,19 +1187,6 @@ a.film__play{text-decoration:none}
 .host__pic{margin:0 auto}
 .host__cap{margin-top:26px;padding-left:6px;font-size:1rem;color:var(--ink-soft)}
 .host__btns{display:flex;flex-wrap:wrap;gap:10px}
-/* Team-Fotos: das erste hochkant und ganz zu sehen, die beiden anderen quer; alle gleich hoch */
-.team__pics{grid-template-columns:4fr 8fr 8fr;align-items:start}
-.team__pics figure:first-child button{aspect-ratio:4/5}
-.team__pics figure:not(:first-child) button{aspect-ratio:8/5}
-.team__pics figure:first-child img{object-position:50% 100%}
-.team__pics figcaption span{display:inline}
-@media (max-width:640px){
-  /* Handy: links das Hochformat über zwei Zeilen, rechts die beiden Querformate übereinander */
-  .team__pics{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;gap:10px}
-  .team__pics figure:first-child{grid-column:1;grid-row:1/3}
-  .team__pics figure:not(:first-child) button{aspect-ratio:4/3}
-  .team__pics figcaption{font-size:.96rem}
-}
 /* Bescheid-Fenster */
 .way__btns{display:flex;flex-wrap:wrap;gap:10px}
 .way__btns .way__btn{flex:1 1 150px}
@@ -1218,3 +1204,107 @@ a.film__play{text-decoration:none}
 .way__btns .way__btn{min-width:0}
 /* Infokarten auf dem Tablet: keine leere Zelle neben der Bus-Karte */
 @media (min-width:641px) and (max-width:980px){.info__grid{grid-auto-flow:dense}.info__grid .card--wide:not(.card--dup){grid-column:1/-1}}
+
+/* ---------- Runde 8: Lesbarkeit, Trefferflächen, Ruhe, zweiter Abend ---------- */
+/* Mindestgrößen: Fließtext, Links und Knöpfe ab 16 px; Versal-Beschriftungen ab 15 px; Schrift in den gezeichneten Grafiken (Ticket, Plattenhüllen) ab 14 px */
+.eyebrow{font-size:1rem;letter-spacing:.16em}
+.btn--sm,.menu__main .btn,.post__more,.toast,.sheet__err,.cine__hint,.lb__count,.lb__save,.lb__credit,.lb__tool,.film__bg,.sheet__form label,.host__cap,.team__pics figcaption,.origins__list .num,.post__who span,.hero__live .feat{font-size:1rem}
+.head__nav{font-size:1rem}
+.head__cta.btn,.head__menu{font-size:1rem}
+.lang{font-size:.94rem}
+.head__calm{font-size:.96rem}
+.toc__label,.glance__facts dt,.ed__cat,.ed__sub,.ed__dl dt,.team__roles b,.card__tag,.q footer,.manifest__cite,.tix__facts dt,.foot__label,.hud__date,.chapter b,.glance__picslabel,.own footer,.lb__title,.cine__bar{font-size:.96rem;letter-spacing:.14em}
+.glance__pics time,.faq__pics time{font-size:1rem}
+.glance__all{font-size:1rem}
+.film__quote cite{font-size:.94rem;letter-spacing:.14em}
+.film__quote .q__tr{font-size:.96em}
+.hud__scale span{font-size:.9rem}
+.preview-flag{font-size:.96rem}
+.ticket__row,.ticket__facts dt{font-size:.875rem;letter-spacing:.14em}
+.sleeve__cat,.sleeve__title small,.sticker{font-size:.875rem;letter-spacing:.13em}
+.lb__grid span{font-size:.94rem}
+@media (max-width:759px){.head__menu{font-size:.96rem}}
+@media (max-width:560px){.lb__title{font-size:.94rem}}
+@media (max-width:720px){.hero__status{font-size:.94rem;letter-spacing:.06em}.hero__ctas .btn{font-size:.96rem;padding-inline:.85em;gap:.45em}}
+/* Überschriften über zwei Zeilen: Unterlängen stoßen nicht an die nächste Zeile */
+.h2{line-height:1.04}
+/* Trefferflächen: mindestens 44 px */
+.link-arrow{min-height:44px}
+.head__logo{min-height:44px}
+.glance__all{min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:759px){
+  .head__cta.btn{width:44px;min-height:44px;height:44px}
+  .head .lang button{width:44px;height:44px}
+  .head__menu{height:44px}
+}
+/* Sprachknopf auf dem Handy, wenn der Browser nicht deutsch eingestellt ist: das ganze Wort */
+.lang__full{display:none}
+@media (max-width:759px){
+  html.intl[lang="de"] .head .lang button[data-lang="en"]{width:auto;padding:0 14px}
+  html.intl[lang="de"] .head .lang button[data-lang="en"] .lang__short{display:none}
+  html.intl[lang="de"] .head .lang button[data-lang="en"] .lang__full{display:inline}
+  html.intl[lang="de"] .head__logo .word{display:none}
+}
+/* Schalter „Animationen anhalten“: im Startbild eine schlichte Zeile (Tablet und Rechner); in der Kopfzeile immer mit Wort */
+.hero__calm{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 6px;font-size:1rem;font-weight:600;color:var(--cream-soft);text-decoration:underline;text-decoration-color:rgba(251,241,228,.4);text-underline-offset:.24em}
+.hero__calm:hover{background:none;color:var(--cream)}
+@media (max-width:739px){.hero__calm{display:none}}
+@media (min-width:760px) and (max-width:919px){.head__calm{display:none}}
+@media (min-width:920px){.head__calm{padding:0 15px 0 13px}html:not(.calm) .head__calm .lbl.calm-off,html.calm .head__calm .lbl.calm-on{display:inline}}
+/* Ab 1421 px steht die Navigation in der Kopfzeile; der Schalter steht dann im Startbild und im Fuß */
+@media (min-width:1421px){.head__calm{display:none}}
+/* kein Pulsieren, kein Blinken */
+.film__play{animation:none}
+.hud__clock .colon{animation:none}
+/* Songtitel und Mixe: Pfeil für „öffnet eine andere Seite“ statt eines Abspiel-Dreiecks */
+.listen__1::before,.listen:not(:has(.listen__1))::before{content:none}
+.listen::after{content:"\2197";display:inline-block;margin-left:.3em;color:var(--peach);font-size:.9em;text-decoration:none}
+/* Ticket: die Kerben sitzen auf der Abrisslinie (--cut setzt das Skript; ohne Skript 69 %) */
+.ticket{-webkit-mask:radial-gradient(circle 15px at 0 var(--cut,69%),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% var(--cut,69%),#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 15px at 0 var(--cut,69%),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% var(--cut,69%),#0000 98%,#000) 100% 0/51% 100% no-repeat}
+/* Zweiter Abend: zwei Stimmen aus dem Film im Abschnitt selbst */
+.v2said{display:grid;gap:14px;margin:4px 0}
+.v2said__q{margin:0;padding-left:20px;border-left:3px solid var(--pink)}
+.v2said__q p{font-family:var(--font-display);font-style:italic;font-weight:520;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 60;font-size:clamp(1.24rem,1.7vw,1.56rem);line-height:1.26;color:var(--cream);max-width:34em}
+.v2said__q p.v2said__tr{font-family:var(--font-ui);font-style:normal;font-weight:450;font-size:1.04rem;line-height:1.45;color:var(--cream-soft);margin-top:8px}
+html[lang="en"] .v2said__tr{display:none}
+.v2said__q footer{margin-top:8px;font-size:.96rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--peach)}
+.vol2__grid{align-items:start}
+.v2disc{position:sticky;top:calc(var(--header-h) + 40px)}
+@media (max-width:640px){.v2disc{display:none}}
+/* Stimmen: die Fotos dazwischen nur auf Tablet und Rechner */
+@media (max-width:720px){.q--pic{display:none}}
+/* Gastgeberin: Foto hochkant, damit beide Frauen und der Kühler zu sehen sind */
+.host__pic{max-width:400px}
+.host__pic .frame{aspect-ratio:4/5}
+.host__pic .frame img{object-position:50% 60%}
+@media (max-width:860px){.host__pic{max-width:300px}}
+/* Team-Fotos: drei gleich große Bilder; auf dem Handy das erste breit, die beiden anderen nebeneinander */
+.team__pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.team__pics button{aspect-ratio:4/3}
+.team__pics figure:first-child img{object-position:50% 30%}
+@media (max-width:640px){.team__pics{grid-template-columns:repeat(2,minmax(0,1fr))}.team__pics figure:first-child{grid-column:1/-1}.team__pics figure:first-child button{aspect-ratio:16/10}}
+/* Kartenkauf zum Aufklappen (auf dem Handy zu, solange es keinen Vorverkauf gibt) */
+details.how>summary{list-style:none;cursor:default;display:flex;align-items:center;justify-content:space-between;gap:14px}
+details.how>summary::-webkit-details-marker{display:none}
+@media (min-width:721px){details.how>summary{pointer-events:none}}
+@media (max-width:720px){
+  details.how>summary{cursor:pointer;min-height:56px}
+  details.how>summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(26,3,44,.5);background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 12px no-repeat}
+  details.how[open]>summary::after{background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat}
+}
+/* Bescheid-Fenster: Zeile für Leute, die ihre E-Mails im Browser lesen */
+.way p.way__web{font-size:1rem;color:var(--ink-soft)}
+.way__web a{color:var(--pink-ink);font-weight:650}
+.sheet__help .way__copy{display:flex;flex-wrap:wrap;gap:8px}
+.sheet__help .way__copy .btn{font-size:1rem}
+/* Druck: der Satz „bucht bitte noch nichts“ steht mit auf dem Blatt; die Anreise beginnt auf einer neuen Seite; reine Kartenlinks entfallen */
+@media print{
+  .info .sec__head .lede{display:block!important;font-size:10.5pt!important}
+  .info__grid .card--full{break-before:page}
+  .no-print{display:none!important}
+  details.how>summary::after{display:none}
+}
+/* „Stand“ steht immer in einer eigenen Zeile unter „Auf einen Blick“ */
+.eyebrow .stand{display:block;margin-top:2px;white-space:normal}
+.eyebrow .stand::before{content:none}
+@media (min-width:561px) and (max-width:759px){.head{padding-inline:var(--gut)}.head__logo .word{width:128px}.head__logo .ico{width:38px;height:38px}}

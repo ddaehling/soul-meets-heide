@@ -28,8 +28,8 @@
 
   /* ---------- Elemente ---------- */
   const head = $('.head'), menu = $('#menu'), toastEl = $('.toast');
-  const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content'), $('.hero__calm--corner')];
-  const portal = $('.hero__portal'), heroPoster = $('.hero__portal .slide--base');
+  const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content')];
+  const heroPoster = $('.hero__portal .slide--base');
   const cine = $('#cine'), cineVideo = $('video', cine), lb = $('#lb'), sheet = $('#alarm');
   const dialogs = [sheet, lb, cine, menu];
   const openDialog = () => dialogs.find(d => d.open) || null;
@@ -44,6 +44,7 @@
   let lang = params.get('lang') || store.get('smh-lang') || 'de';      /* Deutsch, solange niemand Englisch gewählt hat (die Browsersprache entscheidet nicht) */
   if (lang !== 'en') lang = 'de';
   if (params.get('lang') === 'en') store.set('smh-lang', 'en');
+  if (!/^de\b/i.test(navigator.language || 'de')) root.classList.add('intl');      /* Browser nicht deutsch: der Sprachknopf heißt auf dem Handy „English“ */
   const LQ = first => (lang === 'en' ? (first ? '?' : '&') + 'lang=en' : '');      /* hängt die Sprache an geteilte Links */
   const savedCalm = store.get('smh-calm');
   let calm = params.get('calm') === '1' || savedCalm === '1' || (savedCalm === null && RMQ.matches);
@@ -152,6 +153,7 @@
     M.pts.forEach(p => { const pic = p.el.querySelector('.m__pic'); let t = 0, e = pic; while (e) { t += e.offsetTop; e = e.offsetParent; } p.top = t; p.bot = t + pic.offsetHeight; p.w = pic.offsetWidth; });
     M.band = head.offsetHeight + (vw < 1000 && hud ? hud.offsetHeight : 0);
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
+    if (ticket && ticket.offsetHeight) { const stub = $('.ticket__stub', ticket); if (stub) ticket.style.setProperty('--cut', (stub.offsetTop / ticket.offsetHeight * 100).toFixed(2) + '%'); }
     if (dawn) M.dawn = [pageY(dawn), dawn.offsetHeight];
     M.quiet = quietEls.map(el => [pageY(el), pageY(el) + el.offsetHeight]);
     needsMeasure = false; dirty = true;
@@ -185,22 +187,7 @@
     if (film._live !== live) { film._live = live; film.classList.toggle('is-live', live); film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
   }
 
-  /* Hero-Fotos: die Tanzfläche lädt sofort, die übrigen erst nach dem Laden der Seite. Der Wechsel beginnt, wenn alle da sind.
-     Sind die Animationen angehalten oder ist der Datensparmodus an, bleibt es beim ersten Foto. */
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  function loadSlides() {
-    if (!portal || portal._asked || calm || saveData) return;
-    portal._asked = true;
-    const rest = $$('.slide[data-srcset]', portal);
-    let left = rest.length, ok = true;
-    if (!left) return;
-    const done = () => { if (--left === 0 && ok) portal.classList.add('is-show'); };
-    rest.forEach(im => {
-      im.addEventListener('load', done, { once: true });
-      im.addEventListener('error', () => { ok = false; done(); }, { once: true });
-      im.srcset = im.dataset.srcset; im.src = im.dataset.src;
-    });
-  }
 
   /* ---------- Animationen anhalten (ruhige Darstellung) ---------- */
   function setCalm(on, silent) {
@@ -224,7 +211,6 @@
       toast(calm ? L('Die Animationen sind angehalten.', 'Animations are paused.') : L('Die Animationen laufen wieder.', 'Animations are back on.'));
     }
     clockState.minute = -1; dirty = true;
-    if (!calm) loadSlides();
   }
   doc.addEventListener('click', e => { if (e.target.closest('[data-calm-toggle]')) setCalm(!calm); });
 
@@ -251,9 +237,9 @@
   /* ---------- Zeitstrahl: die Uhr läuft mit dem Scrollen ---------- */
   const clockState = { minute: -1, idx: -1, lang: '' };
   const T0 = 18 * 60, T1 = 25 * 60;
-  /* Die Uhr zeigt die Zeit des obersten Fotos, das ganz zu sehen ist: Es steht direkt unter der Uhr.
+  /* Die Uhr zeigt die Zeit des obersten Fotos, das noch gut zur Hälfte zu sehen ist: Es steht direkt unter der Uhr.
      Stehen mehrere nebeneinander, wandert die Uhr beim Scrollen von links nach rechts durch die Reihe.
-     Ist kein Foto ganz zu sehen, gilt das mit der größten sichtbaren Fläche.
+     Ist keines so weit zu sehen, gilt das mit der größten sichtbaren Fläche.
      Beim Wechsel läuft die Uhr kurz von der alten zur neuen Zeit (in frame()). */
   function updateClock(y) {
     const P = M.pts; if (!P.length || !hud || calm) return;
@@ -263,7 +249,7 @@
     for (let i = 0; i < P.length; i++) {
       const hgt = P[i].bot - P[i].top, vis = Math.max(0, Math.min(P[i].bot, bot) - Math.max(P[i].top, top));
       if (vis <= 0) continue;
-      if (vis >= hgt * .9) full.push(i);
+      if (vis >= hgt * .55) full.push(i);
       const a = vis * P[i].w; if (a >= best * .98) { idx = i; best = Math.max(best, a); }
     }
     if (full.length) {
@@ -406,8 +392,10 @@
     });
   }
   function trvInit() { $$('details[data-trv]').forEach(d => { d.open = !trvMq.matches || (lang === 'en' && /trv--(plane|hotel)/.test(d.className)); const sm = $('summary', d); if (trvMq.matches) sm.removeAttribute('tabindex'); else sm.tabIndex = -1; }); }
-  faqInit(); trvInit();
-  faqMq.addEventListener('change', () => { faqInit(); measure(); dirty = true; });
+  const how = $('details[data-how]');
+  function howInit() { if (how) how.open = !(faqMq.matches && ev.state === 'tba'); }
+  faqInit(); trvInit(); howInit();
+  faqMq.addEventListener('change', () => { faqInit(); howInit(); measure(); dirty = true; });
   trvMq.addEventListener('change', () => { trvInit(); measure(); dirty = true; });
   doc.addEventListener('click', e => {
     const b = e.target.closest('[data-faq]'); if (!b || !faqMq.matches) return;
@@ -415,8 +403,9 @@
     row.classList.toggle('is-open', open); b.setAttribute('aria-expanded', String(open)); measure(); dirty = true;
   });
   $$('details[data-trv]').forEach(d => d.addEventListener('toggle', () => { measure(); dirty = true; }));
-  addEventListener('beforeprint', () => $$('details[data-trv]').forEach(d => { d.open = true; }));
-  addEventListener('afterprint', trvInit);
+  addEventListener('beforeprint', () => { $$('details[data-trv]').forEach(d => { d.open = true; }); if (how) how.open = true; });
+  addEventListener('afterprint', () => { trvInit(); howInit(); });
+  if (how) { how.addEventListener('toggle', () => { measure(); dirty = true; }); doc.addEventListener('click', e => { if (e.target.closest('a[href="#kartenkauf"]')) how.open = true; }); if (location.hash === '#kartenkauf') how.open = true; }
 
   /* ---------- Dialoge allgemein ---------- */
   doc.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) b.closest('dialog').close(); });
@@ -575,6 +564,8 @@
   }
   doc.addEventListener('click', e => { const b = e.target.closest('[data-alarm]'); if (b) { e.preventDefault(); openAlarm(); } });
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  const sheetMore = $('.sheet__more', sheet);
+  if (sheetMore) sheetMore.addEventListener('toggle', () => { if (sheetMore.open) $('summary', sheetMore).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
   $$('[data-alarm-sent]', sheet).forEach(a => a.addEventListener('click', () => setTimeout(() => { aDone.hidden = false; }, 600)));
   /* Kalender-Abo: Android-Geräte öffnen Google Kalender, alle anderen das Kalenderprogramm des Geräts */
   const calBtn = $('[data-cal]', sheet);
@@ -633,18 +624,18 @@
         L('Tickets und alles Weitere:', 'Tickets and everything else:')
       ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''));
     } else lines = [
-      L('Soul meets Heide, Lüneburgs Soul Night', 'Soul meets Heide, Lüneburg’s Soul Night near Hamburg'),
-      L('Vol. III hat noch keinen Termin. Die ersten beiden Abende waren im Oktober.', 'Vol. III has no date yet. Vol. I and Vol. II were both in October.'),
+      L('Soul meets Heide, Lüneburgs Soul Night: ein Abend zum Tanzen mit Soul, Funk und Disco, mit Live-Act und DJs.', 'Soul meets Heide, Lüneburg’s Soul Night near Hamburg: a night of dancing to soul, funk and disco, with a live act and DJs.'),
       L('Bisher live: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
+      L('Der Film vom letzten Mal (knapp zwei Minuten): ', 'The film of the last one (just under two minutes): ') + BASE + '?film=1' + LQ(false),
       '',
-      L('So war es 2026:', 'How it was in 2026:'),
+      L('Vol. III hat noch keinen Termin. So war es 2026:', 'Vol. III has no date yet. This is how it was in 2026:'),
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
       L('• Tickets: nur im Vorverkauf, nicht an der Abendkasse', '• Tickets: only in advance, not on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
       hotel, bus, btix,
       '',
-      L('Für Vol. III stehen Termin, Ort, Hotel und Bus noch nicht fest. Bucht bitte noch nichts.', 'For Vol. III the date, venue, hotel and bus are not fixed yet. Please do not book anything yet.'),
+      L('Für Vol. III stehen Termin, Ort, Hotel und Bus noch nicht fest. Bucht bitte noch nichts.', 'For Vol. III the date, venue, hotel and bus are not decided yet. Please do not book anything yet.'),
       '',
-      L('Mehr steht hier:', 'More here:')
+      L('Alles Weitere steht hier:', 'Everything else is here:')
     ];
     return lines.join('\n').replace(/\u2011/g, '-');
   }
@@ -652,7 +643,7 @@
     const b = e.target.closest('[data-share]'); if (!b) return;
     const kind = b.dataset.share;
     if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Film von Soul meets Heide Vol. II (knapp zwei Minuten):', 'The film of Soul meets Heide Vol. II (just under two minutes):'), url: BASE + '?film=1' + LQ(false) });
-    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + LQ(true) + (ev.state !== 'tba' && ev.date ? '#tickets' : '#anreise') });
+    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + LQ(true) + (ev.state !== 'tba' && ev.date ? '#tickets' : '') });
     else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide, Lüneburgs Soul Night. Schaut mal:', 'Soul meets Heide, Lüneburg’s Soul Night. Have a look:'), url: BASE + LQ(true) });
   });
   doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b.dataset.copyMsg || L('Adresse kopiert.', 'Address copied.')); });
@@ -730,7 +721,6 @@
   updateHero(scrollY);
   stage.classList.add('is-ready');
   fitPosts();
-  if (doc.readyState === 'complete') loadSlides(); else addEventListener('load', loadSlides);
   requestAnimationFrame(frame);
   /* Direktlinks: ?film=1, ?bild=2119b (ältere Links mit „a-“ davor gehen weiter), ?alarm=1 */
   if (params.get('film') === '1') openFilm(true);

@@ -50,11 +50,13 @@ Es spricht das Team („wir“), angesprochen werden die Gäste mit „ihr“, s
 9. **Zwei Prüffragen:** Würde Kerstin den Satz so am Telefon sagen? Könnte er genauso auf der Seite einer anderen Party stehen? Dann fliegt er raus.
 10. **Englisch** ist eine schlichte Übersetzung des deutschen Textes, mit kurzen Erklärungen für Gäste aus dem Ausland (Meilen, „the main station“).
     Die Abende heißen dort „Vol. I“ und „Vol. II“ oder „in 2025“, nicht „the first night“ oder „the two nights“ (das klingt nach einem Wochenend-Festival).
-11. **Fragen selbst beantworten.** Auf „Wer kommt?“ antwortet die Seite mit einem eigenen Satz und schickt niemanden zu den Fotos, zu Google Maps
+11. **Kein Amtsdeutsch.** Nicht „geben wir bekannt“, sondern „steht dann hier“ oder „schreiben wir hierhin“. Keine Notizen an uns selbst
+    auf der Seite („Namen fehlen noch“): Was fehlt, steht in der Zeile „Offen“ oder gar nicht.
+12. **Fragen selbst beantworten.** Auf „Wer kommt?“ antwortet die Seite mit einem eigenen Satz und schickt niemanden zu den Fotos, zu Google Maps
     oder zu bahn.de. Wo eine Angabe fehlt, steht das einmal ehrlich da. Ein Zitat ersetzt keine Antwort.
-12. **Einleitungen erzählen vom Abend, nicht von der Seite.** Kein Satz erklärt, wie etwas sortiert ist oder wohin ein Link führt, wenn dort
+13. **Einleitungen erzählen vom Abend, nicht von der Seite.** Kein Satz erklärt, wie etwas sortiert ist oder wohin ein Link führt, wenn dort
     etwas über den Abend stehen kann.
-13. **Was noch offen ist, steht gesammelt an einer Stelle** (Zeile „Offen“ im Überblick). Sonst höchstens einmal je Abschnitt.
+14. **Was noch offen ist, steht gesammelt an einer Stelle** (Zeile „Offen“ im Überblick). Sonst höchstens einmal je Abschnitt.
 
 Diese Regeln stammen aus einer Recherche dazu, woran Leserinnen und Leser maschinell geschriebene Texte erkennen
 (Studien zu deutschen und englischen Texten, die Hinweise der Wikipedia, Listen von Lektorinnen und Textern).
@@ -74,10 +76,10 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch im Überblick, auf der Kontaktkarte,
 beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit drei Wegen. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie
-wirklich Bescheid gibt. Danach kommen die Facebook-Gruppe und Instagram (dort schreibt Kerstin den Termin auch hin) und das Kalender-Abo,
-das sich nicht von selbst meldet. Darunter steht offen Kerstins Telefonnummer. Hilfe für den Fall, dass etwas nicht klappt (Gmail, Outlook.com,
-Adresse und Text kopieren, Abo-Adresse für andere Kalender, RSS), liegt unter „Wenn etwas nicht klappt“.
+**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie wirklich
+Bescheid gibt (direkt darunter stehen Gmail und Outlook.com für alle, die ihre E-Mails im Browser lesen). Danach kommen die Facebook-Gruppe
+und Instagram, wo Kerstin den Termin auch hinschreibt, und offen ihre Telefonnummer. Unter „Kalender und Hilfe“ liegen das Kalender-Abo
+(es meldet sich nicht von selbst), Adresse und Text zum Kopieren für andere Postfächer und der RSS-Feed.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
   (nimmt JSON per POST an: `email`, `lang` und `future`; `future` ist `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
   So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
@@ -92,8 +94,7 @@ zwei, drei Sätze von ihr dazu, wie der zweite Abend war.
 
 **Einlass:** `event.doors` (z. B. `"19:00"`). Bleibt das Feld im Vorverkauf leer, steht bei Einlass „Uhrzeit folgt“.
 
-**DJs der Premiere:** `history.vol1DJs` (Liste von Namen). Solange sie leer ist, steht im Line-up „DJs aus der deutschen Soul-Szene.
-Ihre Namen fehlen hier noch.“
+**DJs der Premiere:** `history.vol1DJs` (Liste von Namen). Solange sie leer ist, steht im Line-up nur „DJs aus der deutschen Soul-Szene“.
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
 bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
@@ -133,9 +134,12 @@ python3 -m http.server 8765 --directory site
 
 - **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Shop von Eventim Light wird bei jedem Besuch erst
   nach einem Klick geladen. Die Facebook-Beiträge stehen als Text auf der Seite, weil Facebook für Gruppen keine Einbettung anbietet.
-- **Startbild:** Im runden Fenster wechseln sich drei Fotos der Premiere ab (die Tanzfläche, das DJ-Pult und noch einmal die Tanzfläche).
-  Beim Scrollen öffnet sich die Platte zur Film-Bühne. Geeignet sind nur Querformate mit vielen Leuten: Auf dem Handy ist im runden Fenster
-  bloß die Bildmitte zu sehen, und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort angeschnitten.
+- **Startbild:** Im runden Fenster steht ein Foto der Premiere (die Tanzfläche). Es wechselt nicht von selbst. Beim Scrollen öffnet sich
+  die Platte zur Film-Bühne. Geeignet sind nur Querformate mit vielen Leuten: Auf dem Handy ist im runden Fenster bloß die Bildmitte zu sehen,
+  und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort angeschnitten (`SLIDE_BASE` in `tools/build.py`).
+- **Schriftgrößen:** Fließtext, Links und Knöpfe sind mindestens 16 px groß, Beschriftungen in Großbuchstaben mindestens 15 px, die Schrift
+  in den gezeichneten Grafiken (Ticket, Plattenhüllen) mindestens 14 px. Was man antippen kann, ist mindestens 44 px hoch.
+- **Kartenkauf:** Der Block „So läuft der Kartenkauf“ ist auf dem Handy zugeklappt, solange es keinen Vorverkauf gibt.
 - **Animationen anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
   eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block
   darunter, Lichtflecken und Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle
