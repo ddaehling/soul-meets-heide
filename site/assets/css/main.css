@@ -197,6 +197,7 @@ html:not(.calm) .calm-on,html.calm .calm-off{display:none!important}
 @media (max-width:739px){.hero__calm{width:40px;padding:0;justify-content:center}.hero__calm .lbl{display:none!important}}
 @media (max-width:720px){.hero__status{white-space:normal;text-align:center;border-radius:18px;letter-spacing:.07em;font-size:.86rem;line-height:1.35;padding:.6em 1em}.hero__sub{max-width:30ch}.hero__sub b{display:block}.hero__ctas{gap:10px}.hero__ctas .btn{min-height:50px;padding-inline:1.05em;font-size:.95rem}.hero__ctas .opt{display:none}}
 @media (max-width:720px) and (max-height:700px){.hero__sub .more{display:none}}
+@media (max-width:720px) and (max-height:640px){.hero__stage{--cy:27svh;--r0:min(18svh,36vw)}.hero__content .hero__live{display:none}}
 @media (max-width:352px){.hero__ctas .btn{padding-inline:.9em}}
 @media (min-width:1061px){.hero__rays path:last-child{display:none}}
 @media (max-height:600px) and (min-width:721px){.hero__sub{display:none}}
