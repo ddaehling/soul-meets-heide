@@ -1592,3 +1592,5 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
 @media (max-width:360px){.menu__calm{white-space:normal;line-height:1.1;text-align:left;padding-block:4px}}
 /* Ohne JavaScript steht das Inhaltsverzeichnis auch auf dem Handy da (es ersetzt das Menü) */
 .no-js .toc{display:grid!important}
+/* Knöpfe im Startbild auf dem Handy: 16 px wie alle Knöpfe */
+@media (max-width:720px){.hero__ctas .btn{font-size:1rem}}

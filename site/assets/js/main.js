@@ -708,12 +708,10 @@
       L('Bisher live: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
       L('Der Film vom letzten Mal (knapp zwei Minuten): ', 'The film of the last one (just under two minutes): ') + BASE + '?film=1' + LQ(false),
       '',
-      L('Vol. III hat noch keinen Termin. So war es 2026:', 'Vol. III has no date yet. This is how it was in 2026:'),
+      L('Vol. III hat noch keinen Termin, bucht also bitte noch nichts. So war es 2026:', 'Vol. III has no date yet, so please do not book anything yet. This is how it was in 2026:'),
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
       L('• Tickets: nur im Vorverkauf, nicht an der Abendkasse', '• Tickets: only in advance, not on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
       hotel, bus, btix,
-      '',
-      L('Für Vol. III stehen Termin, Ort, Hotel und Bus noch nicht fest. Bucht bitte noch nichts.', 'For Vol. III the date, venue, hotel and bus are not decided yet. Please do not book anything yet.'),
       '',
       L('Alles Weitere steht hier:', 'Everything else is here:')
     ];
