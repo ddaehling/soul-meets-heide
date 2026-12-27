@@ -116,8 +116,8 @@ python3 -m http.server 8765 --directory site
 
 - **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Shop von Eventim Light wird bei jedem Besuch erst
   nach einem Klick geladen. Die Facebook-Beiträge stehen als Text auf der Seite, weil Facebook für Gruppen keine Einbettung anbietet.
-- **Startbild:** Im runden Fenster wechseln sich Fotos der Premiere ab (zuerst das Neonschild, dann Tanzfläche, DJ-Pult und noch einmal
-  die Tanzfläche). Beim Scrollen öffnet sich die Platte zur Film-Bühne. Das Neonschild blendet dabei aus, damit hinter dem Filmtitel keine
+- **Startbild:** Im runden Fenster wechseln sich Fotos der Premiere ab (zuerst die Tanzfläche, dann das Neonschild, das DJ-Pult und noch
+  einmal die Tanzfläche). Beim Scrollen öffnet sich die Platte zur Film-Bühne. Das Neonschild blendet dabei aus, damit hinter dem Filmtitel keine
   Schrift steht.
 - **Animationen anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
   eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block

@@ -29,7 +29,7 @@
   /* ---------- Elemente ---------- */
   const head = $('.head'), menu = $('#menu'), toastEl = $('.toast');
   const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content'), $('.hero__calm--corner')];
-  const portal = $('.hero__portal'), heroPoster = $('.hero__portal .slide--first');
+  const portal = $('.hero__portal'), heroPoster = $('.hero__portal .slide--base');
   const cine = $('#cine'), cineVideo = $('video', cine), lb = $('#lb'), sheet = $('#alarm');
   const dialogs = [sheet, lb, cine, menu];
   const openDialog = () => dialogs.find(d => d.open) || null;
@@ -182,16 +182,13 @@
     if (film._live !== live) { film._live = live; film.classList.toggle('is-live', live); film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
   }
 
-  /* Hero-Fotos: das erste lädt sofort, die übrigen erst nach dem Laden der Seite. Der Wechsel beginnt, wenn alle da sind.
+  /* Hero-Fotos: die Tanzfläche lädt sofort, die übrigen erst nach dem Laden der Seite. Der Wechsel beginnt, wenn alle da sind.
      Sind die Animationen angehalten oder ist der Datensparmodus an, bleibt es beim ersten Foto. */
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   function loadSlides() {
-    if (!portal || portal._asked || calm) return;
+    if (!portal || portal._asked || calm || saveData) return;
     portal._asked = true;
-    const base = $('.slide--base', portal);
-    if (base) { base.addEventListener('load', () => portal.classList.add('has-base'), { once: true }); base.srcset = base.dataset.srcset; base.src = base.dataset.src; }
-    if (saveData) return;
-    const rest = $$('.slide[data-srcset]:not(.slide--base)', portal);
+    const rest = $$('.slide[data-srcset]', portal);
     let left = rest.length, ok = true;
     if (!left) return;
     const done = () => { if (--left === 0 && ok) portal.classList.add('is-show'); };

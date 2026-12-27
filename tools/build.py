@@ -437,12 +437,11 @@ def pic(pid, sizes, cls=""):
 FILM_DE, FILM_EN = "Aus dem Film von 2026", "From the 2026 film (translated)"
 QUOTES = [
     # (Klasse, de, en, wer de, wer en, Übersetzung für die deutsche Seite oder None). Die Zitate stehen wörtlich, so wie sie gesagt oder geschrieben wurden.
-    # Jedes Zitat steht nur einmal auf der Seite: Guido oben bei „Was euch erwartet“, die Sänger von The British Collective beim Film.
+    # Jedes Zitat steht nur einmal auf der Seite: Guido und eine Stimme aus dem Film oben bei „Was euch erwartet“, die Sänger von The British Collective beim Film.
     ("q--big", f"Was für eine Nacht voller Glück, Musik und wunderbaren Menschen. {DT} hautnah erleben – einfach unglaublich.", f"What a night, full of happiness, music and wonderful people. Seeing {DT} up close – simply incredible.", "Petra · nach der Premiere 2025", "Petra · after the first night, 2025 (translated)", None),
     ("", "Thank you Germany. You did not disappoint. We made great memories.", "Thank you Germany. You did not disappoint. We made great memories.", "Cheryl · nach der Premiere 2025", "Cheryl · after the first night, 2025", "Danke, Deutschland. Ihr habt uns nicht enttäuscht. Wir nehmen großartige Erinnerungen mit."),
-    ("q--pink", "Menschen unterschiedlichen Alters, unterschiedlicher Nationalitäten kommen genau hier zusammen, feiern das Leben.", "People of different ages and different nationalities come together right here and celebrate life.", FILM_DE, FILM_EN, None),
     ("pic:2116", "", "", "", "", None),
-    ("", "Eine tolle Party, mit tollen Leuten, noch tolleren DJs und einer noch viel tolleren Gastgeberin.", "A great party, with great people, even greater DJs and a far greater host still.", "Nicole · nach der Premiere 2025", "Nicole · after the first night, 2025 (translated)", None),
+    ("q--pink", "Eine tolle Party, mit tollen Leuten, noch tolleren DJs und einer noch viel tolleren Gastgeberin.", "A great party, with great people, even greater DJs and a far greater host still.", "Nicole · nach der Premiere 2025", "Nicole · after the first night, 2025 (translated)", None),
     ("q--peach", "Beim nächsten Mal müsst ihr dabei sein, weil: Mehr Soul geht nicht. Und das in der Heide.", "Next time you have to be there, because it doesn’t get more soul than this. And all of it on the heath.", FILM_DE, FILM_EN, None),
     ("pic:2217", "", "", "", "", None),
 ]
@@ -696,11 +695,12 @@ def dialogs():
 
 
 # ------------------------------------------------------------------ Startseite
-# Fotos im runden Fenster und hinter dem Film-Knopf, in der Reihenfolge ihrer Aufnahme: (Foto, Bildausschnitt, Platz im Wechsel).
-# Das Neonschild steht nur im runden Fenster. Öffnet sich die Platte, blendet es aus, damit hinter dem Filmtitel keine Schrift steht;
-# darunter liegt dann das Foto der Tanzfläche (es belegt auch den zweiten Platz im Wechsel).
-SLIDE_FIRST = ("1816", "50% 30%")
+# Fotos im runden Fenster und hinter dem Film-Knopf: (Foto, Bildausschnitt, Platz im Wechsel).
+# Das Foto der Tanzfläche liegt immer zuunterst und ist als Erstes zu sehen (Platz 0: nichts darüber).
+# Das Neonschild kommt als Zweites und steht nur im runden Fenster: Öffnet sich die Platte, blendet es aus,
+# damit hinter dem Filmtitel keine Schrift steht.
 SLIDE_BASE = ("2212", "50% 46%")
+SLIDE_NEON = ("1816", "50% 30%", 1)
 SLIDES_MORE = [("0057b", "50% 50%", 2), ("2207", "30% 40%", 3)]
 HERO_SIZES = "(max-aspect-ratio:4/5) 190vh, 100vw"
 
@@ -712,17 +712,17 @@ def slides_html():
         srcset = ", ".join(f"{base}-{w}.webp {w}w" for w in m["sizes"])
         src = (f'src="{base}-720.webp" srcset="{srcset}" fetchpriority="high"' if eager else f'data-src="{base}-720.webp" data-srcset="{srcset}"')
         return f'<img class="slide{cls}" style="{style}" {src} sizes="{HERO_SIZES}" width="{m["w"]}" height="{m["h"]}" alt="" decoding="async">'
-    return (one(SLIDE_BASE[0], " slide--base", f"--pos:{SLIDE_BASE[1]}")
-            + '<div class="slide-fade">' + one(SLIDE_FIRST[0], " slide--first", f"--i:0;--pos:{SLIDE_FIRST[1]};--dx:-3.5%", eager=True) + "</div>"
+    return (one(SLIDE_BASE[0], " slide--base", f"--pos:{SLIDE_BASE[1]}", eager=True)
+            + '<div class="slide-fade">' + one(SLIDE_NEON[0], "", f"--i:{SLIDE_NEON[2]};--pos:{SLIDE_NEON[1]};--dx:-3.5%") + "</div>"
             + "".join(one(pid, "", f"--i:{i};--pos:{pos}") for pid, pos, i in SLIDES_MORE))
 
 
 def page():
     cfg = {"event": {x: y for x, y in EVENT["event"].items() if not x.startswith("_")}, "preview": {x: y for x, y in EVENT["preview"].items() if not x.startswith("_")},
            "alert": {"endpoint": ALERT.get("endpoint"), "extraFields": ALERT.get("extraFields") or {}}, "history": {"vol2EarlyBird": EB}}
-    m0 = IMG["photos"][SLIDE_FIRST[0]]
-    set0 = ", ".join(f"assets/img/photos/p{SLIDE_FIRST[0]}-{w}.webp {w}w" for w in m0["sizes"])
-    preload = f'\n<link rel="preload" as="image" href="assets/img/photos/p{SLIDE_FIRST[0]}-720.webp" imagesrcset="{set0}" imagesizes="{HERO_SIZES}" type="image/webp">'
+    m0 = IMG["photos"][SLIDE_BASE[0]]
+    set0 = ", ".join(f"assets/img/photos/p{SLIDE_BASE[0]}-{w}.webp {w}w" for w in m0["sizes"])
+    preload = f'\n<link rel="preload" as="image" href="assets/img/photos/p{SLIDE_BASE[0]}-720.webp" imagesrcset="{set0}" imagesizes="{HERO_SIZES}" type="image/webp">'
     hud_scale = "".join(f'<span style="top:{i / 7 * 100:.2f}%">{(18 + i) % 24:02d}:00</span>' for i in range(8))
     venue_links = alink(MAPS, "In Google Maps öffnen", "Open in Google Maps")
     hotel_links = (f'<a class="link-arrow" href="tel:{HOTEL_TEL}">{ico("phone", 16)}<span{en("+49 4137 8090")}>{HOTEL_TEL_SHOW}</span></a>'
@@ -879,7 +879,7 @@ def page():
       <div data-show="onsale soldout"><dt>Live</dt><dd><b data-bind="live-full"></b></dd></div>
       <div data-show="tba"><dt{en("Where")}>Wo</dt><dd{en("Most recently at the Event-Fabrik in Bardowick, 6 km (4 miles) from Lüneburg and about 45 km (28 miles) from Hamburg.")}>Zuletzt in der Event-Fabrik Bardowick, 6 km vor Lüneburg und rund 45 km von Hamburg.</dd></div>
       <div data-show="onsale soldout"><dt{en("Where")}>Wo</dt><dd><span data-bind="venue"></span>, <span data-bind="city"></span></dd></div>
-      <div data-show="tba"><dt>Tickets</dt><dd{en("So far only in advance, through Eventim Light." + PRICE_EN)}>Bisher nur im Vorverkauf über Eventim Light.{PRICE_DE}</dd></div>
+      <div data-show="tba"><dt>Tickets</dt><dd{en("So far only in advance, through Eventim Light. There are no tickets for Vol. III yet." + PRICE_EN)}>Bisher nur im Vorverkauf über Eventim Light. Für Vol. III gibt es noch keine.{PRICE_DE}</dd></div>
       <div data-show="onsale soldout"><dt>Tickets</dt><dd><b class="glance__price" data-bind="price"></b><span{en("In advance only, through Eventim Light.")}>Nur im Vorverkauf über Eventim Light.</span></dd></div>
       <div data-show="onsale soldout" data-row><dt{en("Doors")}>Einlass</dt><dd data-bind="doors"></dd></div>
       <div><dt{en("Hotel &amp; bus")}>Hotel &amp; Bus</dt><dd{en("In 2026 our hotel was the Heide Hotel Reinstorf (guests quoted “Soul meets Heide” when booking). A bus went from there to the party at 8 pm and back at 2 am, for €10 per person, there and back.")}>2026 war das Heide Hotel Reinstorf unser Hotel (Stichwort „Soul meets Heide“). Von dort fuhr um 20 Uhr ein Bus zur Party und um 2 Uhr zurück, für 10 € pro Person.</dd></div>
@@ -910,6 +910,7 @@ def page():
       </figure>
       <dl class="faq reveal">
         {faq("Party oder Konzert?", "Party or concert?", "Beides. Es ist eine Party mit DJs, und am späten Abend gibt es einen Live-Auftritt.", "Both. It’s a party with DJs, and late in the evening there’s a live show.")}
+        {faq("Wer kommt?", "Who comes?", "Schaut euch die Fotos der Premiere an, dann seht ihr es. Im Film von 2026 heißt es: „Menschen unterschiedlichen Alters, unterschiedlicher Nationalitäten kommen genau hier zusammen, feiern das Leben.“", "Have a look at the photos of the first night and you’ll see. In the 2026 film someone says: “People of different ages and different nationalities come together right here and celebrate life.”")}
         {faq("Muss man sich mit Soul auskennen?", "Do you need to know your soul?", f"Nein. Gespielt werden Soul, Funk, Disco, Rare Grooves, Neo Soul und Nu Disco. Wenn ihr reinhören wollt: Im Line-up stehen Songs von {DT} und The British Collective.", f"No. The music is soul, funk, disco, rare groove, neo soul and nu disco. If you’d like a listen, the line-up below has songs by {DT} and The British Collective.")}
         {faq("Was zieht man an?", "What do people wear?", "Etwas, worin ihr tanzen könnt. Bei der Premiere kamen manche im Kleid, andere in Lederjacke oder mit Hut und Mantel.", "Something you can dance in. At the first night some came in dresses, others in leather jackets or in a hat and coat.")}
         {faq("Kann man allein kommen?", "Can you come on your own?", f'Ja. Wer vorher schon Leute kennenlernen möchte, schaut mal in die <a href="{FB}" target="_blank" rel="noopener">Facebook-Gruppe</a> oder <a href="mailto:{MAIL}">schreibt Kerstin</a>.', f'Yes. If you’d like to meet people beforehand, have a look at the <a href="{FB}" target="_blank" rel="noopener">Facebook group</a> or <a href="mailto:{MAIL}">write to Kerstin</a>.')}

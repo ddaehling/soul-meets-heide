@@ -20,7 +20,7 @@ await page.addStyleTag({ content: `.head,.hero__ctas,.hero__calm,.hero__row,.her
 .hero__content::after{content:"${LINE}\\A @soulmeetsheide";white-space:pre;position:absolute;left:0;right:0;bottom:62px;text-align:center;font:650 .98rem/2.5 Archivo,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FBF1E4}` });
 // im runden Fenster steht hier der Blick vom DJ-Pult in den Saal (das Neonschild ist schon Bild 3)
 await page.evaluate(() => new Promise(done => {
-  const im = document.querySelector('.hero__portal .slide--first');
+  const im = document.querySelector('.hero__portal .slide--base');
   im.onload = done; im.onerror = done; im.removeAttribute('srcset');
   im.style.setProperty('--pos', '50% 50%'); im.style.setProperty('--dx', '0%');
   im.src = 'assets/img/photos/p0057b-1100.webp';

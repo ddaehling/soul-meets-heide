@@ -183,12 +183,10 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 @keyframes rayBreath{from{opacity:.62}to{opacity:1}}
 .hero__portal{position:absolute;inset:0;clip-path:circle(var(--r) at 50% var(--cy));background:#12021f;will-change:clip-path}
 .hero__portal .slide{position:absolute;left:50%;top:50%;max-width:none;width:108%;height:100%;translate:calc(-50% + var(--dx,0%)) -50%;object-fit:cover;object-position:var(--pos,50% 50%);transform:translate3d(0,var(--vy),0) scale(var(--vs));will-change:transform;opacity:0;transition:opacity .7s ease}
-.hero__stage.is-ready .hero__portal .slide--first,.no-js .hero__portal .slide--first{opacity:1}
-/* Unter allem liegt das Foto der Tanzfläche. Das Neonschild darüber blendet aus, sobald sich die Platte öffnet */
-.hero__portal.has-base .slide--base{opacity:1}
-.slide-fade{position:absolute;inset:0}
-.hero__portal.has-base .slide-fade{opacity:calc(1 - var(--pe)*3)}
-/* Vier Plätze im Wechsel: jedes Foto steht sieben Sekunden, der Übergang dauert 1,4 Sekunden. Auf dem zweiten Platz ist die Tanzfläche zu sehen */
+/* Zuunterst liegt das Foto der Tanzfläche; es ist als Erstes zu sehen. Das Neonschild darüber blendet aus, sobald sich die Platte öffnet */
+.hero__stage.is-ready .hero__portal .slide--base,.no-js .hero__portal .slide--base{opacity:1}
+.slide-fade{position:absolute;inset:0;opacity:calc(1 - var(--pe)*3)}
+/* Vier Plätze im Wechsel: jeder dauert sieben Sekunden, der Übergang 1,4 Sekunden. Auf dem ersten Platz liegt nichts über der Tanzfläche */
 .hero__portal.is-show .slide:not(.slide--base){animation:slide 28s linear infinite both;animation-delay:calc(var(--i)*7s - 1.4s)}
 @keyframes slide{0%{opacity:0;scale:1}5%{opacity:1}25%{opacity:1}30%{opacity:0;scale:1.05}100%{opacity:0;scale:1.05}}
 .hero__portal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,1,25,.62) 0%,rgba(16,1,25,.4) 30%,rgba(16,1,25,.48) 62%,rgba(16,1,25,.9) 100%);opacity:var(--film-o)}
