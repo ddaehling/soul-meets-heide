@@ -1,49 +1,59 @@
 {
-  "_hinweis": "state: 'tba' (Termin folgt) oder 'onsale' (Vorverkauf läuft). Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen und state auf 'onsale' setzen. Danach: python3 tools/build.py",
-  "site": {
-    "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
-    "url": "https://ddaehling.github.io/soul-meets-heide/",
-    "noindex": true
+ "_hinweis": "state: 'tba' (Termin folgt) oder 'onsale' (Vorverkauf läuft). Für den Vorverkauf date, venue, city, doors, priceFrom und lineup füllen und state auf 'onsale' setzen. Danach: python3 tools/build.py",
+ "site": {
+  "_hinweis": "url = Adresse, unter der die Seite liegt (mit / am Ende). noindex auf false setzen, sobald die Seite unter soulmeetsheide.com live ist.",
+  "url": "https://ddaehling.github.io/soul-meets-heide/",
+  "noindex": true
+ },
+ "event": {
+  "state": "tba",
+  "edition": "Vol. III",
+  "date": null,
+  "doors": null,
+  "venue": null,
+  "city": null,
+  "priceFrom": null,
+  "motto": null,
+  "lineup": {
+   "live": [],
+   "djs": []
   },
-  "event": {
-    "state": "tba",
-    "edition": "Vol. III",
-    "date": null,
-    "doors": null,
-    "venue": null,
-    "city": null,
-    "priceFrom": null,
-    "motto": null,
-    "lineup": {
-      "live": [],
-      "djs": []
-    },
-    "eventim": {
-      "account": "6808da7a27727a1cd0cc1b5e"
-    },
-    "contact": "contact@soulmeetsheide.com",
-    "facebookGroup": "https://www.facebook.com/groups/1696045967972162",
-    "instagram": "https://www.instagram.com/soulmeetsheide/"
+  "eventim": {
+   "account": "6808da7a27727a1cd0cc1b5e"
   },
-  "preview": {
-    "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
-    "state": "onsale",
-    "edition": "Vol. II",
-    "date": "2026-10-17",
-    "doors": null,
-    "venue": "Event-Fabrik Bardowick",
-    "city": "Bardowick bei Lüneburg",
-    "priceFrom": null,
-    "motto": "Back to Disco",
-    "lineup": {
-      "live": [
-        "The British Collective feat. Omar · Junior · Don-E"
-      ],
-      "djs": [
-        "Akim B",
-        "Jon Jules",
-        "Captain Funk"
-      ]
-    }
+  "contact": "contact@soulmeetsheide.com",
+  "facebookGroup": "https://www.facebook.com/groups/1696045967972162",
+  "instagram": "https://www.instagram.com/soulmeetsheide/",
+  "doorsNote": null
+ },
+ "preview": {
+  "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
+  "state": "onsale",
+  "edition": "Vol. II",
+  "date": "2026-10-17",
+  "doors": null,
+  "venue": "Event-Fabrik Bardowick",
+  "city": "Bardowick bei Lüneburg",
+  "priceFrom": 49,
+  "motto": "Back to Disco",
+  "lineup": {
+   "live": [
+    "The British Collective feat. Omar · Junior · Don-E"
+   ],
+   "djs": [
+    "Akim B",
+    "Jon Jules",
+    "Captain Funk"
+   ]
   }
+ },
+ "alert": {
+  "_hinweis": "Termin-Alarm. Ohne endpoint zeigt das Fenster fertige E-Mail-Wege (Mail-App, Gmail, Outlook, Adresse kopieren) und das Kalender-Abo. Mit endpoint (Formular-Adresse eines Newsletter- oder Formulardienstes, die JSON mit dem Feld 'email' per POST annimmt) erscheint stattdessen ein Eingabefeld direkt auf der Seite. extraFields werden mitgeschickt (z. B. ein Zugangsschlüssel des Dienstes).",
+  "endpoint": null,
+  "extraFields": {}
+ },
+ "history": {
+  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen.",
+  "vol2EarlyBird": 49
+ }
 }

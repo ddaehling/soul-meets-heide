@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt alle Web-Bildgrößen (WebP) aus den Originalfotos und den Film-Standbildern.
 
-Aufruf:  python3 tools/images.py <ordner-mit-originalfotos> <ordner-mit-film-standbildern> [portrait.jpg]
+Aufruf:  python3 tools/images.py <ordner-mit-originalfotos> <ordner-mit-film-standbildern> [portrait.jpg] [ordner-album-vol2]
 Schreibt nach site/assets/img/ und legt src/images.json (Maße, Farben) an.
 Die Fotos tragen unten rechts das alte Logo als Wasserzeichen; die Ausschnitte lassen es bewusst weg.
 """
@@ -12,6 +12,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "assets", "img")
 SRC_PHOTOS, SRC_STILLS = sys.argv[1], sys.argv[2]
 PORTRAIT = sys.argv[3] if len(sys.argv) > 3 else None
+ALBUM2 = sys.argv[4] if len(sys.argv) > 4 else None
+# Album „Vol. II“ (Standbilder aus dem Film), in dieser Reihenfolge
+VOL2 = ["neon-music", "entrance", "bar", "spritz", "pan", "jacket", "djs", "captain-up", "decks", "dj-crowd", "clap-up", "dancing",
+        "smile", "ball", "neon-call", "floor", "singer-mic", "singer-vest", "stage", "mic-crowd", "trio", "singer-blue", "phone", "clap",
+        "hat", "hug", "hands", "arms", "sneakers", "absolut", "crowd-stage", "joy"]
 
 L = (0.0, 0.0, 1.0, 0.80)            # Querformat: obere 80 %
 PF = (0.035, 0.022, 0.965, 0.865)    # Hochformat mit weißem Rand
@@ -118,6 +123,19 @@ for sid, fn, crop in STILLS:
 if PORTRAIT:
     im = Image.open(PORTRAIT).convert("RGB")
     manifest["kerstin"] = derive(im, "brand", "kerstin", quality=82)
+if ALBUM2:
+    os.makedirs(os.path.join(OUT, "vol2"), exist_ok=True)
+    manifest["vol2"] = {}
+    for vid in VOL2:
+        im = Image.open(os.path.join(ALBUM2, vid + ".jpg")).convert("RGB")
+        manifest["vol2"][vid] = derive(im, "vol2", vid, quality=76)
+    manifest["vol2_order"] = VOL2
+    kf = os.path.join(ALBUM2, "kerstin-film.jpg")
+    if os.path.exists(kf):
+        im = Image.open(kf).convert("RGB")
+        w, h = im.size
+        im = im.crop((int(w * .30), 0, int(w * .30) + h, h))          # quadratischer Ausschnitt um das Gesicht
+        manifest["kerstin_film"] = derive(im, "brand", "kerstin-film", quality=80)
 json.dump(manifest, open(os.path.join(ROOT, "src", "images.json"), "w"), indent=1)
 total = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(OUT) for f in fs)
 print(len(manifest["photos"]), "Fotos,", len(manifest["film"]), "Standbilder,", round(total / 1e6, 1), "MB gesamt")

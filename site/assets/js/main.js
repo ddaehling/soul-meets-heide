@@ -1,6 +1,6 @@
 /* Soul meets Heide — Interaktion. Kein Framework, keine Fremdserver.
-   Bausteine: Sprache · Zustand · Hero-Portal · Kopfzeile · Manifest · Zeitstrahl-Uhr · Lichtflecken ·
-              Film · Galerie · Tickets · Kleinigkeiten */
+   Bausteine: Zustand · Sprache · ruhige Ansicht · Messen · Hero-Portal · Kopfzeile · Manifest · Zeitstrahl-Uhr ·
+              Lichtflecken · Film · Galerie · Menü · Termin-Alarm · Teilen · Tickets · Kleinigkeiten */
 (() => {
   'use strict';
   const doc = document, root = doc.documentElement;
@@ -10,12 +10,14 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeIO = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privat-Modus */ } }
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } }
   };
   const params = new URLSearchParams(location.search);
+  const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 
   /* ---------- Zustand der Ausgabe (Termin folgt / Vorverkauf) ---------- */
   const CFG = JSON.parse($('#smh-config').textContent);
@@ -23,15 +25,44 @@
   if (params.get('preview') === 'onsale') { ev = Object.assign({}, CFG.event, CFG.preview); root.dataset.preview = '1'; }
   root.dataset.state = ev.state;
 
-  /* ---------- Sprache ---------- */
-  const ATTRS = ['aria-label', 'alt', 'title', 'href', 'content'];
+  /* ---------- Elemente ---------- */
+  const head = $('.head'), menu = $('#menu'), toastEl = $('.toast');
+  const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content'), $('.hero__calm')];
+  const heroVideo = $('.hero__portal video'), heroPoster = $('.hero__portal img');
+  const cine = $('#cine'), cineVideo = $('video', cine), lb = $('#lb'), sheet = $('#alarm');
+  const dialogs = [sheet, lb, cine, menu];
+  const openDialog = () => dialogs.find(d => d.open) || null;
+  const themed = $$('[data-theme]');
+  const navLinks = $$('.head__nav a[href^="#"]');
+  const zoneEls = $$('main > section, main > .dawn');
+  const manifest = $('[data-words]');
+  const night = $('.night'), hud = $('.hud'), hudClock = $('.hud__clock'), hudH = $('.hud__h'), hudM = $('.hud__m'), hudChapter = $('.hud__chapter'), needle = $('.hud__needle');
+  const moments = $$('.m[data-t]').map(el => ({ el, t: +el.dataset.t, ch: el.dataset.ch, chEn: el.dataset.chEn, c1: el.style.getPropertyValue('--c1'), c2: el.style.getPropertyValue('--c2'), y: 0, tm: 0 }));
+  const quietEls = $$('.night, .vol2');
+  const dawn = $('.dawn'), sun = $('.dawn__sun'), ticket = $('.ticket');
+
   let lang = params.get('lang') || store.get('smh-lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
   if (lang !== 'en') lang = 'de';
+  const savedCalm = store.get('smh-calm');
+  let calm = params.get('calm') === '1' || savedCalm === '1' || (savedCalm === null && RMQ.matches);
+  let vw = innerWidth, vh = innerHeight, needsMeasure = true, dirty = true;
+  const L = (de, en) => (lang === 'en' ? en : de);
+
+  /* ---------- Hinweis (Toast) – auch über geöffneten Dialogen sichtbar ---------- */
+  let toastT;
+  function toast(msg) {
+    const host = openDialog() || doc.body;
+    if (toastEl.parentElement !== host) host.append(toastEl);
+    toastEl.textContent = msg; void toastEl.offsetWidth; toastEl.classList.add('is-on');
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 3400);
+  }
+
+  /* ---------- Sprache ---------- */
+  const ATTRS = ['aria-label', 'alt', 'title', 'href', 'content'];
   const i18nEls = $$('[data-en]');
   i18nEls.forEach(el => { el.dataset.de = el.innerHTML; });
   const i18nAttr = [];
   ATTRS.forEach(a => $$('[data-en-' + a + ']').forEach(el => i18nAttr.push([el, a, el.getAttribute(a), el.getAttribute('data-en-' + a)])));
-  const L = (de, en) => (lang === 'en' ? en : de);
 
   function fmtDate(iso, style) {
     if (!iso) return '';
@@ -40,24 +71,30 @@
     if (style === 'short') return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
     return new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   }
+  const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
   function bind() {
+    const m = /([IVX]+)\s*$/.exec(ev.edition || '');
+    const n = String((m && ROMAN[m[1]]) || 3).padStart(3, '0');
     const map = {
-      edition: ev.edition,
+      edition: ev.edition, cat: 'SMH-' + n, num: n,
       'date-long': ev.date ? fmtDate(ev.date) : L('Termin folgt', 'Date to be announced'),
       'date-short': ev.date ? fmtDate(ev.date, 'short') : L('Termin folgt', 'Date TBA'),
       venue: ev.venue || L('Ort folgt', 'Venue TBA'),
       city: ev.city || '',
-      doors: ev.doors ? L(ev.doors + ' Uhr', ev.doors) : '–',
-      price: ev.priceFrom ? L('ab ' + ev.priceFrom + ' €', 'from €' + ev.priceFrom) : L('folgt', 'TBA'),
+      doors: ev.doors ? L(ev.doors + ' Uhr', ev.doors) : '',
+      price: ev.priceFrom ? L('ab ' + ev.priceFrom + ' €', 'from €' + ev.priceFrom) : '',
       live: (ev.lineup && ev.lineup.live || []).join(' · '),
       djs: (ev.lineup && ev.lineup.djs || []).join(' · '),
       motto: ev.motto || ''
     };
     if (ev.date) {
       const days = Math.ceil((new Date(ev.date + 'T20:00:00') - Date.now()) / 864e5);
-      map.countdown = days > 1 ? L('Noch ' + days + ' Tage', days + ' days to go') : days === 1 ? L('Morgen!', 'Tomorrow!') : days === 0 ? L('Heute Nacht!', 'Tonight!') : '';
+      map.countdown = days > 1 ? L('Noch ' + days + ' Tage.', days + ' days to go.') : days === 1 ? L('Morgen!', 'Tomorrow!') : days === 0 ? L('Heute Nacht!', 'Tonight!') : '';
     } else map.countdown = '';
-    $$('[data-bind]').forEach(el => { const v = map[el.dataset.bind]; if (v !== undefined) el.textContent = v; el.hidden = v === ''; });
+    $$('[data-bind]').forEach(el => {
+      const v = map[el.dataset.bind]; if (v === undefined) return;
+      el.textContent = v; (el.closest('[data-row]') || el).hidden = v === '';
+    });
   }
   function splitWords() {
     $$('[data-words]').forEach(el => {
@@ -83,8 +120,8 @@
     i18nEls.forEach(el => { el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.de; });
     i18nAttr.forEach(([el, a, de, en]) => el.setAttribute(a, lang === 'en' ? en : de));
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    bind(); splitWords();
-    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; }
+    bind(); splitWords(); manLit = -1;
+    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; setTracks(); if (lb.open) { buildAlbum(); showPhoto(gi); } }
   }
   doc.addEventListener('click', e => {
     const b = e.target.closest('.lang button');
@@ -92,85 +129,120 @@
   });
 
   /* ---------- Messen ---------- */
-  let vw = innerWidth, vh = innerHeight, needsMeasure = true, dirty = true;
-  const head = $('.head');
-  const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroContent = $('.hero__content');
-  const heroVideo = $('.hero__portal video');
-  const themed = $$('[data-theme]');
-  const navLinks = $$('.head__nav a[href^="#"]');
-  const navTargets = navLinks.map(a => $(a.getAttribute('href')));
-  const manifest = $('[data-words]');
-  const night = $('.night'), hudClock = $('.hud__clock'), hudH = $('.hud__h'), hudM = $('.hud__m'), hudChapter = $('.hud__chapter'), needle = $('.hud__needle');
-  const moments = $$('.m[data-t]').map(el => ({ el, t: +el.dataset.t, ch: el.dataset.ch, chEn: el.dataset.chEn, c1: el.style.getPropertyValue('--c1'), c2: el.style.getPropertyValue('--c2'), y: 0 }));
-  const dawn = $('.dawn'), sun = $('.dawn__sun');
-  let M = { r0: 0, cy: 0, Rc: 0, vs0: 1, vy0: 0, heroTop: 0, heroLen: 1, themes: [], nav: [], man: [0, 1], night: [0, 0], dawn: [0, 1], strip: [0, 1, 0], tix: [0, 1], docH: 0 };
+  const M = { sh: 1, r0: 1, cy: 0, Rc: 1, dispW: 1, dispH: 1, heroTop: 0, heroLen: 1, themes: [], zones: [], man: [0, 1], night: [0, 0], dawn: [0, 1], quiet: [], pts: [] };
   const pageY = el => el.getBoundingClientRect().top + scrollY;
-
   function measure() {
-    vw = doc.documentElement.clientWidth; vh = innerHeight;
+    vw = root.clientWidth; vh = innerHeight;
     const sh = stage.clientHeight;
-    M.r0 = rec.offsetWidth / 2; M.cy = rec.offsetTop;
+    M.sh = sh; M.r0 = rec.offsetWidth / 2; M.cy = rec.offsetTop;
     M.Rc = Math.hypot(vw / 2, Math.max(M.cy, sh - M.cy)) + 6;
-    const dispH = Math.max(sh, vw * 9 / 16);                 /* dargestellte Videohöhe bei "cover" */
-    M.vs0 = Math.min(1, (2.3 * M.r0) / dispH);
-    M.vy0 = (M.cy - sh / 2) + dispH * M.vs0 * .07;
+    M.dispW = heroPoster.offsetWidth || vw; M.dispH = heroPoster.offsetHeight || sh;
     M.heroTop = pageY(hero); M.heroLen = Math.max(1, hero.offsetHeight - sh);
     M.themes = themed.map(el => ({ y: pageY(el), h: el.offsetHeight, t: el.dataset.theme }));
-    M.nav = navTargets.map(el => (el ? pageY(el) : 1e9));
+    M.zones = zoneEls.filter(el => el.offsetHeight > 0).map(el => ({ y: pageY(el), id: el.classList.contains('filmstatic') ? 'film' : (el.id || '') }));
     if (manifest) { const y = pageY(manifest); M.man = [y, y + manifest.offsetHeight]; }
     moments.forEach(m => { const r = m.el.getBoundingClientRect(); m.y = r.top + scrollY + r.height / 2; });
+    M.pts = moments.slice().sort((a, b) => a.y - b.y);
+    M.pts.forEach((p, i) => { p.tm = i ? Math.max(p.t, M.pts[i - 1].tm) : p.t; });
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
     if (dawn) M.dawn = [pageY(dawn), dawn.offsetHeight];
-    if (stripEl) M.strip = [pageY(stripEl), stripEl.offsetHeight, Math.max(0, stripTrack.scrollWidth - vw)];
-    if (tixEl) M.tix = [pageY(tixEl), tixEl.offsetHeight];
-    M.docH = doc.documentElement.scrollHeight;
+    M.quiet = quietEls.map(el => [pageY(el), pageY(el) + el.offsetHeight]);
     needsMeasure = false; dirty = true;
   }
 
   /* ---------- Hero: die Platte öffnet sich zum Film ---------- */
   let heroP = 0, heroPe = 0;
   function updateHero(y) {
-    const p = clamp((y - M.heroTop) / M.heroLen);
+    const p = calm ? 0 : clamp((y - M.heroTop) / M.heroLen);
     const pe = easeIO(clamp((p - .03) / .64));
     heroP = p; heroPe = pe;
-    const r = lerp(M.r0, M.Rc, pe);
-    const s = stage.style;
+    const r = lerp(M.r0, M.Rc, pe), sh = M.sh, s = stage.style;
     s.setProperty('--p', p.toFixed(4));
     s.setProperty('--pe', pe.toFixed(4));
     s.setProperty('--r', r.toFixed(1) + 'px');
     s.setProperty('--rs', (r / M.r0).toFixed(4));
-    /* Video: in der kleinen Platte ganz zu sehen, wächst beim Öffnen auf Bildschirmgröße */
-    const vs = lerp(M.vs0, 1, pe);
+    /* Das Bild füllt die Platte immer ganz aus: so groß wie nötig, mittig im sichtbaren Teil der Scheibe */
+    const top = Math.max(0, M.cy - r), bot = Math.min(sh, M.cy + r), k = 1 - .14 * (1 - pe);
+    const vs = Math.min(1, Math.max((bot - top) * 1.05 / (M.dispH * k), Math.min(2 * r, vw) * 1.05 / M.dispW));
+    const half = vs * M.dispH / 2;
+    const vcy = clamp((top + bot) / 2 + .07 * vs * M.dispH * (1 - pe), bot - half, top + half);
     s.setProperty('--vs', vs.toFixed(4));
-    s.setProperty('--vy', (M.vy0 * (1 - pe)).toFixed(1) + 'px');
+    s.setProperty('--vy', (vcy - sh / 2).toFixed(1) + 'px');
     s.setProperty('--night-o', clamp(pe * 1.6).toFixed(3));
     s.setProperty('--ui-o', clamp(1 - pe * 3.4).toFixed(3));
     const fo = clamp((p - .64) / .14);
     s.setProperty('--film-o', fo.toFixed(3));
-    film.classList.toggle('is-live', fo > .55);
     const hid = pe > .32;
-    if (heroContent._hid !== hid) { heroContent._hid = hid; heroContent.style.visibility = hid ? 'hidden' : 'visible'; heroContent.inert = hid; }
+    if (stage._hid !== hid) { stage._hid = hid; heroUi.forEach(el => { if (el) { el.style.visibility = hid ? 'hidden' : 'visible'; el.inert = hid; } }); }
     const live = fo >= .55;
-    if (film._live !== live) { film._live = live; film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
+    if (film._live !== live) { film._live = live; film.classList.toggle('is-live', live); film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
   }
 
+  /* Hero-Film: quer oder hochkant, nur wenn sichtbar und Bewegung erwünscht */
+  const portraitMQ = matchMedia('not all and (min-aspect-ratio: 4/5)');
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  let heroVisible = true;
+  function playHero() {
+    if (!heroVideo || calm || saveData || !heroVisible || cine.open || doc.hidden) return;
+    const want = heroVideo.dataset[portraitMQ.matches ? 'port' : 'land'];
+    if (heroVideo.dataset.cur !== want) { heroVideo.dataset.cur = want; heroVideo.classList.remove('is-on'); heroVideo.src = want; }
+    const p = heroVideo.play(); if (p && p.catch) p.catch(() => {});
+  }
+  function pauseHero() { if (heroVideo && !heroVideo.paused) heroVideo.pause(); }
+  if (heroVideo) {
+    heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-on'));
+    const onMQ = () => { needsMeasure = true; playHero(); };
+    if (portraitMQ.addEventListener) portraitMQ.addEventListener('change', onMQ); else if (portraitMQ.addListener) portraitMQ.addListener(onMQ);
+  }
+
+  /* ---------- Ruhige Ansicht ---------- */
+  function setCalm(on, silent) {
+    /* Stelle auf der Seite halten: der Hero ist in der ruhigen Ansicht kürzer */
+    const ref = zoneEls.find(el => el !== hero && el.offsetHeight > 0 && el.getBoundingClientRect().bottom > 80);
+    const inHero = hero.getBoundingClientRect().bottom > vh * .6;
+    const before = ref ? ref.getBoundingClientRect().top : 0;
+    calm = on; root.classList.toggle('calm', calm);
+    $$('[data-calm-toggle]').forEach(b => b.setAttribute('aria-pressed', String(calm)));
+    if (calm) {
+      pauseHero();
+      if (sun) sun.style.transform = '';
+      stage.style.setProperty('--mx', '0'); stage.style.setProperty('--my', '0');
+      if (ticket) ['--rx', '--ry'].forEach(k => ticket.style.setProperty(k, '0deg'));
+    }
+    measure();
+    if (!silent) {
+      if (inHero) scrollTo({ top: 0, behavior: 'instant' });
+      else if (ref) scrollTo({ top: scrollY + ref.getBoundingClientRect().top - before, behavior: 'instant' });
+      store.set('smh-calm', calm ? '1' : '0');
+      toast(calm ? L('Ruhige Ansicht: Bewegung ist aus.', 'Calm view: motion is off.') : L('Bewegung ist wieder an.', 'Motion is back on.'));
+    }
+    manLit = -1; clockState.minute = -1; dirty = true;
+    if (!calm) playHero();
+  }
+  doc.addEventListener('click', e => { if (e.target.closest('[data-calm-toggle]')) setCalm(!calm); });
+
   /* ---------- Kopfzeile ---------- */
+  let curNav = null;
   function updateHead(y) {
     head.classList.toggle('is-stuck', y > 24);
     const probe = y + 34;
     let t = 'night';
     for (const s of M.themes) if (probe >= s.y && probe < s.y + s.h) t = s.t;
     if (head.dataset.on !== t) head.dataset.on = t;
-    const line = y + vh * .38;
-    let cur = -1;
-    M.nav.forEach((ny, i) => { if (line >= ny) cur = i; });
-    navLinks.forEach((a, i) => { if ((a.getAttribute('aria-current') === 'true') !== (i === cur)) a.setAttribute('aria-current', String(i === cur)); });
+    const line = y + vh * .42;
+    let id = '';
+    for (const z of M.zones) if (line >= z.y) id = z.id;
+    if (id === 'top') id = heroP > .52 ? 'film' : '';
+    if (id !== curNav) {
+      curNav = id;
+      navLinks.forEach(a => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
   }
 
   /* ---------- Manifest: Worte leuchten beim Lesen auf ---------- */
   let manLit = -1;
   function updateManifest(y) {
-    if (!manifest || !manifest._n) return;
+    if (!manifest || !manifest._n || calm) return;
     const start = M.man[0] - vh * .82, end = M.man[1] - vh * .42;
     const n = Math.round(clamp((y - start) / Math.max(1, end - start)) * manifest._n);
     if (n === manLit) return; manLit = n;
@@ -178,57 +250,37 @@
   }
 
   /* ---------- Zeitstrahl: die Uhr läuft mit dem Scrollen ---------- */
-  const clockState = { minute: -1, idx: -1 };
+  const clockState = { minute: -1, idx: -1, lang: '' };
   const T0 = 18 * 60, T1 = 25 * 60;
   function updateClock(y) {
-    if (!moments.length) return;
+    const P = M.pts; if (!P.length || !hud) return;
     if (y + vh < M.night[0] - 200 || y > M.night[1] + 200) return;
     const ref = y + vh * .52;
-    let t, idx;
-    if (ref <= moments[0].y) { t = moments[0].t; idx = 0; }
-    else if (ref >= moments[moments.length - 1].y) { t = moments[moments.length - 1].t; idx = moments.length - 1; }
-    else {
-      for (let i = 0; i < moments.length - 1; i++) {
-        const a = moments[i], b = moments[i + 1];
-        if (ref >= a.y && ref < b.y) { const f = b.y === a.y ? 0 : (ref - a.y) / (b.y - a.y); t = lerp(a.t, b.t, f); idx = f < .5 ? i : i + 1; break; }
-      }
+    let t = P[0].tm, idx = 0;
+    if (ref >= P[P.length - 1].y) { t = P[P.length - 1].tm; idx = P.length - 1; }
+    else for (let i = 0; i < P.length - 1; i++) {
+      const a = P[i], b = P[i + 1];
+      if (ref >= a.y && ref < b.y) { t = lerp(a.tm, b.tm, b.y === a.y ? 0 : (ref - a.y) / (b.y - a.y)); idx = i; break; }
     }
     const minute = Math.floor(t);
     if (minute !== clockState.minute) {
       clockState.minute = minute;
       const hh = Math.floor(minute / 60) % 24, mm = minute % 60;
       hudH.textContent = String(hh).padStart(2, '0'); hudM.textContent = String(mm).padStart(2, '0');
-      hudClock.setAttribute('aria-label', hudH.textContent + ':' + hudM.textContent);
       if (needle) needle.style.top = (clamp((t - T0) / (T1 - T0)) * 100).toFixed(2) + '%';
-      hudClock.parentElement.classList.toggle('is-next', minute >= 1440);
+      hud.classList.toggle('is-next', minute >= 1440);
     }
     if (idx !== clockState.idx || clockState.lang !== lang) {
       clockState.idx = idx; clockState.lang = lang;
-      const m = moments[idx];
+      const m = P[idx];
       hudChapter.textContent = lang === 'en' ? m.chEn : m.ch;
       night.style.setProperty('--amb1', m.c1); night.style.setProperty('--amb2', m.c2);
     }
   }
 
-  /* ---------- Filmstreifen: wandert beim Scrollen quer ---------- */
-  const stripEl = $('.strip'), stripTrack = $('.strip__track');
-  function updateStrip(y) {
-    if (!stripTrack || RM) return;
-    const f = clamp((y + vh - M.strip[0]) / (M.strip[1] + vh));
-    stripTrack.style.transform = 'translate3d(' + (-f * M.strip[2]).toFixed(1) + 'px,0,0)';
-  }
-
-  /* ---------- Schwebender Knopf auf dem Handy ---------- */
-  const dock = $('.dock'), tixEl = $('#tickets');
-  function updateDock(y) {
-    if (!dock) return;
-    const on = y > M.heroTop + M.heroLen + vh * .4 && (y + vh < M.tix[0] + 80 || y > M.tix[0] + M.tix[1]) && y + vh < M.docH - 220;
-    if (dock._on !== on) { dock._on = on; dock.classList.toggle('is-on', on); }
-  }
-
   /* ---------- Morgen: die Sonne steigt ---------- */
   function updateDawn(y) {
-    if (!dawn || RM) return;
+    if (!dawn || calm) return;
     const f = clamp((y + vh - M.dawn[0]) / (M.dawn[1] + vh));
     sun.style.transform = 'translate3d(0,' + (lerp(34, -46, f)).toFixed(2) + '%,0)';
   }
@@ -242,19 +294,19 @@
     g.fillStyle = grd; g.fillRect(0, 0, 128, 128); return c;
   }
   function initFlecks() {
-    if (!cv || RM) return;
+    if (!cv || RMQ.matches) return;
     ctx = cv.getContext('2d');
     sprites = ['255,244,214', '253,120,190', '170,120,255', '120,170,255'].map(makeSprite);
     sizeFlecks();
   }
   function sizeFlecks() {
     if (!ctx) return;
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = vw < 720 ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = vw < 720 ? 15 : 30; let seed = 7;
+    const n = vw < 720 ? 14 : 28; let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    spots = Array.from({ length: n }, (_, i) => ({ a: rnd() * Math.PI * 2, rad: .28 + rnd() * 1.1, size: (vw < 720 ? 22 : 30) + rnd() * (vw < 720 ? 40 : 70), sp: .6 + rnd() * .9, al: .1 + rnd() * .2, k: i % sprites.length }));
+    spots = Array.from({ length: n }, (_, i) => ({ a: rnd() * Math.PI * 2, rad: .28 + rnd() * 1.1, size: (vw < 720 ? 22 : 30) + rnd() * (vw < 720 ? 40 : 70), sp: .6 + rnd() * .9, al: .1 + rnd() * .18, k: i % sprites.length }));
   }
   function drawFlecks(ts) {
     if (!ctx) return;
@@ -278,10 +330,13 @@
     ctx.globalAlpha = 1;
   }
   function updateFlecks(y) {
+    if (!cv) return;
     const probe = y + vh * .5; let t = 'night';
     for (const s of M.themes) if (probe >= s.y && probe < s.y + s.h) t = s.t;
     const inHero = y < M.heroTop + M.heroLen + vh * .2;
-    const on = t === 'night' && (!inHero || heroPe > .5) && !doc.hidden;
+    let quiet = false;                                   /* über den Fotos bleibt es ruhig */
+    for (const z of M.quiet) if (y + vh * .8 > z[0] && y + vh * .2 < z[1]) quiet = true;
+    const on = !calm && t === 'night' && !quiet && (!inHero || heroPe > .5) && !doc.hidden;
     if (on !== fleckOn) { fleckOn = on; cv.classList.toggle('is-on', on); }
   }
 
@@ -293,18 +348,18 @@
     if (y !== lastY || dirty) {
       if (lastY >= 0) vel += (y - lastY) * 6;
       lastY = y; dirty = false;
-      updateHero(y); updateHead(y); updateManifest(y); updateClock(y); updateDawn(y); updateFlecks(y); updateStrip(y); updateDock(y);
+      updateHero(y); updateHead(y); updateManifest(y); updateClock(y); updateDawn(y); updateFlecks(y);
     }
     drawFlecks(ts);
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', () => { needsMeasure = true; clearTimeout(sizeFlecks._t); sizeFlecks._t = setTimeout(() => { vw = doc.documentElement.clientWidth; vh = innerHeight; sizeFlecks(); }, 150); }, { passive: true });
+  addEventListener('resize', () => { needsMeasure = true; clearTimeout(sizeFlecks._t); sizeFlecks._t = setTimeout(() => { vw = root.clientWidth; vh = innerHeight; sizeFlecks(); }, 150); }, { passive: true });
   addEventListener('load', () => { needsMeasure = true; });
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { needsMeasure = true; });
   if ('ResizeObserver' in window) new ResizeObserver(() => { needsMeasure = true; }).observe(doc.body);
 
   /* ---------- Bilder weich einblenden ---------- */
-  $$('.m__pic img, img[data-fade]').forEach(img => {
+  $$('.m__pic img').forEach(img => {
     const done = () => img.classList.add('is-loaded');
     if (img.complete && img.naturalWidth) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
   });
@@ -313,64 +368,175 @@
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
     $$('.reveal, .origins, .route').forEach(el => io.observe(el));
-    const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-in', e.isIntersecting)), { threshold: .7 });
-    if (matchMedia('(hover: none)').matches) $$('.sleeve').forEach(el => io2.observe(el));
-    /* Hero-Video nur abspielen, wenn sichtbar */
-    if (heroVideo) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !RM && !cine.open) heroVideo.play().catch(() => {}); else heroVideo.pause(); }), { threshold: 0 }).observe(hero);
+    /* Plattenhüllen: auf Touch-Geräten fährt die Platte heraus, sobald die Hülle im Bild ist */
+    if (!FINE) { const io2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-play', e.isIntersecting)), { threshold: .75 }); $$('.sleeve').forEach(el => io2.observe(el)); }
+    new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; if (heroVisible) playHero(); else pauseHero(); }), { threshold: 0 }).observe(hero);
   } else $$('.reveal').forEach(el => el.classList.add('is-in'));
+  doc.addEventListener('visibilitychange', () => { dirty = true; if (doc.hidden) pauseHero(); else playHero(); });
+
+  /* ---------- Dialoge allgemein ---------- */
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) b.closest('dialog').close(); });
 
   /* ---------- Film ---------- */
-  const cine = $('#cine'), cineVideo = $('video', cine);
+  function setTracks() {
+    Array.from(cineVideo.textTracks || []).forEach(t => { t.mode = (lang === 'en' && t.language === 'en') ? 'showing' : 'disabled'; });
+  }
   function openFilm() {
     if (!cineVideo.getAttribute('src')) {
-      const big = Math.min(screen.width, screen.height) * (devicePixelRatio || 1) >= 1400 && !(navigator.connection && navigator.connection.saveData);
+      const big = Math.min(screen.width, screen.height) * (devicePixelRatio || 1) >= 1400 && !saveData;
       cineVideo.src = cineVideo.dataset[big ? 'hd' : 'sd'];
     }
-    if (heroVideo) heroVideo.pause();
-    cine.showModal();
-    cineVideo.play().catch(() => {});
+    const od = openDialog(); if (od && od !== cine) od.close();
+    pauseHero(); setTracks();
+    if (!cine.open) cine.showModal();
+    const p = cineVideo.play(); if (p && p.catch) p.catch(() => {});
   }
   doc.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { e.preventDefault(); openFilm(); } });
-  cine.addEventListener('close', () => { cineVideo.pause(); if (heroVideo && !RM) heroVideo.play().catch(() => {}); });
-  $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  cine.addEventListener('close', () => { cineVideo.pause(); playHero(); });
 
-  /* ---------- Galerie ---------- */
-  const lb = $('#lb'), lbImg = $('.lb__stage img', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), strip = $('.lb__strip', lb);
+  /* ---------- Galerie: zwei Alben, Übersicht, Wischen, Zoomen, Teilen ---------- */
+  const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb);
   const G = JSON.parse($('#smh-gallery').textContent);
-  let gi = 0;
+  let ga = 'a', gi = 0, built = '';
+  const gsrc = (al, it, w) => G[al].dir + it.id + '-' + w + '.webp';
+  const gcap = it => (lang === 'en' ? it.en : it.de);
+  function buildAlbum() {
+    const items = G[ga].items; built = ga + lang;
+    lbStrip.textContent = ''; lbGrid.textContent = '';
+    items.forEach((it, k) => {
+      const mk = () => { const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (it.t ? it.t + ' – ' : '') + gcap(it)); b.innerHTML = '<img loading="lazy" decoding="async" alt="" width="420" height="315" src="' + gsrc(ga, it, 420) + '">'; return b; };
+      const s = mk(); s.addEventListener('click', () => showPhoto(k)); lbStrip.append(s);
+      const g = mk(); if (it.t) { const sp = doc.createElement('span'); sp.textContent = it.t; g.append(sp); }
+      g.addEventListener('click', () => { setGrid(false); showPhoto(k); }); lbGrid.append(g);
+    });
+    $$('[data-album]', lb).forEach(t => t.setAttribute('aria-pressed', String(t.dataset.album === ga)));
+  }
   function showPhoto(i) {
-    gi = (i + G.length) % G.length; const g = G[gi];
-    const w = Math.min(g.max, vw * (devicePixelRatio || 1) > 1200 ? g.max : 1100);
-    const pick = g.sizes.filter(s => s <= w)[0] || g.sizes[g.sizes.length - 1];
-    lbImg.src = 'assets/img/photos/p' + g.id + '-' + pick + '.webp';
-    lbImg.alt = lang === 'en' ? g.en : g.de;
-    lbCap.innerHTML = '<time>' + g.time + '</time>' + (lang === 'en' ? g.en : g.de);
-    lbCount.textContent = (gi + 1) + ' / ' + G.length;
-    $$('button', strip).forEach((b, k) => { b.setAttribute('aria-current', String(k === gi)); if (k === gi) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+    const items = G[ga].items; gi = (i + items.length) % items.length; const it = items[gi];
+    lbImg.removeAttribute('srcset');
+    lbImg.width = it.w; lbImg.height = it.h;
+    lbImg.sizes = '100vw';
+    lbImg.srcset = it.s.map(w => gsrc(ga, it, w) + ' ' + w + 'w').join(', ');
+    lbImg.src = gsrc(ga, it, it.s[Math.min(1, it.s.length - 1)]);
+    lbImg.alt = gcap(it);
+    lbCap.textContent = '';
+    if (it.t) { const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm); }
+    lbCap.append(gcap(it));
+    lbCount.textContent = (gi + 1) + ' / ' + items.length;
+    [lbStrip, lbGrid].forEach(box => Array.from(box.children).forEach((b, k) => { if (k === gi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }));
+    const cur = lbStrip.children[gi]; if (cur && lbStrip.offsetWidth) lbStrip.scrollTo({ left: cur.offsetLeft - lbStrip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'instant' });
+    const nx = items[(gi + 1) % items.length]; new Image().src = gsrc(ga, nx, nx.s[Math.min(1, nx.s.length - 1)]);
   }
-  function openLb(id) {
-    if (!strip.childElementCount) G.forEach((g, k) => { const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', g.time); b.innerHTML = '<img loading="lazy" alt="" src="assets/img/photos/p' + g.id + '-420.webp">'; b.addEventListener('click', () => showPhoto(k)); strip.append(b); });
-    lb.showModal(); showPhoto(Math.max(0, G.findIndex(g => g.id === id)));
+  function setGrid(on) {
+    lb.classList.toggle('is-grid', on); lbGrid.hidden = !on; lbGridBtn.setAttribute('aria-pressed', String(on));
+    if (on) { const cur = lbGrid.children[gi]; if (cur) { cur.scrollIntoView({ block: 'center', behavior: 'instant' }); cur.focus({ preventScroll: true }); } }
   }
-  doc.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLb(b.dataset.lb); });
+  function openLb(spec, grid) {
+    const k = spec.indexOf(':'), al = spec.slice(0, k), id = spec.slice(k + 1);
+    if (!G[al]) return;
+    ga = al; if (built !== ga + lang) buildAlbum();
+    if (!lb.open) lb.showModal();
+    showPhoto(Math.max(0, G[ga].items.findIndex(g => g.id === id)));
+    setGrid(!!grid);
+  }
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLb(b.dataset.lb, b.hasAttribute('data-lb-grid-open')); });
+  $$('[data-album]', lb).forEach(t => t.addEventListener('click', () => { if (t.dataset.album === ga) return; ga = t.dataset.album; buildAlbum(); showPhoto(0); if (lb.classList.contains('is-grid')) lbGrid.scrollTop = 0; }));
+  lbGridBtn.addEventListener('click', () => setGrid(!lb.classList.contains('is-grid')));
   $('.lb__nav--p', lb).addEventListener('click', () => showPhoto(gi - 1));
   $('.lb__nav--n', lb).addEventListener('click', () => showPhoto(gi + 1));
-  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') showPhoto(gi - 1); if (e.key === 'ArrowRight') showPhoto(gi + 1); });
-  $('.lb__stage', lb).addEventListener('click', e => { if (e.target === e.currentTarget) lb.close(); });
-  let sx = null;
-  lb.addEventListener('pointerdown', e => { sx = e.clientX; });
-  lb.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) showPhoto(gi + (dx < 0 ? 1 : -1)); });
+  lb.addEventListener('keydown', e => { if (lb.classList.contains('is-grid')) return; if (e.key === 'ArrowLeft') showPhoto(gi - 1); if (e.key === 'ArrowRight') showPhoto(gi + 1); });
+  lbStage.addEventListener('click', e => { if (e.target === lbStage) lb.close(); });
+  $('[data-lb-share]', lb).addEventListener('click', () => { const it = G[ga].items[gi]; shareIt({ title: 'Soul meets Heide', text: gcap(it) + ' – Soul meets Heide', url: BASE + '?bild=' + ga + '-' + it.id }); });
+  /* Wischen (ein Finger, nicht gezoomt) */
+  const touches = new Set(); let sx = null, sy = 0, multi = false;
+  const zoomed = () => !!(window.visualViewport && visualViewport.scale > 1.02);
+  lbStage.addEventListener('pointerdown', e => { touches.add(e.pointerId); if (touches.size > 1) multi = true; else { multi = false; sx = e.clientX; sy = e.clientY; } });
+  lbStage.addEventListener('pointerup', e => {
+    touches.delete(e.pointerId); if (touches.size) return;
+    if (sx === null || multi || zoomed()) { sx = null; return; }
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) showPhoto(gi + (dx < 0 ? 1 : -1));
+  });
+  lbStage.addEventListener('pointercancel', e => { touches.delete(e.pointerId); sx = null; });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => lb.classList.toggle('is-zoomed', zoomed()));
 
   /* ---------- Menü ---------- */
-  const menu = $('#menu');
   $('.head__menu').addEventListener('click', () => menu.showModal());
   $$('a', menu).forEach(a => a.addEventListener('click', () => menu.close()));
 
+  /* ---------- Termin-Alarm ---------- */
+  const aForm = $('[data-alarm-form]', sheet), aWays = $('[data-alarm-ways]', sheet), aDone = $('[data-alarm-done]', sheet);
+  const endpoint = CFG.alert && CFG.alert.endpoint;
+  function openAlarm() {
+    const od = openDialog(); if (od && od !== sheet) od.close();
+    aDone.hidden = true; aForm.hidden = !endpoint; aWays.hidden = !!endpoint;
+    const err = $('.sheet__err', aForm); if (err) err.hidden = true;
+    if (!sheet.open) sheet.showModal();
+  }
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-alarm]'); if (b) { e.preventDefault(); openAlarm(); } });
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  $$('[data-alarm-sent]', sheet).forEach(a => a.addEventListener('click', () => setTimeout(() => { aDone.hidden = false; $('.sheet__ok', aDone).hidden = false; $('.sheet__ok2', aDone).hidden = true; }, 500)));
+  aForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('button', aForm), v = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = L('Bitte prüfe die E-Mail-Adresse.', 'Please check the email address.'); err.hidden = false; input.focus(); return; }
+    err.hidden = true; btn.disabled = true;
+    fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ email: v, lang, subject: 'Termin-Alarm Soul meets Heide' }, CFG.alert.extraFields || {})) })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); aForm.hidden = true; aDone.hidden = false; $('.sheet__ok', aDone).hidden = true; $('.sheet__ok2', aDone).hidden = false; })
+      .catch(() => { err.textContent = L('Das hat gerade nicht geklappt. Bitte nutze einen der Wege hier unten.', 'That didn’t work just now. Please use one of the options below.'); err.hidden = false; aWays.hidden = false; })
+      .then(() => { btn.disabled = false; });
+  });
+
+  /* ---------- Teilen, Kopieren, Kalender ---------- */
+  function copyText(text, msg) {
+    const ok = () => toast(msg);
+    const old = () => {
+      const ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+      (openDialog() || doc.body).append(ta); ta.select(); let done = false;
+      try { done = doc.execCommand('copy'); } catch (e) { /* nicht erlaubt */ }
+      ta.remove(); if (done) ok(); else toast(text);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+  }
+  function shareIt(data) {
+    const copy = () => copyText((data.text ? data.text + ' ' : '') + data.url, L('Text und Link kopiert – jetzt in WhatsApp oder E-Mail einfügen.', 'Text and link copied — paste them into WhatsApp or an email.'));
+    /* Handy und Tablet: Teilen-Menü des Geräts. Am Rechner (und wenn das Menü fehlt): Text und Link kopieren */
+    if (navigator.share && !FINE) navigator.share(data).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); else copy();
+  }
+  function infoText() {
+    const where = [ev.venue, ev.city].filter(Boolean).join(', ');
+    if (ev.state !== 'tba' && ev.date) return L(
+      'Soul meets Heide ' + ev.edition + ': ' + fmtDate(ev.date) + (where ? ', ' + where : '') + '. Tickets gibt es nur im Vorverkauf. Anreise, Hotel und Bus-Shuttle:',
+      'Soul meets Heide ' + ev.edition + ': ' + fmtDate(ev.date) + (where ? ', ' + where : '') + '. Tickets are advance sale only. Travel, hotel and shuttle bus:');
+    return L(
+      'Soul meets Heide – Lüneburgs Soul Night. Vol. III: Termin folgt (bisher immer im Oktober). So lief es 2026: Event-Fabrik Bardowick bei Lüneburg · Tickets nur im Vorverkauf · Heide Hotel Reinstorf (Stichwort „Soul meets Heide“, Tel. 04137 8090) · Bus-Shuttle 20 Uhr hin, 2 Uhr zurück, 10 €. Alle Infos:',
+      'Soul meets Heide – Lüneburg’s Soul Night near Hamburg. Vol. III: date to be announced (so far always in October). How it worked in 2026: Event-Fabrik Bardowick near Lüneburg · advance tickets only · Heide Hotel Reinstorf (keyword “Soul meets Heide”, phone +49 4137 8090) · shuttle bus out at 8 pm, back at 2 am, €10. All details:');
+  }
+  doc.addEventListener('click', e => {
+    const b = e.target.closest('[data-share]'); if (!b) return;
+    const kind = b.dataset.share;
+    if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Aftermovie von Soul meets Heide Vol. II (1:53):', 'The Soul meets Heide Vol. II aftermovie (1:53):'), url: BASE + '?film=1' });
+    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + '#anreise' });
+    else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide – Lüneburgs Soul Night. Schau mal:', 'Soul meets Heide – Lüneburg’s Soul Night. Have a look:'), url: BASE });
+  });
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, L('Adresse kopiert.', 'Address copied.')); });
+  doc.addEventListener('click', e => { if (e.target.closest('[data-print]')) print(); });
+  $$('[data-ics]').forEach(b => b.addEventListener('click', () => {
+    if (!ev.date) return;
+    const d = ev.date.replace(/-/g, ''), nx = new Date(ev.date + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
+    const d2 = nx.toISOString().slice(0, 10).replace(/-/g, '');
+    const esc = t => String(t || '').replace(/[,;]/g, m => '\\' + m);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soul meets Heide//DE', 'BEGIN:VEVENT', 'UID:smh-' + d + '@soulmeetsheide.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ')), 'URL:' + BASE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = doc.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'soul-meets-heide.ics'; doc.body.append(a); a.click(); a.remove();
+    toast(L('Kalendereintrag geladen.', 'Calendar entry downloaded.'));
+  }));
+
   /* ---------- Ticket: Kippen + Schimmer ---------- */
-  const ticket = $('.ticket');
-  if (ticket && !RM && matchMedia('(hover: hover)').matches) {
+  if (ticket && FINE) {
     const host = ticket.parentElement;
     host.addEventListener('pointermove', e => {
+      if (calm) return;
       const r = ticket.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, yy = (e.clientY - r.top) / r.height;
       ticket.style.setProperty('--ry', ((x - .5) * 16).toFixed(2) + 'deg'); ticket.style.setProperty('--rx', ((.5 - yy) * 12).toFixed(2) + 'deg');
       ticket.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); ticket.style.setProperty('--my', (yy * 100).toFixed(1) + '%');
@@ -382,14 +548,14 @@
   const shop = $('.shop');
   function loadShop() {
     if (!shop || shop.classList.contains('is-open')) return;
-    const acc = ev.eventim.account, frame = $('.shop__frame', shop);
+    const acc = ev.eventim.account, fr = $('.shop__frame', shop);
     const f = doc.createElement('iframe');
     f.id = f.name = 'eventim-light-iframe-v2-' + acc;
     f.src = 'https://www.eventim-light.com/de/a/' + acc + '/iframe/';
     f.title = 'Eventim Light Ticketshop'; f.width = '100%';
     f.setAttribute('scrolling', 'no'); f.setAttribute('frameborder', '0'); f.dataset.scroll = 'true'; f.dataset.scrollOffsetY = '0';
-    frame.append(f);
-    const s = doc.createElement('script'); s.src = 'https://www.eventim-light.com/de/a/' + acc + '/public/iframe/el-shop.js'; frame.append(s);
+    fr.append(f);
+    const s = doc.createElement('script'); s.src = 'https://www.eventim-light.com/de/a/' + acc + '/public/iframe/el-shop.js'; fr.append(s);
     shop.classList.add('is-open'); store.set('smh-shop', '1'); needsMeasure = true;
   }
   $$('[data-shop-load]').forEach(b => b.addEventListener('click', loadShop));
@@ -405,35 +571,26 @@
   }));
   function fitPosts() { $$('.post__body.is-clamped').forEach(el => { const more = el.nextElementSibling; if (more && more.classList.contains('post__more')) more.hidden = el.scrollHeight <= el.clientHeight + 2; }); }
 
-  /* ---------- Teilen + Kalender ---------- */
-  const toastEl = $('.toast'); let toastT;
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 2600); }
-  $$('[data-share]').forEach(b => b.addEventListener('click', () => {
-    const url = location.origin + location.pathname;
-    const data = { title: 'Soul meets Heide', text: L('Soul meets Heide – Lüneburgs Soul Night. Schau mal:', 'Soul meets Heide – Lüneburg’s Soul Night. Have a look:'), url };
-    if (navigator.share) navigator.share(data).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(L('Link kopiert – jetzt einfügen und verschicken', 'Link copied — paste it anywhere')), () => toast(url));
-    else toast(url);
-  }));
-  $$('[data-ics]').forEach(b => b.addEventListener('click', () => {
-    if (!ev.date) return;
-    const d = ev.date.replace(/-/g, ''), nx = new Date(ev.date + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
-    const d2 = nx.toISOString().slice(0, 10).replace(/-/g, '');
-    const esc = t => String(t || '').replace(/[,;]/g, m => '\\' + m);
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soul meets Heide//DE', 'BEGIN:VEVENT', 'UID:smh-' + d + '@soulmeetsheide.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ')), 'URL:' + location.origin + location.pathname, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const a = doc.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'soul-meets-heide.ics'; doc.body.append(a); a.click(); a.remove();
-    toast(L('Kalendereintrag geladen', 'Calendar entry downloaded'));
-  }));
-
-  /* ---------- Vorschau-Hinweis ---------- */
-  const flag = $('.preview-flag'); if (flag) flag.hidden = root.dataset.preview !== '1';
+  /* ---------- Hero: leichte Tiefe unter dem Mauszeiger ---------- */
+  if (FINE) {
+    let tx = 0, ty = 0, mx = 0, my = 0, raf = 0;
+    const step = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3)); raf = Math.abs(tx - mx) + Math.abs(ty - my) > .002 ? requestAnimationFrame(step) : 0; };
+    stage.addEventListener('pointermove', e => { if (calm) return; tx = (e.clientX / vw - .5) * 2; ty = (e.clientY / vh - .5) * 2; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  }
 
   /* ---------- Start ---------- */
+  const flag = $('.preview-flag'); if (flag) flag.hidden = root.dataset.preview !== '1';
   applyLang(true);
+  if (calm) setCalm(true, true);
   initFlecks();
   measure();
+  updateHero(scrollY);
+  stage.classList.add('is-ready');
   fitPosts();
   requestAnimationFrame(frame);
-  doc.addEventListener('visibilitychange', () => { dirty = true; });
+  /* Direktlinks: ?film=1 · ?bild=a-2119b · ?alarm=1 */
+  if (params.get('film') === '1') openFilm();
+  const deep = params.get('bild');
+  if (deep) { const k = deep.indexOf('-'), al = deep.slice(0, k), id = deep.slice(k + 1); if (G[al] && G[al].items.some(x => x.id === id)) openLb(al + ':' + id); }
+  if (params.get('alarm') === '1' && ev.state === 'tba') openAlarm();
 })();
