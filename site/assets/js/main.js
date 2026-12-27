@@ -29,7 +29,7 @@
   /* ---------- Elemente ---------- */
   const head = $('.head'), menu = $('#menu'), toastEl = $('.toast');
   const hero = $('.hero'), stage = $('.hero__stage'), rec = $('.hero__record'), film = $('.film'), heroUi = [$('.hero__content')];
-  const heroPoster = $('.hero__portal .slide--base');
+  const heroPoster = $('.hero__portal .slide--base'), heroVideo = $('.hero__portal video');
   const cine = $('#cine'), cineVideo = $('video', cine), lb = $('#lb'), sheet = $('#alarm');
   const dialogs = [sheet, lb, cine, menu];
   const openDialog = () => dialogs.find(d => d.open) || null;
@@ -92,7 +92,7 @@
       djs: (ev.lineup && ev.lineup.djs || []).join(' · '),
       motto: ev.motto || '',
       'motto-dot': ev.motto ? ' · ' + ev.motto : '',
-      'live-full': (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : ''),
+      'live-full': (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? L(' mit ', ' with ') + lu.feat.join(', ') : ''),
       about: (lang === 'en' ? lu.about_en : lu.about_de) || ''
     };
     $$('[data-bind]').forEach(el => {
@@ -107,7 +107,7 @@
       (lu.listen || []).forEach(x => {
         const a = doc.createElement('a'); a.className = 'listen'; a.target = '_blank'; a.rel = 'noopener';
         a.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(x.q);
-        a.textContent = L('„' + x.t + '“', '“' + x.t + '”'); listen.append(a);
+        a.textContent = L('„' + x.t + '“', '“' + x.t + '”') + (x.by ? ' (' + x.by + ')' : ''); listen.append(a);
       });
       listen.hidden = !(lu.listen && lu.listen.length);
     }
@@ -207,6 +207,27 @@
 
   const saveData = !!(navigator.connection && navigator.connection.saveData);
 
+  /* ---------- Film in der Platte: ein stummer Ausschnitt, der startet, wenn die Seite geladen ist. Er läuft nicht bei angehaltenen
+     Animationen, im Datensparmodus, wenn das Startbild mit dem Text wächst, bei geöffnetem Film-Fenster oder wenn das Startbild
+     nicht zu sehen ist. Darunter liegt immer das Foto der Tanzfläche. ---------- */
+  const portraitMQ = matchMedia('not all and (min-aspect-ratio: 4/5)');
+  let heroVisible = true, heroMayLoad = false;          // heroMayLoad: erst wenn die Seite fertig geladen ist, darf die Filmdatei geholt werden
+  function playHero() {
+    if (!heroVideo || !heroMayLoad || calm || M.flow || saveData || !heroVisible || cine.open || doc.hidden) return;
+    const want = heroVideo.dataset[portraitMQ.matches ? 'port' : 'land'];
+    if (heroVideo.dataset.cur !== want) { heroVideo.dataset.cur = want; heroVideo.classList.remove('is-on'); heroVideo.src = want; }
+    const p = heroVideo.play(); if (p && p.catch) p.catch(() => {});
+  }
+  function pauseHero() { if (heroVideo && !heroVideo.paused) heroVideo.pause(); }
+  if (heroVideo) {
+    heroVideo.addEventListener('playing', () => { heroVideo.classList.add('is-on'); stage.classList.add('has-film'); });
+    portraitMQ.addEventListener('change', () => { needsMeasure = true; playHero(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { heroVisible = e.isIntersecting; if (heroVisible) playHero(); else pauseHero(); }), { threshold: 0 }).observe(hero);
+    doc.addEventListener('visibilitychange', () => { if (doc.hidden) pauseHero(); else playHero(); });
+    const arm = () => setTimeout(() => { heroMayLoad = true; playHero(); }, 600);
+    if (doc.readyState === 'complete') arm(); else addEventListener('load', arm);
+  }
+
   /* ---------- Animationen anhalten (ruhige Darstellung) ---------- */
   function setCalm(on, silent, quiet) {
     /* Stelle auf der Seite halten: der Hero ist in der ruhigen Ansicht kürzer */
@@ -214,6 +235,7 @@
     const inHero = hero.getBoundingClientRect().bottom > vh * .6;
     const before = ref ? ref.getBoundingClientRect().top : 0;
     calm = on; root.classList.toggle('calm', calm);
+    if (calm) { pauseHero(); if (heroVideo) { heroVideo.classList.remove('is-on'); stage.classList.remove('has-film'); } } else setTimeout(playHero, 200);
     if (calm) {
       if (sun) sun.style.transform = '';
       stage.style.setProperty('--mx', '0'); stage.style.setProperty('--my', '0');
@@ -490,7 +512,7 @@
       cineVideo.src = cineVideo.dataset[side <= 520 || saveData ? 'xs' : side * (devicePixelRatio || 1) >= 1400 ? 'hd' : 'sd'];
     }
     const od = openDialog(); if (od && od !== cine) od.close();
-    setTracks();
+    pauseHero(); setTracks();
     show(cine);
     if (ask || calm) { cineWarn.hidden = false; $('[data-film-play]', cine).focus(); } else startFilm();
   }
@@ -508,7 +530,7 @@
   $('[data-film-play]', cine).addEventListener('click', startFilm);
   $('[data-film-full]', cine).addEventListener('click', filmFull);
   cineVideo.addEventListener('play', () => { cineWarn.hidden = true; });
-  cine.addEventListener('close', () => { cineVideo.pause(); });
+  cine.addEventListener('close', () => { cineVideo.pause(); playHero(); });
 
   /* ---------- Galerie: die Fotos der Premiere. Übersicht, Wischen, Zoomen, Teilen ---------- */
   const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb);
@@ -685,7 +707,7 @@
   /* Infos für Freunde: kurze Zeilen, damit sie in WhatsApp gut lesbar sind */
   function infoText() {
     const where = [ev.venue, ev.city].filter(Boolean).join(', ');
-    const lu = ev.lineup || {}, live = (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : '');
+    const lu = ev.lineup || {}, live = (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? L(' mit ', ' with ') + lu.feat.join(', ') : '');
     const eb = CFG.history && CFG.history.vol2EarlyBird;
     const hotel = L('• Hotel: Heide Hotel Reinstorf, Stichwort „Soul meets Heide“, Tel. 04137 8090', '• Hotel: Heide Hotel Reinstorf, keyword “Soul meets Heide”, phone +49 4137 8090');
     const bus = L('• Bus ab Hotel: 20 Uhr hin, 2 Uhr zurück, 10 € pro Person für beide Fahrten', '• Bus from the hotel: out at 8 pm, back at 2 am, €10 per person, there and back');
@@ -708,7 +730,7 @@
       L('Bisher live: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
       L('Der Film vom letzten Mal (knapp zwei Minuten): ', 'The film of the last one (just under two minutes): ') + BASE + '?film=1' + LQ(false),
       '',
-      L('Vol. III hat noch keinen Termin, bucht also bitte noch nichts. So war es 2026:', 'Vol. III has no date yet, so please do not book anything yet. This is how it was in 2026:'),
+      L('Der dritte Abend (Vol. III) hat noch keinen Termin, bucht also bitte noch nichts. Bisher war es ein Freitag oder Samstag im Oktober. So war es 2026:', 'The third night (Vol. III) has no date yet, so please do not book anything yet. So far it has been a Friday or Saturday in October. This is how it was in 2026:'),
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
       L('• Tickets: nur im Vorverkauf, nicht an der Abendkasse', '• Tickets: only in advance, not on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
       hotel, bus, btix,

@@ -38,7 +38,10 @@
   "priceNote_de": null,
   "priceNote_en": null,
   "_hinweis_preis": "priceNote_de / priceNote_en: kurzer Zusatz hinter dem Preis, z. B. \"Early Bird bis 31. Mai\" / \"early bird until 31 May\".",
-  "_hinweis_einlass": "doors: Einlasszeit als \"19:00\". Solange das Feld im Vorverkauf leer ist, steht bei Einlass „Uhrzeit folgt“."
+  "_hinweis_einlass": "doors: Einlasszeit als \"19:00\". Solange das Feld im Vorverkauf leer ist, steht bei Einlass „Uhrzeit folgt“.",
+  "parking_de": null,
+  "parking_en": null,
+  "_hinweis_parken": "parking_de / parking_en: ein Satz zum Parken, z. B. \"Direkt an der Event-Fabrik, kostenlos.\" / \"Right at the venue, free of charge.\". Er erscheint unter „Mit dem Auto“. Solange das Feld leer ist, steht dort: „Das klären wir noch. Wer es vorher wissen will, ruft Kerstin an.“"
  },
  "preview": {
   "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
@@ -59,21 +62,21 @@
     "Jon Jules (Mi-Soul Radio, UK)",
     "Captain Funk (Nordfrankreich)"
    ],
-   "about_de": "In The British Collective haben sich britische Soulsänger zusammengetan. Nach Bardowick kommen Omar, Junior Giscombe und Don‑E.",
-   "about_en": "The British Collective brings British soul singers together. Omar, Junior Giscombe and Don‑E are coming to Bardowick.",
+   "about_de": "The British Collective, das sind Soulsänger aus Großbritannien, die sich zusammengetan haben. Nach Bardowick kommen Omar, Junior Giscombe und Don‑E.",
+   "about_en": "The British Collective are British soul singers who have joined forces. Omar, Junior Giscombe and Don‑E are coming to Bardowick.",
    "cover": null,
    "listen": [
     {
      "t": "There’s Nothing Like This",
-     "q": "Omar There's Nothing Like This"
+     "q": "Omar There's Nothing Like This", "by": "Omar"
     },
     {
      "t": "Mama Used to Say",
-     "q": "Junior Mama Used to Say"
+     "q": "Junior Mama Used to Say", "by": "Junior"
     },
     {
      "t": "Love Makes the World Go Round",
-     "q": "Don-E Love Makes the World Go Round"
+     "q": "Don-E Love Makes the World Go Round", "by": "Don‑E"
     }
    ],
    "feat": [
@@ -95,12 +98,16 @@
   "_hinweis_optin": "doubleOptIn: true zeigt im Formular den Satz, dass die Adresse zuerst über einen Link bestätigt wird. Nur so lassen, wenn der angeschlossene Dienst das auch tut."
  },
  "history": {
-  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, steht im Line-up „Ausgewählte DJs der deutschen Soul-Szene“. vol2Regular = regulärer Ticketpreis von Vol. II in Euro (Zahl). doors_de / doors_en = ein Satz zu den Einlasszeiten der ersten beiden Abende, z. B. \"Einlass war an beiden Abenden um 19 Uhr.\" / \"Doors opened at 7 pm both times.\". Solange diese Angaben oder die DJs der Premiere fehlen, nennt die Zeile „Offen“ im Überblick sie als noch nachzutragen.",
+  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, fehlt bei der Premiere die Zeile „Am DJ-Pult“. vol2Regular = regulärer Ticketpreis von Vol. II in Euro (Zahl). doors_de / doors_en = ein Satz zu den Einlasszeiten der ersten beiden Abende, z. B. \"Einlass war an beiden Abenden um 19 Uhr.\" / \"Doors opened at 7 pm both times.\". Was hier fehlt, lässt die Seite weg; sie hängt keine Liste dessen aus, was noch nachzutragen ist.",
   "vol2EarlyBird": 49,
   "vol1DJs": [],
   "vol2Regular": null,
   "doors_de": null,
   "doors_en": null
+ },
+ "hero": {
+  "_hinweis": "film: true lässt in der Platte des Startbilds einen stummen Ausschnitt aus dem Film von Vol. II laufen (er wird erst nach dem Laden der Seite geholt und läuft nicht bei angehaltenen Animationen oder im Datensparmodus). Mit false steht dort nur das Foto der Tanzfläche.",
+  "film": true
  },
  "gallery": {
   "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst (nicht nur den Link). Steht auf false, bis es mit dem Fotografen und mit Blick auf die abgebildeten Gäste abgestimmt ist.",
@@ -117,6 +124,9 @@
   "vol2_de": null,
   "vol2_en": null,
   "host_de": null,
-  "host_en": null
+  "host_en": null,
+  "hostPhoto_de": null,
+  "hostPhoto_en": null,
+  "_hinweis_foto": "hostPhoto_de / hostPhoto_en: Bildunterschrift für das Foto von 18:32 Uhr im Abschnitt „Kerstin Schütte und ihr Team“, z. B. \"Kerstin (links) vor der Premiere 2025: Die Getränke werden kalt gestellt.\". Solange das Feld leer ist, steht dort nur, was auf dem Foto geschieht, ohne Namen."
  }
 }

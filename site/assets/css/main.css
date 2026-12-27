@@ -229,7 +229,6 @@ a.hero__status:hover>svg{translate:0 3px}
 @media (max-width:720px) and (max-height:620px){.hero__content .hero__live{display:none}}
 @media (max-width:720px) and (max-height:540px){.hero__sub .more{display:none}}
 @media (max-width:352px){.hero__ctas .btn{padding-inline:.9em}}
-@media (min-width:1061px){.hero__rays path:last-child{display:none}}
 @media (max-height:600px) and (min-width:721px){.hero__sub{display:none}}
 
 /* Film-Bühne (erscheint, wenn sich die Platte geöffnet hat) */
@@ -1546,7 +1545,6 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
   @page en{margin:14mm 14mm 16mm;@bottom-center{content:"Soul meets Heide \00B7  page " counter(page) " of " counter(pages);font:8pt Archivo,Arial,sans-serif;color:#444}}
 }
 /* Sonne: der Stern und der senkrechte Strahl entfallen (sie gerieten unter die Kopfzeile) */
-.hero__rays path:last-child,.hero__rays path:nth-child(4){display:none}
 /* Startbild auf dem Handy: die beiden Abende untereinander */
 @media (max-width:720px){.hero__live .yr{display:block}.hero__live .sep{display:none}}
 /* Schräge Überschriften ohne die verschnörkelten Formen von l, k und h und ohne enge Laufweite (sie waren schwer zu lesen) */
@@ -1597,3 +1595,52 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
 @media (max-width:430px){.hero__ctas{flex-direction:column;align-items:center;gap:8px}}
 /* Menü: das Zeichen oben links ist 44 px breit */
 .menu__top .head__logo{min-width:44px}
+
+/* ---------- Nach Runde 9 und auf Wunsch des Auftraggebers ---------- */
+/* Film in der Platte: liegt über dem Foto der Tanzfläche und blendet ein, sobald er läuft */
+.hero__portal video.slide{opacity:0}
+.hero__portal video.slide.is-on{opacity:1}
+:is(.calm,.no-js,.hero-flow) .hero__portal video{display:none}
+.hero__stage.has-film .film__bg{display:none}
+/* Schalter in der Kopfzeile: immer das Pausenzeichen; ist angehalten, ist der Knopf gefüllt (kein Dreieck, das wie „Film abspielen“ aussieht) */
+.head__calm .ic.calm-on{display:none!important}
+html.calm .head__calm .ic.calm-off{display:grid!important}
+/* Überblick: Kerstins Trinkspruch aus dem Film */
+.glance__host{margin:4px 0;padding-left:18px;border-left:3px solid var(--pink)}
+.glance__host blockquote{font-family:var(--font-display);font-style:italic;font-weight:560;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 60;font-size:clamp(1.3rem,1.9vw,1.7rem);line-height:1.2;color:var(--cream)}
+.glance__host figcaption{margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;color:var(--cream-soft);font-size:1rem}
+.glance__hostplay{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--peach);font-weight:650;text-underline-offset:.2em}
+.glance__hostplay svg{width:13px;height:13px;flex:none}
+/* Kerstin und ihr Team: Überschrift, Foto, Text, ihr Satz aus dem Film. Auf dem Handy steht die Überschrift über dem Foto. */
+.host__grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"pic head" "pic text" "pic said";gap:18px clamp(40px,6vw,96px);align-items:start}
+.host__h{grid-area:head}.host__pic{grid-area:pic;align-self:center;margin:0 auto}.host__text{grid-area:text}.host__said{grid-area:said}
+@media (max-width:860px){.host__grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pic" "text" "said";gap:22px}}
+.team__pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.team__pics{grid-template-columns:repeat(2,minmax(0,1fr))}.team__pics figure:first-child{grid-column:1/-1}.team__pics figure:first-child button{aspect-ratio:16/10}}
+/* Bescheid-Fenster: Überschriften hinter „Andere Wege“ */
+.sheet__help h4{font-family:var(--font-display);font-weight:700;font-variation-settings:"SOFT" 100,"opsz" 48;font-size:1.16rem;margin-top:16px}
+.way__more summary{line-height:1.25;padding-block:6px}
+@media print{.glance__hostplay{display:none!important}}
+@media (max-width:900px){.glance__host{order:3}}
+
+/* ---------- Vor Runde 10 ---------- */
+/* Sonnenstrahlen sind jetzt Lichtbahnen (siehe rays_svg in tools/build.py); sie atmen etwas ruhiger */
+@keyframes rayBreath{from{opacity:.55}to{opacity:1}}
+/* Schalter für die Bewegungen im Startbild: wieder ein deutlicher Knopf mit Worten. Auf dem Handy steht er rund und nur mit
+   Zeichen neben der Statuszeile, damit der Film in der Platte auch dort mit einem Griff anzuhalten ist. */
+.hero__calm{background:rgba(26,3,44,.5);box-shadow:inset 0 0 0 1.5px rgba(251,241,228,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 17px 0 14px;font-size:.96rem;font-weight:650;color:var(--cream);text-decoration:none}
+.hero__calm:hover{background:rgba(26,3,44,.8);color:var(--cream)}
+@media (max-width:739px){
+  .hero__row{flex-wrap:nowrap;gap:8px}
+  .hero__calm{display:inline-flex;flex:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+  .hero__calm .lbl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero__calm .ic.calm-on{display:none!important}
+  html.calm .hero__calm .ic.calm-off{display:inline-flex!important}
+  html.calm .hero__calm{background:var(--cream);color:var(--night)}
+}
+/* Statuszeile auf dem Handy: normale Schreibweise, damit sie neben dem runden Knopf in eine Zeile passt */
+@media (max-width:739px){html[data-state="tba"] .hero__status{text-transform:none;letter-spacing:.01em;font-size:1rem;white-space:nowrap;padding-inline:.95em;gap:.45em}}
+@media (max-width:389px){html[data-state="tba"] .hero__status svg{display:none}}
+@media (max-width:339px){.hero__calm{display:none}}
+/* Zeile unter dem Film-Knopf: normale Schreibweise statt gesperrter Großbuchstaben */
+.film__meta{letter-spacing:.01em;text-transform:none;font-weight:500;font-size:1.04rem}

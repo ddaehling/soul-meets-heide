@@ -9,7 +9,9 @@ HTML, CSS und JavaScript, dazu Schriften, Fotos und der Film, die alle im Projek
 
 **1. Fotos: nur Kerstins Auswahl.** Auf der Seite sind ausschließlich die 32 Fotos der Premiere zu sehen, die Kerstin ausgewählt hat
 (Fotograf: Thomas Laukat). Es gibt keine Standbilder aus dem Film, kein Porträt und keine anderen Bilder, auch nicht im Vorschaubild für
-geteilte Links und nicht in den Story-Bildern. Der Film von Vol. II läuft als Film, wenn jemand ihn startet.
+geteilte Links und nicht in den Story-Bildern. Der Film von Vol. II stammt ebenfalls aus Kerstins Material: Er läuft als Film, wenn
+jemand ihn startet, und ein stummer Ausschnitt von zehn Sekunden läuft in der Platte des Startbilds (so gewünscht; abschaltbar mit
+`hero.film: false` in `src/event.json`).
 Ein neues Foto kommt nur dazu, wenn Kerstin es freigibt: Datei in den Fotoordner legen, in `tools/images.py` eintragen,
 `python3 tools/images.py <Fotoordner>` ausführen, dann Bildunterschrift und Bildbeschreibung in `tools/build.py` (`CAP`) ergänzen.
 
@@ -58,6 +60,8 @@ Es spricht das Team („wir“), angesprochen werden die Gäste mit „ihr“, s
 13. **Einleitungen erzählen vom Abend, nicht von der Seite.** Kein Satz erklärt, wie etwas sortiert ist oder wohin ein Link führt, wenn dort
     etwas über den Abend stehen kann.
 14. **Was noch offen ist, steht gesammelt an einer Stelle** (Zeile „Offen“ im Überblick). Sonst höchstens einmal je Abschnitt.
+    Was die Seite über die ersten beiden Abende nicht weiß (Einlasszeit, regulärer Preis, DJs der Premiere), lässt sie weg. Eine
+    Liste „tragen wir noch nach“ lasen die Gäste beim Probelesen als Merkzettel, der nicht für sie bestimmt ist.
 15. **Wer „wir“ sagt, erzählt von innen.** Die Seite berichtet nicht über die eigene Gastgeberin wie eine Zeitung („das sagt Kerstin Schütte
     im Film“), rät nicht („die meisten dürften …“) und erzählt keinen Film nach. Wie ein Abend war, sagen Kerstin (ihre eigenen Zeilen,
     siehe unten) und die Leute, die im Film sprechen, wörtlich. Wer im Film spricht, ist nicht belegt: Diese Sätze stehen deshalb nicht
@@ -72,9 +76,9 @@ Diese Regeln stammen aus einer Recherche dazu, woran Leserinnen und Leser maschi
 
 **Vorverkauf starten:** in `src/event.json` unter `event` das Feld `state` auf `"onsale"` setzen und
 `date` (z. B. `"2027-10-16"`), `venue`, `city`, `doors`, `priceFrom`, `motto` und `lineup` füllen.
-Zum Line-up gehören `live` (Act), `feat` (Namen hinter „feat.“), `djs` (Liste), `about_de` / `about_en` (ein, zwei Sätze zum Act),
+Zum Line-up gehören `live` (Act), `feat` (Namen hinter „mit“), `djs` (Liste), `about_de` / `about_en` (ein, zwei Sätze zum Act),
 `cover` (Foto für die Plattenhülle, nur aus Kerstins Auswahl; ohne Foto bleibt die Hülle weiß), `coverPos` (Bildausschnitt, z. B. `"69% 50%"`)
-und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff}`).
+und `listen` (Songtitel zum Reinhören, je `{"t": Titel, "q": Suchbegriff, "by": Interpret}`; `by` kann fehlen).
 `priceNote_de` / `priceNote_en` setzen einen kurzen Zusatz hinter den Preis (z. B. „Early Bird bis 31. Mai“). Was fehlt, wird weggelassen.
 Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 
@@ -83,11 +87,11 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch im Überblick, auf der Kontaktkarte,
 beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie wirklich
-Bescheid gibt. Direkt darunter stehen Gmail und Outlook.com für alle, die ihre E-Mails im Browser lesen, und für GMX, WEB.DE, T-Online und
-andere zwei Knöpfe, die Adresse und Text kopieren. Danach kommen die Facebook-Gruppe und Instagram, wo Kerstin den Termin auch hinschreibt,
-und offen ihre Telefonnummer. Unter „Der Termin im Kalender“ liegen das Kalender-Abo (es meldet sich nicht von selbst) und die Adresse des
-RSS-Feeds zum Kopieren. Das Fenster sagt, dass Kerstin die Adresse danach löscht (so steht es im Datenschutz), und verlinkt den Datenschutz.
+**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit genau zwei Wegen: der fertig geschriebenen E-Mail an Kerstin (ein Knopf) und
+ihrer Telefonnummer. Alles andere liegt hinter einer Zeile „Andere Wege“: Gmail und Outlook.com für alle, die ihre E-Mails im Browser
+lesen, zwei Knöpfe, die Adresse und Text kopieren (für GMX, WEB.DE, T-Online und andere), die Facebook-Gruppe und Instagram, das
+Kalender-Abo (es meldet sich nicht von selbst) und die Adresse des RSS-Feeds. Das Fenster sagt, dass Kerstin die Adresse danach löscht
+(so steht es im Datenschutz), und verlinkt den Datenschutz.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
   (nimmt JSON per POST an: `email`, `lang` und `future`; `future` ist `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
   So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
@@ -121,11 +125,21 @@ Vorn auf jeder Karte steht, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. 
 `tools/build.py` (Abschnitt „ANREISE & HOTEL“) auf den neuen Stand bringen.
 
 **Film:** Handys laden den Film in einer kleinen Fassung (`film-480.mp4`, rund 13 MB), sonst `film-720.mp4` oder `film-1080.mp4`.
-Vom Film gibt es auf der Seite kein Standbild. Hinter dem Film-Knopf im Startbild stehen Fotos der Premiere, und das steht dort auch.
+In der Platte des Startbilds läuft ein stummer Ausschnitt (`hero-loop-l.mp4` quer, 1,6 MB; `hero-loop-p.mp4` hochkant, 0,9 MB). Er wird
+erst geholt, wenn die Seite fertig geladen ist. Er läuft nicht, wenn die Animationen angehalten sind, wenn am Gerät „Bewegung
+reduzieren“ oder der Datensparmodus eingestellt ist, ohne JavaScript und solange das Film-Fenster offen ist. Dann steht in der Platte
+das Foto der Tanzfläche (22:12 Uhr), und unter dem Film-Knopf heißt es „Im Hintergrund: ein Foto von der Premiere 2025“.
+Standbilder aus dem Film stehen nirgends als Fotos.
 
 **Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst statt nur den Link.
 Das steht auf `false`, **bis es mit dem Fotografen und mit Blick auf die abgebildeten Gäste abgestimmt ist** (auf den Fotos sind Gäste
 gut zu erkennen, und ein weitergegebenes Foto lässt sich nicht zurückholen).
+
+**Parken:** `event.parking_de` / `event.parking_en` (ein Satz). Solange das Feld leer ist, steht unter „Mit dem Auto“: „Das klären wir
+noch. Wer es vorher wissen will, ruft Kerstin an.“ Die Zeile bleibt auch im Vorverkauf stehen.
+
+**Foto in Kerstins Abschnitt:** Über „Kerstin Schütte und ihr Team“ steht das Foto von 18:32 Uhr. Die Bildunterschrift sagt nur, was
+geschieht. Wer zu sehen ist, trägt Kerstin selbst ein: `words.hostPhoto_de` / `words.hostPhoto_en` in `src/event.json`.
 
 **Preis zur Orientierung:** `history.vol2EarlyBird` in `src/event.json` (zurzeit 49, **bitte prüfen**: die Zahl stammt nur aus einer
 privaten Kleinanzeige). Auf `null` setzen, um den Satz von der Seite zu nehmen.
@@ -147,9 +161,11 @@ python3 -m http.server 8765 --directory site
 
 - **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Shop von Eventim Light wird bei jedem Besuch erst
   nach einem Klick geladen. Die Facebook-Beiträge stehen als Text auf der Seite, weil Facebook für Gruppen keine Einbettung anbietet.
-- **Startbild:** Im runden Fenster steht ein Foto der Premiere (die Tanzfläche). Es wechselt nicht von selbst. Beim Scrollen öffnet sich
-  die Platte zur Film-Bühne. Geeignet sind nur Querformate mit vielen Leuten: Auf dem Handy ist im runden Fenster bloß die Bildmitte zu sehen,
-  und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort angeschnitten (`SLIDE_BASE` in `tools/build.py`).
+- **Startbild:** Im runden Fenster liegt zuerst ein Foto der Premiere (die Tanzfläche), darüber blendet der stumme Ausschnitt aus dem Film
+  ein. Beim Scrollen öffnet sich die Platte zur Film-Bühne. Als Foto eignen sich nur Querformate mit vielen Leuten: Auf dem Handy ist im
+  runden Fenster bloß die Bildmitte zu sehen, und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort
+  angeschnitten (`SLIDE_BASE` in `tools/build.py`). Die Platte ist die Sonne über der Heide, wie im Logo. Die Sonnenstrahlen sind im
+  Startbild Lichtbahnen, die nach außen breiter werden und auslaufen; als kurze Keile wie im Logo wirkten sie dort wie Zacken.
 - **Schriftgrößen:** Fließtext, Links und Knöpfe sind mindestens 16 px groß, Beschriftungen in Großbuchstaben mindestens 15 px, die Schrift
   in den gezeichneten Grafiken (Ticket, Plattenhüllen) mindestens 14 px. Was man antippen kann, ist mindestens 44 px hoch.
 - **Kartenkauf:** Solange es keine Tickets gibt, steht „So läuft der Kartenkauf“ neben dem Text des Abschnitts „Tickets“ (auf dem Handy
@@ -160,9 +176,10 @@ python3 -m http.server 8765 --directory site
   wächst das Startbild mit dem Text, statt Zeilen wegzulassen (dann ohne die Fahrt in die Platte). Passt die Kopfzeile nicht in die Breite,
   gibt sie Stufe für Stufe Platz frei: Menüknopf statt Leiste, Zeichen statt Wörter.
 - **Uhr über den Fotos:** Auf Handy und Tablet zeigt sie die erste Uhrzeit, die unter ihr zu lesen ist, und läuft beim Scrollen nur vorwärts.
-- **Animationen anhalten:** Schalter im Startbild (beschriftet), in der Kopfzeile (ein Zeichen, sobald das Startbild aus dem Blick ist),
-  oben im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
-  eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block
+- **Animationen anhalten:** Schalter im Startbild (ein Knopf mit Worten; auf dem Handy ein runder Knopf mit Pausenzeichen neben der
+  Statuszeile), in der Kopfzeile (ein Zeichen, sobald das Startbild aus dem Blick ist), oben im Menü und im Fuß. Er hält auch den Film
+  in der Platte an. Ist am Gerät „Bewegung reduzieren“
+  eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, der Film in der Platte läuft nicht, der Film steht als ruhiger Block
   darunter, Lichtflecken und Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle
   Lichtwechsel).
 - **Direktlinks:** `?film=1` öffnet den Film, `?bild=2119b` ein Foto, `?alarm=1` das Fenster „Sagt mir Bescheid“, `?calm=1` hält die
