@@ -1308,3 +1308,7 @@ details.how>summary::-webkit-details-marker{display:none}
 .eyebrow .stand{display:block;margin-top:2px;white-space:normal}
 .eyebrow .stand::before{content:none}
 @media (min-width:561px) and (max-width:759px){.head{padding-inline:var(--gut)}.head__logo .word{width:128px}.head__logo .ico{width:38px;height:38px}}
+/* Trefferflächen: Links unter den Beiträgen und im Fuß ebenfalls 44 px hoch */
+.post__link,.post__foot a.stat{min-height:44px;display:inline-flex;align-items:center}
+.foot__phone,.foot__mail{min-height:44px;display:inline-flex;align-items:center}
+.foot__bottom nav a,.foot__bottom nav .foot__calm{min-height:44px;display:inline-flex;align-items:center}
