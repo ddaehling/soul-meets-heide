@@ -37,7 +37,8 @@
   "_hinweis_kontakt": "phone = Telefonnummer aus dem Impressum. showPhone: true zeigt sie auch auf der Kontaktkarte und auf dem Ausdruck; false lässt sie nur im Impressum. presaleStart (z. B. \"2027-05-01\") trägt den Vorverkaufsstart in Kalender-Abo und RSS ein.",
   "priceNote_de": null,
   "priceNote_en": null,
-  "_hinweis_preis": "priceNote_de / priceNote_en: kurzer Zusatz hinter dem Preis, z. B. \"Early Bird bis 31. Mai\" / \"early bird until 31 May\"."
+  "_hinweis_preis": "priceNote_de / priceNote_en: kurzer Zusatz hinter dem Preis, z. B. \"Early Bird bis 31. Mai\" / \"early bird until 31 May\".",
+  "_hinweis_einlass": "doors: Einlasszeit als \"19:00\". Solange das Feld im Vorverkauf leer ist, steht bei Einlass „Uhrzeit folgt“."
  },
  "preview": {
   "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",
@@ -56,7 +57,7 @@
    "djs": [
     "Akim B (Absolut Soul, DE)",
     "Jon Jules (Mi-Soul Radio, UK)",
-    "Captain Funk (Nord, FR)"
+    "Captain Funk (Nordfrankreich)"
    ],
    "about_de": "In The British Collective haben sich britische Soulsänger zusammengetan. Nach Bardowick kommen Omar, Junior Giscombe und Don‑E.",
    "about_en": "The British Collective brings British soul singers together. Omar, Junior Giscombe and Don‑E are coming to Bardowick.",
@@ -107,5 +108,12 @@
   "members": [],
   "film": null,
   "_hinweis_film": "film: Name der Person oder Firma, die den Aftermovie von Vol. II gedreht hat. Solange das Feld leer ist, fehlt die Zeile auf der Seite."
+ },
+ "words": {
+  "_hinweis": "Eigene Zeilen von Kerstin, in ihren Worten (Ich- oder Wir-Form). vol2_de erscheint im Abschnitt „Back to Disco: der zweite Abend“, host_de im Abschnitt „Kerstin Schütte und ihr Team“, jeweils mit ihrem Namen darunter. vol2_en / host_en: englische Fassung (fehlt sie, steht dort der deutsche Text). Solange ein Feld null ist, bleibt die Stelle leer. Bitte nur eintragen, was Kerstin selbst geschrieben oder freigegeben hat.",
+  "vol2_de": null,
+  "vol2_en": null,
+  "host_de": null,
+  "host_en": null
  }
 }

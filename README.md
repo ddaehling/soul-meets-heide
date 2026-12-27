@@ -49,6 +49,12 @@ Es spricht das Team („wir“), angesprochen werden die Gäste mit „ihr“, s
 8. **Gedankenstrich und Doppelpunkt** stehen nur, wo sie gebraucht werden: vor einer Aufzählung, einem Zitat, einer Adresse.
 9. **Zwei Prüffragen:** Würde Kerstin den Satz so am Telefon sagen? Könnte er genauso auf der Seite einer anderen Party stehen? Dann fliegt er raus.
 10. **Englisch** ist eine schlichte Übersetzung des deutschen Textes, mit kurzen Erklärungen für Gäste aus dem Ausland (Meilen, „the main station“).
+    Die Abende heißen dort „Vol. I“ und „Vol. II“ oder „in 2025“, nicht „the first night“ oder „the two nights“ (das klingt nach einem Wochenend-Festival).
+11. **Fragen selbst beantworten.** Auf „Wer kommt?“ antwortet die Seite mit einem eigenen Satz und schickt niemanden zu den Fotos, zu Google Maps
+    oder zu bahn.de. Wo eine Angabe fehlt, steht das einmal ehrlich da. Ein Zitat ersetzt keine Antwort.
+12. **Einleitungen erzählen vom Abend, nicht von der Seite.** Kein Satz erklärt, wie etwas sortiert ist oder wohin ein Link führt, wenn dort
+    etwas über den Abend stehen kann.
+13. **Was noch offen ist, steht gesammelt an einer Stelle** (Zeile „Offen“ im Überblick). Sonst höchstens einmal je Abschnitt.
 
 Diese Regeln stammen aus einer Recherche dazu, woran Leserinnen und Leser maschinell geschriebene Texte erkennen
 (Studien zu deutschen und englischen Texten, die Hinweise der Wikipedia, Listen von Lektorinnen und Textern).
@@ -68,15 +74,26 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch im Überblick, auf der Kontaktkarte,
 beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit zwei Wegen. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie
-wirklich Bescheid gibt. Danach kommt das Kalender-Abo, das sich nicht von selbst meldet. Alles Weitere (Gmail, Outlook.com, Adresse und
-Text kopieren, Abo-Adresse für andere Kalender, Instagram, Facebook-Gruppe, RSS, Telefonnummer) liegt unter „Andere Wege und Hilfe“.
+**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit drei Wegen. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie
+wirklich Bescheid gibt. Danach kommen die Facebook-Gruppe und Instagram (dort schreibt Kerstin den Termin auch hin) und das Kalender-Abo,
+das sich nicht von selbst meldet. Darunter steht offen Kerstins Telefonnummer. Hilfe für den Fall, dass etwas nicht klappt (Gmail, Outlook.com,
+Adresse und Text kopieren, Abo-Adresse für andere Kalender, RSS), liegt unter „Wenn etwas nicht klappt“.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
   (nimmt JSON per POST an: `email`, `lang` und `future`; `future` ist `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
   So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
   zuerst über einen Link bestätigt wird. Das nur so lassen, wenn der Dienst es auch tut.
 - **WhatsApp:** `alert.whatsapp` mit einer Nummer samt Ländervorwahl blendet zusätzlich „Per WhatsApp“ ein. Nur eintragen, wenn Kerstin
   Anfragen auf diesem Weg bekommen möchte.
+
+**Kerstins eigene Zeilen:** `words.vol2_de` (und `words.vol2_en`) erscheinen im Abschnitt „Back to Disco: der zweite Abend“, `words.host_de`
+(und `words.host_en`) im Abschnitt „Kerstin Schütte und ihr Team“, jeweils als Zitat mit ihrem Namen. Solange die Felder leer sind, steht dort nichts.
+Bitte nur eintragen, was Kerstin selbst geschrieben oder freigegeben hat. Mehrere Gäste des Probelesens haben sich genau das gewünscht:
+zwei, drei Sätze von ihr dazu, wie der zweite Abend war.
+
+**Einlass:** `event.doors` (z. B. `"19:00"`). Bleibt das Feld im Vorverkauf leer, steht bei Einlass „Uhrzeit folgt“.
+
+**DJs der Premiere:** `history.vol1DJs` (Liste von Namen). Solange sie leer ist, steht im Line-up „DJs aus der deutschen Soul-Szene.
+Ihre Namen fehlen hier noch.“
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
 bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
@@ -116,9 +133,9 @@ python3 -m http.server 8765 --directory site
 
 - **Datenschutz:** Die Seite lädt nichts von Dritten, bevor Besucher es wollen. Der Shop von Eventim Light wird bei jedem Besuch erst
   nach einem Klick geladen. Die Facebook-Beiträge stehen als Text auf der Seite, weil Facebook für Gruppen keine Einbettung anbietet.
-- **Startbild:** Im runden Fenster wechseln sich Fotos der Premiere ab (zuerst die Tanzfläche, dann das Neonschild, das DJ-Pult und noch
-  einmal die Tanzfläche). Beim Scrollen öffnet sich die Platte zur Film-Bühne. Das Neonschild blendet dabei aus, damit hinter dem Filmtitel keine
-  Schrift steht.
+- **Startbild:** Im runden Fenster wechseln sich drei Fotos der Premiere ab (die Tanzfläche, das DJ-Pult und noch einmal die Tanzfläche).
+  Beim Scrollen öffnet sich die Platte zur Film-Bühne. Geeignet sind nur Querformate mit vielen Leuten: Auf dem Handy ist im runden Fenster
+  bloß die Bildmitte zu sehen, und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort angeschnitten.
 - **Animationen anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
   eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block
   darunter, Lichtflecken und Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle

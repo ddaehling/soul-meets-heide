@@ -43,6 +43,8 @@
 
   let lang = params.get('lang') || store.get('smh-lang') || 'de';      /* Deutsch, solange niemand Englisch gewählt hat (die Browsersprache entscheidet nicht) */
   if (lang !== 'en') lang = 'de';
+  if (params.get('lang') === 'en') store.set('smh-lang', 'en');
+  const LQ = first => (lang === 'en' ? (first ? '?' : '&') + 'lang=en' : '');      /* hängt die Sprache an geteilte Links */
   const savedCalm = store.get('smh-calm');
   let calm = params.get('calm') === '1' || savedCalm === '1' || (savedCalm === null && RMQ.matches);
   let vw = innerWidth, vh = innerHeight, needsMeasure = true, dirty = true;
@@ -53,7 +55,7 @@
   function toast(msg) {
     const host = openDialog() || doc.body;
     if (toastEl.parentElement !== host) host.append(toastEl);
-    toastEl.textContent = msg; void toastEl.offsetWidth; toastEl.classList.add('is-on');
+    toastEl.textContent = String(msg).replace(/E-Mail/g, 'E\u2011Mail'); void toastEl.offsetWidth; toastEl.classList.add('is-on');
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 3400);
   }
 
@@ -79,10 +81,10 @@
     const map = {
       edition: ev.edition, cat: 'SMH-' + n, num: n,
       'date-long': ev.date ? fmtDate(ev.date) : L('noch kein Termin', 'no date yet'),
-      'date-short': ev.date ? fmtDate(ev.date, 'short') : L('noch offen', 'TBC'),
-      venue: ev.venue || L('noch offen', 'TBC'),
+      'date-short': ev.date ? fmtDate(ev.date, 'short') : L('offen', 'TBC'),
+      venue: ev.venue || L('offen', 'TBC'),
       city: ev.city || '',
-      doors: ev.doors ? L(ev.doors + ' Uhr', ev.doors) : '',
+      doors: ev.doors ? L(ev.doors + ' Uhr', ev.doors) : (ev.state === 'tba' ? '' : L('Uhrzeit folgt', 'time to follow')),
       price: ev.priceFrom ? L('ab ' + ev.priceFrom + ' €', 'from €' + ev.priceFrom) : '',
       'tix-cta': ev.priceFrom ? L('Tickets ab ' + ev.priceFrom + ' €', 'Tickets from €' + ev.priceFrom) : L('Tickets kaufen', 'Buy tickets'),
       live: (ev.lineup && ev.lineup.live || []).join(' · '),
@@ -126,7 +128,7 @@
     i18nAttr.forEach(([el, a, de, en]) => el.setAttribute(a, lang === 'en' ? en : de));
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     bind();
-    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; setTracks(); if (lb.open) { buildAlbum(); showPhoto(gi); } }
+    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; setTracks(); trvInit(); if (lb.open) { buildAlbum(); showPhoto(gi); } }
   }
   doc.addEventListener('click', e => {
     const b = e.target.closest('.lang button');
@@ -146,7 +148,8 @@
     M.themes = themed.map(el => ({ y: pageY(el), h: el.offsetHeight, t: el.dataset.theme }));
     M.zones = zoneEls.filter(el => el.offsetHeight > 0).map(el => ({ y: pageY(el), id: el.classList.contains('filmstatic') ? 'film' : (el.id || '') }));
     M.pts = moments.filter(m => m.el.offsetParent !== null);
-    M.pts.forEach(p => { const r = p.el.querySelector('.m__pic').getBoundingClientRect(); p.top = r.top + scrollY; p.bot = p.top + r.height; p.w = r.width; });
+    /* Lage der Fotos ohne die Einblend-Verschiebung (offsetTop statt getBoundingClientRect) */
+    M.pts.forEach(p => { const pic = p.el.querySelector('.m__pic'); let t = 0, e = pic; while (e) { t += e.offsetTop; e = e.offsetParent; } p.top = t; p.bot = t + pic.offsetHeight; p.w = pic.offsetWidth; });
     M.band = head.offsetHeight + (vw < 1000 && hud ? hud.offsetHeight : 0);
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
     if (dawn) M.dawn = [pageY(dawn), dawn.offsetHeight];
@@ -248,16 +251,25 @@
   /* ---------- Zeitstrahl: die Uhr läuft mit dem Scrollen ---------- */
   const clockState = { minute: -1, idx: -1, lang: '' };
   const T0 = 18 * 60, T1 = 25 * 60;
-  /* Die Uhr zeigt immer die Zeit des Fotos, das gerade am meisten Platz auf dem Bildschirm einnimmt.
-     Beim Wechsel läuft sie kurz von der alten zur neuen Zeit (in frame()). */
+  /* Die Uhr zeigt die Zeit des obersten Fotos, das ganz zu sehen ist: Es steht direkt unter der Uhr.
+     Stehen mehrere nebeneinander, wandert die Uhr beim Scrollen von links nach rechts durch die Reihe.
+     Ist kein Foto ganz zu sehen, gilt das mit der größten sichtbaren Fläche.
+     Beim Wechsel läuft die Uhr kurz von der alten zur neuen Zeit (in frame()). */
   function updateClock(y) {
     const P = M.pts; if (!P.length || !hud || calm) return;
     if (y + vh < M.night[0] - 200 || y > M.night[1] + 200) return;
-    const top = y + M.band, bot = y + vh;
+    const top = y + M.band, bot = y + vh, full = [];
     let idx = -1, best = 0;
     for (let i = 0; i < P.length; i++) {
-      const a = Math.max(0, Math.min(P[i].bot, bot) - Math.max(P[i].top, top)) * P[i].w;
-      if (a > 0 && a >= best * .98) { idx = i; best = Math.max(best, a); }
+      const hgt = P[i].bot - P[i].top, vis = Math.max(0, Math.min(P[i].bot, bot) - Math.max(P[i].top, top));
+      if (vis <= 0) continue;
+      if (vis >= hgt * .9) full.push(i);
+      const a = vis * P[i].w; if (a >= best * .98) { idx = i; best = Math.max(best, a); }
+    }
+    if (full.length) {
+      const t0 = P[full[0]].top, row = full.filter(i => Math.abs(P[i].top - t0) < 60);
+      const hmax = Math.max.apply(null, row.map(i => P[i].bot - P[i].top)), room = Math.max(1, bot - top - hmax);
+      idx = row[Math.min(row.length - 1, Math.floor(clamp(1 - (t0 - top) / room) * row.length))];
     }
     if (idx < 0) idx = clockState.idx >= 0 ? clockState.idx : 0;
     clockState.target = P[idx].t;
@@ -393,7 +405,7 @@
       else { b.removeAttribute('aria-expanded'); b.tabIndex = -1; }
     });
   }
-  function trvInit() { $$('details[data-trv]').forEach(d => { d.open = !trvMq.matches; const sm = $('summary', d); if (trvMq.matches) sm.removeAttribute('tabindex'); else sm.tabIndex = -1; }); }
+  function trvInit() { $$('details[data-trv]').forEach(d => { d.open = !trvMq.matches || (lang === 'en' && /trv--(plane|hotel)/.test(d.className)); const sm = $('summary', d); if (trvMq.matches) sm.removeAttribute('tabindex'); else sm.tabIndex = -1; }); }
   faqInit(); trvInit();
   faqMq.addEventListener('change', () => { faqInit(); measure(); dirty = true; });
   trvMq.addEventListener('change', () => { trvInit(); measure(); dirty = true; });
@@ -416,7 +428,8 @@
   const cineWarn = $('.cine__warn', cine);
   function startFilm() { cineWarn.hidden = true; const p = cineVideo.play(); if (p && p.catch) p.catch(() => {}); }
   /* ask = erst fragen: bei angehaltenen Animationen und bei Direktlinks startet der Film nicht von selbst */
-  function openFilm(ask) {
+  function openFilm(ask, at) {
+    if (at > 0) { const seek = () => { try { cineVideo.currentTime = at; } catch (e) { /* noch nicht bereit */ } }; if (cineVideo.readyState >= 1) seek(); else cineVideo.addEventListener('loadedmetadata', seek, { once: true }); }
     if (!cineVideo.getAttribute('src')) {
       /* Handys und Datensparmodus: kleine Fassung (rund 13 MB); große Bildschirme: 1080p; sonst 720p */
       const side = Math.min(screen.width, screen.height);
@@ -437,7 +450,7 @@
     };
     if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); startFilm(); }
   }
-  doc.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { e.preventDefault(); openFilm(); } });
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-film]'); if (b) { e.preventDefault(); openFilm(false, +b.dataset.filmAt || 0); } });
   $('[data-film-play]', cine).addEventListener('click', startFilm);
   $('[data-film-full]', cine).addEventListener('click', filmFull);
   cineVideo.addEventListener('play', () => { cineWarn.hidden = true; });
@@ -459,14 +472,19 @@
       g.addEventListener('click', () => { setGrid(false); showPhoto(k); }); lbGrid.append(g);
     });
   }
+  let lbTok = 0;
   function showPhoto(i) {
     const items = G.items; gi = (i + items.length) % items.length; const it = items[gi];
+    const tok = ++lbTok, shown = () => { if (tok === lbTok) lbImg.classList.remove('is-wait'); };
+    lbImg.classList.add('is-wait');
+    lbImg.addEventListener('load', shown, { once: true }); lbImg.addEventListener('error', shown, { once: true }); setTimeout(shown, 2500);
     lbImg.removeAttribute('srcset');
     lbImg.width = it.w; lbImg.height = it.h;
     lbImg.sizes = '100vw';
     lbImg.srcset = it.s.map(w => gsrc(it, w) + ' ' + w + 'w').join(', ');
     lbImg.src = gsrc(it, it.s[Math.min(1, it.s.length - 1)]);
     lbImg.alt = L(it.ad, it.ae);
+    if (lbImg.complete && lbImg.naturalWidth) shown();
     lbCap.textContent = '';
     const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm);
     if (gcap(it)) lbCap.append(gcap(it));
@@ -514,7 +532,7 @@
   lb.addEventListener('keydown', e => { if (lb.classList.contains('is-grid')) return; if (e.key === 'ArrowLeft') showPhoto(gi - 1); if (e.key === 'ArrowRight') showPhoto(gi + 1); });
   lbStage.addEventListener('click', e => { if (e.target === lbStage) lb.close(); });
   $('[data-lb-share]', lb).addEventListener('click', () => {
-    const it = G.items[gi], data = { title: 'Soul meets Heide', text: L('Foto von der Premiere, ' + it.t + ' Uhr. ', 'Photo from the first night, ' + it.t + '. ') + (gcap(it) ? gcap(it) + ' ' : '') + 'Soul meets Heide', url: BASE + '?bild=' + it.id };
+    const it = G.items[gi], data = { title: 'Soul meets Heide', text: L('Foto von der Premiere, ' + it.t + ' Uhr. ', 'Photo from Vol. I, ' + it.t + '. ') + (gcap(it) ? gcap(it) + ' ' : '') + 'Soul meets Heide', url: BASE + '?bild=' + it.id + LQ(false) };
     if (shareFile && shareKey === it.id && navigator.canShare({ files: [shareFile] }))
       navigator.share({ files: [shareFile], title: data.title, text: data.text + ' ' + data.url }).catch(e => { if (!e || e.name !== 'AbortError') shareIt(data); });
     else shareIt(data);
@@ -564,10 +582,10 @@
   /* Die E-Mail steht auf jedem Gerät zuerst: Sie ist der Weg, der wirklich Bescheid gibt. Der Kalender folgt als stille Ergänzung. */
   aForm.addEventListener('submit', e => {
     e.preventDefault();
-    const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('button', aForm), v = input.value.trim();
+    const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('.sheet__send', aForm), v = input.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = L('Bitte seht euch die E-Mail-Adresse noch einmal an.', 'Please check the email address.'); err.hidden = false; input.focus(); return; }
     err.hidden = true;
-    const done = () => { $('.sheet__row', aForm).hidden = true; $$('label', aForm).forEach(l => { l.hidden = true; l.style.display = 'none'; }); $('.sheet__fine', aForm).hidden = true; $('.sheet__ok2', aForm).hidden = false; $('.sheet__demo', aForm).hidden = !demoForm; };
+    const done = () => { $('.sheet__row', aForm).hidden = true; btn.hidden = true; $$('label', aForm).forEach(l => { l.hidden = true; l.style.display = 'none'; }); $('.sheet__fine', aForm).hidden = true; $('.sheet__ok2', aForm).hidden = false; $('.sheet__demo', aForm).hidden = !demoForm; };
     if (demoForm) { done(); return; }
     btn.disabled = true;
     fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ email: v, lang, future: !!(aForm.elements.future && aForm.elements.future.checked), subject: 'Bitte Bescheid geben: Soul meets Heide' }, CFG.alert.extraFields || {})) })
@@ -616,7 +634,7 @@
       ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''));
     } else lines = [
       L('Soul meets Heide, Lüneburgs Soul Night', 'Soul meets Heide, Lüneburg’s Soul Night near Hamburg'),
-      L('Vol. III hat noch keinen Termin. Die ersten beiden Abende waren im Oktober.', 'Vol. III has no date yet. The first two nights were in October.'),
+      L('Vol. III hat noch keinen Termin. Die ersten beiden Abende waren im Oktober.', 'Vol. III has no date yet. Vol. I and Vol. II were both in October.'),
       L('Bisher live: D-Train (2025), The British Collective (2026)', 'Live so far: D-Train (2025), The British Collective (2026)'),
       '',
       L('So war es 2026:', 'How it was in 2026:'),
@@ -633,9 +651,9 @@
   doc.addEventListener('click', e => {
     const b = e.target.closest('[data-share]'); if (!b) return;
     const kind = b.dataset.share;
-    if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Film von Soul meets Heide Vol. II (knapp zwei Minuten):', 'The film of Soul meets Heide Vol. II (just under two minutes):'), url: BASE + '?film=1' });
-    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + (ev.state !== 'tba' && ev.date ? '#tickets' : '#anreise') });
-    else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide, Lüneburgs Soul Night. Schaut mal:', 'Soul meets Heide, Lüneburg’s Soul Night. Have a look:'), url: BASE });
+    if (kind === 'film') shareIt({ title: 'Soul meets Heide', text: L('Der Film von Soul meets Heide Vol. II (knapp zwei Minuten):', 'The film of Soul meets Heide Vol. II (just under two minutes):'), url: BASE + '?film=1' + LQ(false) });
+    else if (kind === 'infos') shareIt({ title: 'Soul meets Heide', text: infoText(), url: BASE + LQ(true) + (ev.state !== 'tba' && ev.date ? '#tickets' : '#anreise') });
+    else shareIt({ title: 'Soul meets Heide', text: L('Soul meets Heide, Lüneburgs Soul Night. Schaut mal:', 'Soul meets Heide, Lüneburg’s Soul Night. Have a look:'), url: BASE + LQ(true) });
   });
   doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b.dataset.copyMsg || L('Adresse kopiert.', 'Address copied.')); });
   doc.addEventListener('click', e => { if (e.target.closest('[data-print]')) print(); });

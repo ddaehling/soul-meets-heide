@@ -183,12 +183,11 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 @keyframes rayBreath{from{opacity:.62}to{opacity:1}}
 .hero__portal{position:absolute;inset:0;clip-path:circle(var(--r) at 50% var(--cy));background:#12021f;will-change:clip-path}
 .hero__portal .slide{position:absolute;left:50%;top:50%;max-width:none;width:108%;height:100%;translate:calc(-50% + var(--dx,0%)) -50%;object-fit:cover;object-position:var(--pos,50% 50%);transform:translate3d(0,var(--vy),0) scale(var(--vs));will-change:transform;opacity:0;transition:opacity .7s ease}
-/* Zuunterst liegt das Foto der Tanzfläche; es ist als Erstes zu sehen. Das Neonschild darüber blendet aus, sobald sich die Platte öffnet */
+/* Zuunterst liegt das Foto der Tanzfläche; es ist als Erstes zu sehen */
 .hero__stage.is-ready .hero__portal .slide--base,.no-js .hero__portal .slide--base{opacity:1}
-.slide-fade{position:absolute;inset:0;opacity:calc(1 - var(--pe)*3)}
-/* Vier Plätze im Wechsel: jeder dauert sieben Sekunden, der Übergang 1,4 Sekunden. Auf dem ersten Platz liegt nichts über der Tanzfläche */
-.hero__portal.is-show .slide:not(.slide--base){animation:slide 28s linear infinite both;animation-delay:calc(var(--i)*7s - 1.4s)}
-@keyframes slide{0%{opacity:0;scale:1}5%{opacity:1}25%{opacity:1}30%{opacity:0;scale:1.05}100%{opacity:0;scale:1.05}}
+/* Drei Plätze im Wechsel: jeder dauert sieben Sekunden, der Übergang 1,4 Sekunden. Auf dem ersten Platz liegt nichts über der Tanzfläche */
+.hero__portal.is-show .slide:not(.slide--base){animation:slide 21s linear infinite both;animation-delay:calc(var(--i)*7s - 1.4s)}
+@keyframes slide{0%{opacity:0;scale:1}6.67%{opacity:1}33.33%{opacity:1}40%{opacity:0;scale:1.05}100%{opacity:0;scale:1.05}}
 .hero__portal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,1,25,.62) 0%,rgba(16,1,25,.4) 30%,rgba(16,1,25,.48) 62%,rgba(16,1,25,.9) 100%);opacity:var(--film-o)}
 .hero__record{position:absolute;left:50%;top:var(--cy);width:calc(var(--r0)*2);aspect-ratio:1;translate:-50% -50%;scale:var(--rs);opacity:calc(1 - var(--pe)*2.2);pointer-events:none;border-radius:50%}
 .hero__record svg{width:100%;height:100%;overflow:visible}
@@ -213,8 +212,6 @@ html.calm .head[data-on="paper"] .head__calm>*{color:var(--paper)}
 a.hero__status:hover{background:rgba(26,3,44,.86);box-shadow:inset 0 0 0 1.5px var(--peach)}
 .hero__status>svg{width:15px;height:15px;flex:none;transition:translate .3s var(--ease-out)}
 a.hero__status:hover>svg{translate:0 3px}
-.hero__status .dot{position:relative;width:.62em;height:.62em;border-radius:50%;background:var(--pink);flex:none}
-.hero__status .dot::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #FF6BBE;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
 .hero__live{font-size:1.02rem;font-weight:600;color:var(--cream);max-width:46ch;text-wrap:balance;text-shadow:0 1px 16px rgba(26,3,44,.8);margin-top:-4px}
 .hero__live b{font-weight:700;color:var(--peach)}
@@ -267,9 +264,9 @@ html:not(.calm) .hero__calm--corner .lbl{display:none!important}
 .glance__p{color:var(--cream-soft);max-width:46ch;font-size:1.14rem}
 .glance__btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:6px}
 .glance__pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
-.glance__pics button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--night-soft);box-shadow:0 0 0 1px rgba(251,241,228,.1)}
+.glance__pics>button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--night-soft);box-shadow:0 0 0 1px rgba(251,241,228,.1)}
 .glance__pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:scale .9s var(--ease-out)}
-.glance__pics button:hover img{scale:1.05}
+.glance__pics>button:hover img{scale:1.05}
 .glance__pics time{position:absolute;left:7px;bottom:5px;font-family:var(--font-display);font-weight:650;font-size:.9rem;color:#fff;text-shadow:0 1px 6px #000,0 0 2px #000;font-variant-numeric:tabular-nums lining-nums}
 .glance__facts dd a{color:var(--peach);font-weight:600}
 .glance__facts dd a[href^="tel"]{white-space:nowrap}
@@ -282,7 +279,7 @@ html:not(.calm) .hero__calm--corner .lbl{display:none!important}
 @media (max-width:900px){
   .glance__grid{display:flex;flex-direction:column;align-items:stretch;gap:18px}
   .glance__now{display:contents}
-  .glance__now>.eyebrow{order:1}.glance__now>.glance__h{order:2}.glance__now>.glance__p{order:3}.glance__pics{order:4}.glance__facts{order:5}.glance__btns{order:6}
+  .glance__now>.eyebrow{order:1}.glance__now>.glance__h{order:2}.glance__now>.glance__p{order:3}.glance__facts{order:4}.glance__pics{order:5}.glance__btns{order:6}
   .toc{grid-template-columns:minmax(0,1fr)}
   .toc ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:0 18px}
   .toc a{display:flex;min-height:46px;border-bottom-color:rgba(251,241,228,.2);align-items:center}
@@ -314,7 +311,7 @@ html:not(.calm) .hero__calm--corner .lbl{display:none!important}
 .expect__pic figcaption time{font-family:var(--font-display);font-weight:650;font-variation-settings:"SOFT" 100,"opsz" 30;color:var(--peach);font-variant-numeric:tabular-nums lining-nums;font-size:1.1rem;flex:none}
 @media (max-width:900px){.expect__grid{grid-template-columns:minmax(0,1fr)}.expect__pic{position:static}.expect__pic button{aspect-ratio:4/3}}
 @media (max-width:520px){.faq>div{grid-template-columns:minmax(0,1fr)}}
-.expect__punch{margin-top:clamp(48px,9vh,110px)}
+.expect__punch{margin-top:clamp(6px,1.2vh,16px)}
 .manifest__punch{font-size:clamp(2.2rem,6vw,5.4rem)}
 .manifest__punch span{display:block}
 .manifest__punch .b{color:var(--peach);font-style:italic;font-weight:650;padding-left:.6em}
@@ -406,7 +403,7 @@ html[data-state="onsale"] .ed--next,html[data-state="soldout"] .ed--next{order:-
 .hud__scale span::before{content:"";position:absolute;left:-12px;top:50%;width:7px;height:1px;background:rgba(251,241,228,.45)}
 .hud__needle{position:absolute;left:-5px;top:0;width:9px;height:9px;border-radius:50%;background:var(--pink);translate:0 -50%;box-shadow:0 0 0 5px rgba(253,13,145,.2),0 0 18px 2px rgba(253,13,145,.8);will-change:top}
 @media (max-width:999px){
-  .hud{top:var(--header-h);margin-inline:calc(var(--gut)*-1);padding:10px var(--gut) 22px;display:flex;align-items:baseline;gap:14px;background:linear-gradient(180deg,rgba(26,3,44,.95),rgba(26,3,44,.82) 70%,rgba(26,3,44,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .hud{top:var(--header-h);margin-inline:calc(var(--gut)*-1);padding:10px var(--gut) 22px;display:flex;align-items:baseline;gap:14px;background:linear-gradient(180deg,#1A032C 0%,#1A032C 74%,rgba(26,3,44,0))}
   .hud__clock{font-size:2.5rem}
   .hud__date{display:none}.hud__scale{display:none}
   .hud__chapter{margin:0;font-size:1.12rem}
@@ -925,7 +922,7 @@ dialog{color:var(--cream)}
 .q footer i{font-style:normal;font-weight:550;letter-spacing:.1em;opacity:.86}
 .toc__x{align-self:center;padding-top:6px;min-width:0}
 .toc__print{max-width:100%;white-space:normal;text-align:left;line-height:1.2;padding-block:.55em}
-@media (max-width:720px){.toc{display:none}.glance__pics{display:none}}
+@media (max-width:720px){.toc{display:none}}
 @media (max-width:520px){.glance__btns{flex-direction:column;align-items:stretch}.glance__btns .btn{width:100%}}
 .glance__picslabel{grid-column:1/-1;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;font-weight:650;color:var(--cream-mute)}
 .eyebrow .stand{font-weight:550;letter-spacing:.12em;opacity:.82;white-space:nowrap}
@@ -946,7 +943,6 @@ dialog{color:var(--cream)}
 .head:not(.is-stuck)[data-on="night"] .head__cta{--bg:transparent;--fg:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(251,241,228,.6)}
 @media (min-width:1900px){.ed{grid-template-columns:minmax(220px,420px) minmax(0,1fr)}}
 /* Kopf und Hero: Bewegung */
-@media (max-width:919px),(min-width:1421px){html.calm .head__calm .ic.calm-on{display:none!important}html.calm .head__calm .ic.calm-off{display:grid!important}}
 html.calm-auto .hero__calm{display:none}
 .hero__live b{white-space:nowrap}
 .hero__live .feat{display:block;font-weight:500;font-size:.95em;color:var(--cream)}
@@ -1140,3 +1136,85 @@ a.film__play{text-decoration:none}
   .foot{padding:4mm 0 0!important}
   .foot__bottom{margin-top:0!important;border-top:.5pt solid #999!important;font-size:8.5pt!important}
 }
+
+
+/* ---------- Runde 7: was die Gäste angemerkt haben ---------- */
+.nowrap{white-space:nowrap}
+/* Überblick: „Alle 32 ansehen“ neben der Bildzeile */
+.glance__picslabel{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.glance__all{font:inherit;letter-spacing:.04em;text-transform:none;font-weight:650;color:var(--peach);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1.5px;min-height:32px;cursor:pointer}
+.glance__all:hover{color:var(--cream)}
+/* „Wer kommt?“: drei Gästefotos unter der Antwort */
+.faq__pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;max-width:430px}
+.faq__pics button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--night-soft);box-shadow:0 0 0 1px rgba(251,241,228,.1)}
+.faq__pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;transition:scale .9s var(--ease-out)}
+.faq__pics button:hover img{scale:1.05}
+.faq__pics time{position:absolute;left:7px;bottom:5px;font-family:var(--font-display);font-weight:650;font-size:.9rem;color:#fff;text-shadow:0 1px 6px #000,0 0 2px #000;font-variant-numeric:tabular-nums lining-nums}
+/* Line-up: Hinweis zu den Links am Ende; Hülle bleibt neben langem Text stehen */
+.lineup__hint{margin-top:clamp(26px,4vh,44px)}
+@media (min-width:641px){.ed{align-items:start}.ed>.sleeve{position:sticky;top:calc(var(--header-h) + 28px)}}
+/* weiße Hülle (nächste Ausgabe): Etikett sitzt höher und ist kleiner, damit es nie unter die Schrift gerät */
+.sleeve--white .sleeve__hole{top:40%;width:30%}
+.sleeve--white .sleeve__cover::before{background:radial-gradient(circle at 50% 40%,transparent 0 23.6%,rgba(26,3,44,.07) 24% 24.6%,transparent 25%),repeating-linear-gradient(135deg,rgba(26,3,44,.025) 0 10px,transparent 10px 20px)}
+/* Kapitel im Zeitstrahl: nur Nummer und Name */
+.chapter{gap:6px 18px}
+/* Vol. II: Text links, die Platte als Film-Knopf rechts */
+.vol2__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(30px,5vw,84px);align-items:center}
+.vol2__text{display:grid;gap:16px;align-content:start}
+.vol2__text .lede{max-width:54ch}
+.vol2__p{color:var(--cream-soft);font-size:1.14rem;line-height:1.5;max-width:52ch}
+.vol2__btns{margin-top:10px}
+.v2disc{display:block;width:100%;max-width:440px;justify-self:center;border-radius:50%;filter:drop-shadow(0 34px 50px rgba(0,0,0,.6));transition:rotate 1.4s var(--ease-out),scale .5s var(--ease-out)}
+.v2disc svg{display:block;width:100%;height:auto}
+.v2disc:hover{rotate:28deg;scale:1.02}
+.calm .v2disc,.calm .v2disc:hover{transition:none;rotate:none;scale:none}
+.v2disc__txt{font-family:var(--font-ui);font-size:14.5px;font-weight:750;letter-spacing:.12em;fill:#1A032C}
+@media (max-width:900px){.vol2__grid{grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:28px}}
+@media (max-width:640px){.vol2__grid{grid-template-columns:minmax(0,1fr)}.v2disc{max-width:min(56vw,230px);justify-self:center}}
+/* Kerstins eigene Zeilen (erscheinen nur, wenn sie in event.json stehen) */
+.own{margin:4px 0;padding-left:20px;border-left:3px solid var(--pink);font-family:var(--font-display);font-style:italic;font-weight:520;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 60;font-size:clamp(1.3rem,2vw,1.7rem);line-height:1.24;max-width:30em}
+.own footer{margin-top:8px;font-family:var(--font-ui);font-style:normal;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--peach)}
+.own--paper footer{color:var(--pink-ink)}
+/* Herkunft auf dem Handy: zwei Spalten ohne Balken */
+@media (max-width:640px){
+  .origins__list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+  .origins__list li{grid-template-columns:minmax(0,1fr) auto;padding:8px 0;gap:8px}
+  .origins__list li:first-child,.origins__list li:nth-child(2){border-top:1px solid rgba(26,3,44,.14)}
+  .origins__bar,.origins__barnote{display:none}
+  .origins__list .num{min-width:0;font-size:.98rem}
+  .origins__list li b{font-size:1.02rem}
+}
+/* Gastgeberin: ein Foto mit Zeile darunter, daneben der Text */
+.host__pic{margin:0 auto}
+.host__cap{margin-top:26px;padding-left:6px;font-size:1rem;color:var(--ink-soft)}
+.host__btns{display:flex;flex-wrap:wrap;gap:10px}
+/* Team-Fotos: das erste hochkant und ganz zu sehen, die beiden anderen quer; alle gleich hoch */
+.team__pics{grid-template-columns:4fr 8fr 8fr;align-items:start}
+.team__pics figure:first-child button{aspect-ratio:4/5}
+.team__pics figure:not(:first-child) button{aspect-ratio:8/5}
+.team__pics figure:first-child img{object-position:50% 100%}
+.team__pics figcaption span{display:inline}
+@media (max-width:640px){
+  /* Handy: links das Hochformat über zwei Zeilen, rechts die beiden Querformate übereinander */
+  .team__pics{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;gap:10px}
+  .team__pics figure:first-child{grid-column:1;grid-row:1/3}
+  .team__pics figure:not(:first-child) button{aspect-ratio:4/3}
+  .team__pics figcaption{font-size:.96rem}
+}
+/* Bescheid-Fenster */
+.way__btns{display:flex;flex-wrap:wrap;gap:10px}
+.way__btns .way__btn{flex:1 1 150px}
+.sheet__call{font-size:1.08rem;color:var(--ink);font-weight:550;padding-top:14px;border-top:1px solid rgba(26,3,44,.16)}
+.sheet__call a{color:var(--pink-ink);font-weight:700;white-space:nowrap}
+.sheet__row input{flex:1 1 100%}
+.sheet__send{margin-top:14px;min-height:54px;width:100%}
+@media (min-width:561px){.sheet__send{width:auto;min-width:240px}}
+/* Galerie: das Foto erscheint erst, wenn es geladen ist */
+.lb__stage img{transition:opacity .16s linear}
+.lb__stage img.is-wait{opacity:0;transition:none}
+/* Menü: ohne Ziffern etwas mehr Luft */
+.menu__list a{padding:5px 0}
+.menu__main .btn{flex:1 1 180px}
+.way__btns .way__btn{min-width:0}
+/* Infokarten auf dem Tablet: keine leere Zelle neben der Bus-Karte */
+@media (min-width:641px) and (max-width:980px){.info__grid{grid-auto-flow:dense}.info__grid .card--wide:not(.card--dup){grid-column:1/-1}}
