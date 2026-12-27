@@ -408,5 +408,19 @@
    "c2": "#3f246e",
    "src": "20251004_005853000_350.jpg"
   }
+ },
+ "portraits": {
+  "kerstin": {
+   "w": 960,
+   "h": 958,
+   "sizes": [
+    960,
+    640,
+    420
+   ],
+   "c1": "#543d30",
+   "c2": "#9b5055",
+   "src": "kerstin-schuette-soul-meets-heide.jpg"
+  }
  }
 }

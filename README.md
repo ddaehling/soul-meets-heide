@@ -8,8 +8,9 @@ HTML, CSS und JavaScript, dazu Schriften, Fotos und der Film, die alle im Projek
 ## Zwei feste Regeln
 
 **1. Fotos: nur Kerstins Auswahl.** Auf der Seite sind ausschließlich die 32 Fotos der Premiere zu sehen, die Kerstin ausgewählt hat
-(Fotograf: Thomas Laukat). Es gibt keine Standbilder aus dem Film, kein Porträt und keine anderen Bilder, auch nicht im Vorschaubild für
-geteilte Links und nicht in den Story-Bildern. Der Film von Vol. II stammt ebenfalls aus Kerstins Material: Er läuft als Film, wenn
+(Fotograf: Thomas Laukat), dazu Kerstins eigenes Porträt im Abschnitt „Kerstin Schütte und ihr Team“ (sie hat es am 27. Dezember 2026
+selbst dazugegeben: `kerstin-schuette-soul-meets-heide.jpg` im Fotoordner). Es gibt keine Standbilder aus dem Film und keine anderen
+Bilder, auch nicht im Vorschaubild für geteilte Links und nicht in den Story-Bildern. Der Film von Vol. II stammt ebenfalls aus Kerstins Material: Er läuft als Film, wenn
 jemand ihn startet, und ein stummer Ausschnitt von zehn Sekunden läuft in der Platte des Startbilds (so gewünscht; abschaltbar mit
 `hero.film: false` in `src/event.json`).
 Ein neues Foto kommt nur dazu, wenn Kerstin es freigibt: Datei in den Fotoordner legen, in `tools/images.py` eintragen,
@@ -138,8 +139,11 @@ gut zu erkennen, und ein weitergegebenes Foto lässt sich nicht zurückholen).
 **Parken:** `event.parking_de` / `event.parking_en` (ein Satz). Solange das Feld leer ist, steht unter „Mit dem Auto“: „Wo man 2026 an
 der Event-Fabrik parken konnte, tragen wir hier nach.“ Die Zeile bleibt auch im Vorverkauf stehen.
 
-**Foto in Kerstins Abschnitt:** Über „Kerstin Schütte und ihr Team“ steht das Foto von 18:32 Uhr. Die Bildunterschrift sagt nur, was
-geschieht. Wer zu sehen ist, trägt Kerstin selbst ein: `words.hostPhoto_de` / `words.hostPhoto_en` in `src/event.json`.
+**Foto in Kerstins Abschnitt:** Über „Kerstin Schütte und ihr Team“ steht Kerstins Porträt, rund gefasst wie die Platte im Startbild.
+Darunter steht ihr Name; einen anderen Text trägt man in `words.hostPhoto_de` / `words.hostPhoto_en` in `src/event.json` ein.
+Ein anderes Porträt: die Datei im Fotoordner ersetzen (gleicher Name) oder in `tools/images.py` unter `PORTRAITS` eintragen, dann
+`python3 tools/images.py <Fotoordner> --nur-portraet` und `python3 tools/build.py`. Das Porträt gehört nicht zur Galerie der Premiere.
+Wer es aufgenommen hat, ist nicht vermerkt; falls ein Bildnachweis nötig ist, gehört er in die Bildunterschrift.
 
 **Preis zur Orientierung:** `history.vol2EarlyBird` in `src/event.json` (zurzeit 49, **bitte prüfen**: die Zahl stammt nur aus einer
 privaten Kleinanzeige). Auf `null` setzen, um den Satz von der Seite zu nehmen.

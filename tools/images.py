@@ -2,6 +2,7 @@
 """Erzeugt alle Web-Bildgrößen (WebP) aus den Fotos, die Kerstin für die Seite ausgewählt hat.
 
 Aufruf:  python3 tools/images.py <ordner-mit-den-ausgewaehlten-fotos>
+         python3 tools/images.py <ordner> --nur-portraet     (rechnet nur Kerstins Porträt neu, die Fotos der Premiere bleiben unberührt)
 Schreibt nach site/assets/img/photos/ und legt src/images.json (Maße, Farben) an.
 
 Auf der Seite erscheinen ausschließlich diese Fotos, als Ausschnitt ohne den weißen Rand und ohne das
@@ -52,6 +53,13 @@ PHOTOS = [
     ("0058b", "20251004_005853000_350",   (0.0, 0.0, 1.0, 0.78)),
 ]
 WIDTHS = [1600, 1100, 720, 420]
+# Kerstins Porträt für den Abschnitt „Kerstin Schütte und ihr Team“ (von ihr selbst dazugegeben). Es gehört nicht zur Galerie der Premiere.
+PORTRAITS = [
+    # id,        Quelldatei (Anfang),                    Ausschnitt
+    ("kerstin", "kerstin-schuette-soul-meets-heide",   (0.0, 0.0, 1.0, 1.0)),
+]
+PORTRAIT_WIDTHS = [960, 640, 420]
+ONLY_PORTRAIT = "--nur-portraet" in sys.argv
 
 
 def hexc(rgb): return "#%02x%02x%02x" % tuple(int(max(0, min(255, round(v)))) for v in rgb)
@@ -85,9 +93,10 @@ def derive(im, name, widths, quality=78):
 
 
 os.makedirs(OUT, exist_ok=True)
-manifest = {"photos": {}}
+MANIFEST = os.path.join(ROOT, "src", "images.json")
+manifest = json.load(open(MANIFEST)) if ONLY_PORTRAIT else {"photos": {}}
 files = sorted(os.listdir(SRC_PHOTOS))
-for pid, stem, crop in PHOTOS:
+for pid, stem, crop in ([] if ONLY_PORTRAIT else PHOTOS):
     match = [f for f in files if f.startswith(stem)]
     if not match:
         print("FEHLT", stem); continue
@@ -99,6 +108,19 @@ for pid, stem, crop in PHOTOS:
     m["c1"], m["c2"] = tone(im)
     m["src"] = match[0]
     manifest["photos"][pid] = m
-json.dump(manifest, open(os.path.join(ROOT, "src", "images.json"), "w"), indent=1)
+manifest["portraits"] = {}
+for pid, stem, crop in PORTRAITS:
+    match = [f for f in files if f.startswith(stem)]
+    if not match:
+        print("Porträt fehlt:", stem); continue
+    whole = ImageOps.exif_transpose(Image.open(os.path.join(SRC_PHOTOS, match[0]))).convert("RGB")
+    W, H = whole.size
+    x0, y0, x1, y1 = crop
+    im = whole.crop((round(W * x0), round(H * y0), round(W * x1), round(H * y1)))
+    m = derive(im, pid, PORTRAIT_WIDTHS, quality=82)
+    m["c1"], m["c2"] = tone(im)
+    m["src"] = match[0]
+    manifest["portraits"][pid] = m
+json.dump(manifest, open(MANIFEST, "w"), indent=1)
 total = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
 print(len(manifest["photos"]), "Fotos,", round(total / 1e6, 1), "MB")

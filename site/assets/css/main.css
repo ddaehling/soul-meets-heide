@@ -1690,3 +1690,10 @@ html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0
   .info__grid .card--full{padding:2mm 2.8mm!important}
   .card--full .travel__intro,.card--full>p{font-size:9.4pt!important;margin:0 0 1mm!important}
 }
+
+/* ---------- Kerstins Porträt über ihrem Abschnitt: rund wie die Platte im Startbild, mit feinem Rand ---------- */
+.host__pic--portrait{max-width:400px;width:100%;margin:0 auto;align-self:center}
+.host__portrait{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#4a4744;box-shadow:0 0 0 3px var(--peach),0 0 0 13px var(--card),0 44px 70px -34px rgba(26,3,44,.55)}
+.host__portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.host__cap--name{margin-top:30px;padding-left:0;text-align:center;font-family:var(--font-display);font-weight:700;font-variation-settings:"SOFT" 100,"opsz" 48;font-size:1.28rem;color:var(--ink)}
+@media (max-width:860px){.host__pic--portrait{max-width:min(340px,72vw)}.host__cap--name{margin-top:24px}}

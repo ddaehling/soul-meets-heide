@@ -127,6 +127,6 @@
   "host_en": null,
   "hostPhoto_de": null,
   "hostPhoto_en": null,
-  "_hinweis_foto": "hostPhoto_de / hostPhoto_en: Bildunterschrift für das Foto von 18:32 Uhr im Abschnitt „Kerstin Schütte und ihr Team“, z. B. \"Kerstin (links) vor der Premiere 2025: Die Getränke werden kalt gestellt.\". Solange das Feld leer ist, steht dort nur, was auf dem Foto geschieht, ohne Namen."
+  "_hinweis_foto": "hostPhoto_de / hostPhoto_en: Bildunterschrift unter Kerstins Porträt im Abschnitt „Kerstin Schütte und ihr Team“. Solange das Feld leer ist, steht dort ihr Name. Hier kann zum Beispiel ein Bildnachweis stehen: \"Kerstin Schütte · Foto: …\"."
  }
 }

@@ -815,6 +815,25 @@ def page():
     phone_link = f'<a class="link-arrow" href="tel:{PHONE_TEL}">{ico("phone", 16)}<span{en(PHONE)}>{PHONE_DE}</span></a>' if PHONE else f'<a class="link-arrow" href="impressum.html"><span{en("Phone number: see legal notice")}>Telefonnummer: siehe Impressum</span>{ico("arrow", 16)}</a>'
     contact_links = phone_link + f'<a class="link-arrow" href="mailto:{MAIL}">{ico("mailto", 16)}<span>{MAIL_WBR}</span></a>'
 
+    # Kerstins Porträt (von ihr selbst dazugegeben) steht über ihrem Abschnitt. Fehlt es, steht dort das Foto von 18:32 Uhr.
+    portrait = (IMG.get("portraits") or {}).get("kerstin")
+    words = EVENT.get("words") or {}
+    if portrait:
+        pbase = "assets/img/photos/kerstin"
+        psrcset = ", ".join(f"{pbase}-{w}.webp {w}w" for w in portrait["sizes"])
+        pmid = [w for w in portrait["sizes"] if w <= 640][0]
+        palt_de = "Kerstin Schütte lacht in die Kamera, das Kinn auf die gefalteten Hände gestützt. Sie trägt eine rosa Bluse und eine Brille."
+        palt_en = "Kerstin Schütte laughing into the camera, her chin resting on her folded hands. She is wearing a pink blouse and glasses."
+        pcap_de = esc(words.get("hostPhoto_de") or "Kerstin Schütte")
+        pcap_en = esc(words.get("hostPhoto_en") or words.get("hostPhoto_de") or "Kerstin Schütte")
+        host_fig = (f'<figure class="host__pic host__pic--portrait reveal"><div class="host__portrait">'
+                    f'<img src="{pbase}-{pmid}.webp" srcset="{psrcset}" sizes="(min-width:861px) 400px, (min-width:480px) 340px, 72vw" width="{portrait["w"]}" height="{portrait["h"]}" '
+                    f'alt="{esc(palt_de)}" data-en-alt="{esc(palt_en)}" loading="lazy" decoding="async"></div>'
+                    f'<figcaption class="host__cap host__cap--name"><span{en(pcap_en)}>{pcap_de}</span></figcaption></figure>')
+    else:
+        host_fig = (f'<figure class="host__pic reveal"><div class="frame">{pic("1832", "(min-width:860px) 38vw, 88vw")}</div>'
+                    f'<figcaption class="host__cap"><time>18:32</time> <span{en(HOST_CAP_EN)}>{HOST_CAP_DE}</span></figcaption></figure>')
+
     def said_play(at, label):
         return (f'<a class="v2said__play" href="{FILM_SRC}#t={at}" data-film data-film-at="{at}">{I["play"]}'
                 f'<span{en("Watch this moment · " + label)}>Diese Stelle ansehen · {label}</span></a>')
@@ -1186,10 +1205,7 @@ def page():
   <div class="wrap">
     <div class="host__grid">
       <h2 class="display h2 host__h reveal" id="h-host"{en("Kerstin Schütte and her team")}>Kerstin Schütte und ihr Team</h2>
-      <figure class="host__pic reveal">
-        <div class="frame">{pic("1832", "(min-width:860px) 38vw, 88vw")}</div>
-        <figcaption class="host__cap"><time>18:32</time> <span{en(HOST_CAP_EN)}>{HOST_CAP_DE}</span></figcaption>
-      </figure>
+      {host_fig}
       <div class="host__text">
         <p class="reveal"{en("Soul meets Heide was Kerstin’s idea. She’s from Lüneburg, loves live music and wanted to put on the kind of night she’d been missing herself.")}>Kerstin hat sich Soul meets Heide ausgedacht. Sie kommt aus Lüneburg, liebt Live-Musik und wollte einen Abend auf die Beine stellen, wie sie ihn selbst vermisst hat.</p>
         {own_words("host", "own--paper")}
