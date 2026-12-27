@@ -95,13 +95,16 @@
   "_hinweis_optin": "doubleOptIn: true zeigt im Formular den Satz, dass die Adresse zuerst über einen Link bestätigt wird. Nur so lassen, wenn der angeschlossene Dienst das auch tut."
  },
  "history": {
-  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, steht im Line-up „Ausgewählte DJs der deutschen Soul-Szene“.",
+  "_hinweis": "Angaben zu früheren Ausgaben, die auf der Seite als Orientierung erscheinen. vol2EarlyBird = Early-Bird-Preis von Vol. II in Euro. BITTE PRÜFEN: Der Wert stammt nur aus einer privaten Kleinanzeige. Auf null setzen, um den Satz von der Seite zu nehmen. vol1DJs = Namen der DJs der Premiere (Liste); solange sie leer ist, steht im Line-up „Ausgewählte DJs der deutschen Soul-Szene“. vol2Regular = regulärer Ticketpreis von Vol. II in Euro (Zahl). doors_de / doors_en = ein Satz zu den Einlasszeiten der ersten beiden Abende, z. B. \"Einlass war an beiden Abenden um 19 Uhr.\" / \"Doors opened at 7 pm both times.\". Solange diese Angaben oder die DJs der Premiere fehlen, nennt die Zeile „Offen“ im Überblick sie als noch nachzutragen.",
   "vol2EarlyBird": 49,
-  "vol1DJs": []
+  "vol1DJs": [],
+  "vol2Regular": null,
+  "doors_de": null,
+  "doors_en": null
  },
  "gallery": {
-  "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst (nicht nur den Link). Bitte mit dem Fotografen abstimmen; false schaltet beides ab.",
-  "allowSave": true
+  "_hinweis": "allowSave: true zeigt in der Galerie „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst (nicht nur den Link). Steht auf false, bis es mit dem Fotografen und mit Blick auf die abgebildeten Gäste abgestimmt ist.",
+  "allowSave": false
  },
  "team": {
   "_hinweis": "Wer zum Team gehört: members = Liste aus {\"role\": \"Bar\", \"name\": \"Vorname\"}. Erscheint im Abschnitt „Kerstin & Team“. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.",

@@ -50,13 +50,20 @@ Es spricht das Team („wir“), angesprochen werden die Gäste mit „ihr“, s
 9. **Zwei Prüffragen:** Würde Kerstin den Satz so am Telefon sagen? Könnte er genauso auf der Seite einer anderen Party stehen? Dann fliegt er raus.
 10. **Englisch** ist eine schlichte Übersetzung des deutschen Textes, mit kurzen Erklärungen für Gäste aus dem Ausland (Meilen, „the main station“).
     Die Abende heißen dort „Vol. I“ und „Vol. II“ oder „in 2025“, nicht „the first night“ oder „the two nights“ (das klingt nach einem Wochenend-Festival).
-11. **Kein Amtsdeutsch.** Nicht „geben wir bekannt“, sondern „steht dann hier“ oder „schreiben wir hierhin“. Keine Notizen an uns selbst
-    auf der Seite („Namen fehlen noch“): Was fehlt, steht in der Zeile „Offen“ oder gar nicht.
+11. **Kein Amtsdeutsch.** Nicht „geben wir bekannt“, sondern „steht dann hier“ oder „schreiben wir hierhin“. Was von den bisherigen
+    Abenden noch fehlt (Einlasszeiten, regulärer Preis, DJs der Premiere), steht einmal offen in der Zeile „Offen“ und verschwindet dort,
+    sobald es in `src/event.json` eingetragen ist.
 12. **Fragen selbst beantworten.** Auf „Wer kommt?“ antwortet die Seite mit einem eigenen Satz und schickt niemanden zu den Fotos, zu Google Maps
     oder zu bahn.de. Wo eine Angabe fehlt, steht das einmal ehrlich da. Ein Zitat ersetzt keine Antwort.
 13. **Einleitungen erzählen vom Abend, nicht von der Seite.** Kein Satz erklärt, wie etwas sortiert ist oder wohin ein Link führt, wenn dort
     etwas über den Abend stehen kann.
 14. **Was noch offen ist, steht gesammelt an einer Stelle** (Zeile „Offen“ im Überblick). Sonst höchstens einmal je Abschnitt.
+15. **Wer „wir“ sagt, erzählt von innen.** Die Seite berichtet nicht über die eigene Gastgeberin wie eine Zeitung („das sagt Kerstin Schütte
+    im Film“), rät nicht („die meisten dürften …“) und erzählt keinen Film nach. Wie ein Abend war, sagen Kerstin (ihre eigenen Zeilen,
+    siehe unten) und die Leute, die im Film sprechen, wörtlich. Wer im Film spricht, ist nicht belegt: Diese Sätze stehen deshalb nicht
+    unter den Gästestimmen.
+16. **Nichts behaupten, was sich nicht belegen lässt.** Zahlarten, Vertragspartner und Regeln bei einer Absage nennt die Seite erst,
+    wenn Kerstin sie bestätigt hat. Bis dahin heißt es: „Der Vorverkauf lief über Eventim Light“ und „Welche Zahlarten es gibt, zeigt der Shop“.
 
 Diese Regeln stammen aus einer Recherche dazu, woran Leserinnen und Leser maschinell geschriebene Texte erkennen
 (Studien zu deutschen und englischen Texten, die Hinweise der Wikipedia, Listen von Lektorinnen und Textern).
@@ -77,9 +84,10 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
 **„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster. Zuerst kommt die fertig geschriebene E-Mail an Kerstin, weil nur sie wirklich
-Bescheid gibt (direkt darunter stehen Gmail und Outlook.com für alle, die ihre E-Mails im Browser lesen). Danach kommen die Facebook-Gruppe
-und Instagram, wo Kerstin den Termin auch hinschreibt, und offen ihre Telefonnummer. Unter „Kalender und Hilfe“ liegen das Kalender-Abo
-(es meldet sich nicht von selbst), Adresse und Text zum Kopieren für andere Postfächer und der RSS-Feed.
+Bescheid gibt. Direkt darunter stehen Gmail und Outlook.com für alle, die ihre E-Mails im Browser lesen, und für GMX, WEB.DE, T-Online und
+andere zwei Knöpfe, die Adresse und Text kopieren. Danach kommen die Facebook-Gruppe und Instagram, wo Kerstin den Termin auch hinschreibt,
+und offen ihre Telefonnummer. Unter „Der Termin im Kalender“ liegen das Kalender-Abo (es meldet sich nicht von selbst) und die Adresse des
+RSS-Feeds zum Kopieren. Das Fenster sagt, dass Kerstin die Adresse danach löscht (so steht es im Datenschutz), und verlinkt den Datenschutz.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
   (nimmt JSON per POST an: `email`, `lang` und `future`; `future` ist `true`, wenn jemand auch bei späteren Ausgaben Bescheid bekommen möchte).
   So sieht es dann aus: `…/?preview=signup` (die Vorschau sendet nichts). `alert.doubleOptIn: true` zeigt den Satz, dass die Adresse
@@ -94,15 +102,19 @@ zwei, drei Sätze von ihr dazu, wie der zweite Abend war.
 
 **Einlass:** `event.doors` (z. B. `"19:00"`). Bleibt das Feld im Vorverkauf leer, steht bei Einlass „Uhrzeit folgt“.
 
-**DJs der Premiere:** `history.vol1DJs` (Liste von Namen). Solange sie leer ist, steht im Line-up nur „DJs aus der deutschen Soul-Szene“.
+**DJs der Premiere:** `history.vol1DJs` (Liste von Namen). Solange sie leer ist, steht im Line-up „Die Namen der DJs fehlen hier noch.“
+
+**Was von den ersten beiden Abenden noch fehlt:** `history.vol2Regular` (regulärer Ticketpreis von Vol. II in Euro) und
+`history.doors_de` / `history.doors_en` (ein Satz zu den Einlasszeiten, z. B. „Einlass war an beiden Abenden um 19 Uhr.“).
+Solange diese Angaben oder die DJs der Premiere fehlen, nennt die Zeile „Offen“ im Überblick sie als noch nachzutragen.
 
 **Kalender-Abo:** `soul-meets-heide.ics` enthält die bisherigen Ausgaben. Sobald in `event.json` ein `date` steht, erscheint Vol. III
 bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
 
 **Team, Film und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
 `team.film` nennt, wer den Aftermovie gedreht hat (solange das Feld leer ist, fehlt die Zeile), `history.vol1DJs` (Liste) die DJs der Premiere
-im Line-up (solange die Liste leer ist, steht dort „aus der deutschen Soul-Szene“). Bitte nur Namen eintragen, deren Trägerinnen und Träger
-einverstanden sind.
+im Line-up. Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind. Die vier Fotos unter „Das Team“ tragen keine
+Namen, weil nicht belegt ist, wer darauf zu sehen ist; neben Kerstins Namen steht deshalb kein Foto.
 
 **Anreise & Hotel:** Solange Vol. III offen ist, steht oben ein Kasten mit allem, was noch nicht feststeht, darunter „So war es bei Vol. II“.
 Vorn auf jeder Karte steht, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. III). Sobald Ort, Hotel und Zeiten feststehen, die Karten in
@@ -112,7 +124,8 @@ Vorn auf jeder Karte steht, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. 
 Vom Film gibt es auf der Seite kein Standbild. Hinter dem Film-Knopf im Startbild stehen Fotos der Premiere, und das steht dort auch.
 
 **Galerie:** `gallery.allowSave: true` zeigt „Dieses Bild speichern“ und teilt auf dem Handy das Foto selbst statt nur den Link.
-**Bitte mit dem Fotografen abstimmen**; `false` schaltet beides ab.
+Das steht auf `false`, **bis es mit dem Fotografen und mit Blick auf die abgebildeten Gäste abgestimmt ist** (auf den Fotos sind Gäste
+gut zu erkennen, und ein weitergegebenes Foto lässt sich nicht zurückholen).
 
 **Preis zur Orientierung:** `history.vol2EarlyBird` in `src/event.json` (zurzeit 49, **bitte prüfen**: die Zahl stammt nur aus einer
 privaten Kleinanzeige). Auf `null` setzen, um den Satz von der Seite zu nehmen.
@@ -139,8 +152,16 @@ python3 -m http.server 8765 --directory site
   und das untere Viertel verdecken die Hügel. Einzelne Gesichter und Schrift werden dort angeschnitten (`SLIDE_BASE` in `tools/build.py`).
 - **Schriftgrößen:** Fließtext, Links und Knöpfe sind mindestens 16 px groß, Beschriftungen in Großbuchstaben mindestens 15 px, die Schrift
   in den gezeichneten Grafiken (Ticket, Plattenhüllen) mindestens 14 px. Was man antippen kann, ist mindestens 44 px hoch.
-- **Kartenkauf:** Der Block „So läuft der Kartenkauf“ ist auf dem Handy zugeklappt, solange es keinen Vorverkauf gibt.
-- **Animationen anhalten:** Schalter in der Kopfzeile (Rechner und Tablet), im Startbild, im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
+- **Kartenkauf:** Solange es keine Tickets gibt, steht „So läuft der Kartenkauf“ neben dem Text des Abschnitts „Tickets“ (auf dem Handy
+  zugeklappt, auf Englisch offen). Das gezeichnete Ticket und die dritte Plattenhülle erscheinen erst im Vorverkauf.
+- **Zurück-Taste:** Film, Galerie, Menü und das Fenster „Sagt mir Bescheid“ legen beim Öffnen einen Eintrag im Verlauf an. „Zurück“
+  (am iPhone das Wischen vom linken Rand) schließt deshalb das Fenster, statt die Seite zu verlassen.
+- **Enge Fenster und große Schrift:** Passt der Text des Startbilds nicht ins Fenster (sehr niedrige Fenster, stark vergrößerte Schrift),
+  wächst das Startbild mit dem Text, statt Zeilen wegzulassen (dann ohne die Fahrt in die Platte). Passt die Kopfzeile nicht in die Breite,
+  gibt sie Stufe für Stufe Platz frei: Menüknopf statt Leiste, Zeichen statt Wörter.
+- **Uhr über den Fotos:** Auf Handy und Tablet zeigt sie die erste Uhrzeit, die unter ihr zu lesen ist, und läuft beim Scrollen nur vorwärts.
+- **Animationen anhalten:** Schalter im Startbild (beschriftet), in der Kopfzeile (ein Zeichen, sobald das Startbild aus dem Blick ist),
+  oben im Menü und im Fuß. Ist am Gerät „Bewegung reduzieren“
   eingestellt, sind sie von selbst angehalten. Dann wächst die Scheibe nicht, die Fotos wechseln nicht, der Film steht als ruhiger Block
   darunter, Lichtflecken und Einblendungen sind aus, und der Film startet erst nach einem eigenen Klick (mit Hinweis auf Ton und schnelle
   Lichtwechsel).

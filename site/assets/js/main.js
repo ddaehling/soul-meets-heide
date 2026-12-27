@@ -95,10 +95,6 @@
       'live-full': (lu.live || []).join(' · ') + ((lu.feat || []).length && (lu.live || []).length ? ' feat. ' + lu.feat.join(', ') : ''),
       about: (lang === 'en' ? lu.about_en : lu.about_de) || ''
     };
-    if (ev.date) {
-      const days = Math.ceil((new Date(ev.date + 'T20:00:00') - Date.now()) / 864e5);
-      map.countdown = days > 1 ? L('Noch ' + days + ' Tage.', days + ' days to go.') : days === 1 ? L('Morgen ist es so weit.', 'It is tomorrow.') : days === 0 ? L('Heute Abend.', 'Tonight.') : '';
-    } else map.countdown = '';
     $$('[data-bind]').forEach(el => {
       const v = map[el.dataset.bind]; if (v === undefined) return;
       el.textContent = v; (el.closest('[data-row]') || el).hidden = v === '';
@@ -125,11 +121,18 @@
   }
   function applyLang(first) {
     root.lang = lang;
-    i18nEls.forEach(el => { el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.de; });
+    i18nEls.forEach(el => {
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.de;
+      /* Was in einem übersetzten Block steckt (Fotos, Songtitel), wird mit übersetzt */
+      if (lang === 'en' && el.firstElementChild) {
+        $$('[data-en]', el).forEach(x => { x.innerHTML = x.dataset.en; });
+        ATTRS.forEach(a => $$('[data-en-' + a + ']', el).forEach(x => x.setAttribute(a, x.getAttribute('data-en-' + a))));
+      }
+    });
     i18nAttr.forEach(([el, a, de, en]) => el.setAttribute(a, lang === 'en' ? en : de));
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     bind();
-    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; setTracks(); trvInit(); if (lb.open) { buildAlbum(); showPhoto(gi); } }
+    if (!first) { store.set('smh-lang', lang); needsMeasure = true; clockState.minute = -1; setTracks(); trvInit(); howInit(); if (lb.open) { buildAlbum(); showPhoto(gi); } }
   }
   doc.addEventListener('click', e => {
     const b = e.target.closest('.lang button');
@@ -139,8 +142,16 @@
   /* ---------- Messen ---------- */
   const M = { sh: 1, r0: 1, cy: 0, Rc: 1, dispW: 1, dispH: 1, heroTop: 0, heroLen: 1, themes: [], zones: [], night: [0, 0], dawn: [0, 1], quiet: [], pts: [] };
   const pageY = el => el.getBoundingClientRect().top + scrollY;
+  function fitHead() {
+    let lv = 0; head.dataset.fit = '0';
+    while (lv < 4 && head.scrollWidth > head.clientWidth + 1) { lv++; head.dataset.fit = String(lv); }
+  }
   function measure() {
     vw = root.clientWidth; vh = innerHeight;
+    fitHead();
+    const ui = heroUi[0];
+    M.flow = !!ui && ui.offsetHeight + head.offsetHeight + 96 > vh;
+    root.classList.toggle('hero-flow', M.flow);
     const sh = stage.clientHeight;
     M.sh = sh; M.r0 = rec.offsetWidth / 2; M.cy = rec.offsetTop;
     M.Rc = Math.hypot(vw / 2, Math.max(M.cy, sh - M.cy)) + 6;
@@ -150,7 +161,14 @@
     M.zones = zoneEls.filter(el => el.offsetHeight > 0).map(el => ({ y: pageY(el), id: el.classList.contains('filmstatic') ? 'film' : (el.id || '') }));
     M.pts = moments.filter(m => m.el.offsetParent !== null);
     /* Lage der Fotos ohne die Einblend-Verschiebung (offsetTop statt getBoundingClientRect) */
-    M.pts.forEach(p => { const pic = p.el.querySelector('.m__pic'); let t = 0, e = pic; while (e) { t += e.offsetTop; e = e.offsetParent; } p.top = t; p.bot = t + pic.offsetHeight; p.w = pic.offsetWidth; });
+    M.pts.forEach(p => {
+      const pic = p.el.querySelector('.m__pic'), cap = p.el.querySelector('figcaption');
+      let t = 0, e = pic; while (e) { t += e.offsetTop; e = e.offsetParent; }
+      p.top = t; p.bot = t + pic.offsetHeight; p.w = pic.offsetWidth;
+      let c = 0; e = cap; while (e) { c += e.offsetTop; e = e.offsetParent; }
+      p.cap = cap ? c + Math.min(cap.offsetHeight, 30) / 2 : p.bot;          /* Mitte der Zeile mit der Uhrzeit */
+    });
+    M.bandMode = vw < 1000;                                       /* Handy und Tablet: die Uhr liegt als Leiste über den Fotos */
     M.band = head.offsetHeight + (vw < 1000 && hud ? hud.offsetHeight : 0);
     if (night) M.night = [pageY(night), pageY(night) + night.offsetHeight];
     if (ticket && ticket.offsetHeight) { const stub = $('.ticket__stub', ticket); if (stub) ticket.style.setProperty('--cut', (stub.offsetTop / ticket.offsetHeight * 100).toFixed(2) + '%'); }
@@ -162,8 +180,8 @@
   /* ---------- Hero: die Platte öffnet sich zur Film-Bühne (im Hintergrund Fotos der Premiere) ---------- */
   let heroP = 0, heroPe = 0;
   function updateHero(y) {
-    const p = calm ? 0 : clamp((y - M.heroTop) / M.heroLen);
-    const pe = easeIO(clamp((p - .03) / .64));
+    const p = calm || M.flow ? 0 : clamp((y - M.heroTop) / M.heroLen);
+    const pe = easeIO(clamp((p - .03) / .55));
     heroP = p; heroPe = pe;
     const r = lerp(M.r0, M.Rc, pe), sh = M.sh, s = stage.style;
     s.setProperty('--p', p.toFixed(4));
@@ -178,10 +196,10 @@
     s.setProperty('--vs', vs.toFixed(4));
     s.setProperty('--vy', (vcy - sh / 2).toFixed(1) + 'px');
     s.setProperty('--night-o', clamp(pe * 1.6).toFixed(3));
-    s.setProperty('--ui-o', clamp(1 - pe * 3.4).toFixed(3));
-    const fo = clamp((p - .64) / .14);
+    s.setProperty('--ui-o', clamp(1 - pe * 2.6).toFixed(3));
+    const fo = clamp((p - .42) / .12);
     s.setProperty('--film-o', fo.toFixed(3));
-    const hid = pe > .32;
+    const hid = pe > .4;
     if (stage._hid !== hid) { stage._hid = hid; heroUi.forEach(el => { if (el) { el.style.visibility = hid ? 'hidden' : 'visible'; el.inert = hid; } }); }
     const live = fo >= .55;
     if (film._live !== live) { film._live = live; film.classList.toggle('is-live', live); film.setAttribute('aria-hidden', String(!live)); film.inert = !live; }
@@ -190,13 +208,12 @@
   const saveData = !!(navigator.connection && navigator.connection.saveData);
 
   /* ---------- Animationen anhalten (ruhige Darstellung) ---------- */
-  function setCalm(on, silent) {
+  function setCalm(on, silent, quiet) {
     /* Stelle auf der Seite halten: der Hero ist in der ruhigen Ansicht kürzer */
     const ref = zoneEls.find(el => el !== hero && el.offsetHeight > 0 && el.getBoundingClientRect().bottom > 80);
     const inHero = hero.getBoundingClientRect().bottom > vh * .6;
     const before = ref ? ref.getBoundingClientRect().top : 0;
     calm = on; root.classList.toggle('calm', calm);
-    $$('[data-calm-toggle]').forEach(b => b.setAttribute('aria-pressed', String(calm)));
     if (calm) {
       if (sun) sun.style.transform = '';
       stage.style.setProperty('--mx', '0'); stage.style.setProperty('--my', '0');
@@ -208,17 +225,19 @@
       if (inHero) scrollTo({ top: 0, behavior: 'instant' });
       else if (ref) scrollTo({ top: scrollY + ref.getBoundingClientRect().top - before, behavior: 'instant' });
       store.set('smh-calm', calm ? '1' : '0');
-      toast(calm ? L('Die Animationen sind angehalten.', 'Animations are paused.') : L('Die Animationen laufen wieder.', 'Animations are back on.'));
+      if (!quiet) toast(calm ? L('Die Animationen sind angehalten.', 'Animations are paused.') : L('Die Animationen laufen wieder.', 'Animations are back on.'));
     }
     clockState.minute = -1; dirty = true;
   }
-  doc.addEventListener('click', e => { if (e.target.closest('[data-calm-toggle]')) setCalm(!calm); });
+  /* Am Schalter auf dem Startbild wechselt die Beschriftung an Ort und Stelle; ein Hinweis läge dort über den Knöpfen */
+  doc.addEventListener('click', e => { const b = e.target.closest('[data-calm-toggle]'); if (b) setCalm(!calm, false, b.classList.contains('hero__calm')); });
 
   /* ---------- Kopfzeile ---------- */
   let curNav = null;
   const NAVMAP = { erwartet: 'ueberblick' };
   function updateHead(y) {
     head.classList.toggle('is-stuck', y > 24);
+    root.classList.toggle('at-top', y < vh * .45);
     const probe = y + 34;
     let t = 'night';
     for (const s of M.themes) if (probe >= s.y && probe < s.y + s.h) t = s.t;
@@ -237,15 +256,21 @@
   /* ---------- Zeitstrahl: die Uhr läuft mit dem Scrollen ---------- */
   const clockState = { minute: -1, idx: -1, lang: '' };
   const T0 = 18 * 60, T1 = 25 * 60;
-  /* Die Uhr zeigt die Zeit des obersten Fotos, das noch gut zur Hälfte zu sehen ist: Es steht direkt unter der Uhr.
-     Stehen mehrere nebeneinander, wandert die Uhr beim Scrollen von links nach rechts durch die Reihe.
-     Ist keines so weit zu sehen, gilt das mit der größten sichtbaren Fläche.
+  /* Handy und Tablet (die Uhr liegt als Leiste über den Fotos): Die Uhr zeigt die Zeit, die als Nächste unter ihr zu lesen ist,
+     also die Uhrzeit unter dem obersten Foto, die noch nicht hinter der Leiste verschwunden ist. So stimmen die Uhr und die erste
+     Bildunterschrift darunter immer überein, und beim Scrollen nach unten läuft die Zeit nur vorwärts.
+     Rechner (die Uhr steht neben den Fotos): Sie zeigt die Zeit des obersten Fotos, das noch gut zur Hälfte zu sehen ist.
+     Stehen mehrere nebeneinander, wandert sie beim Scrollen von links nach rechts durch die Reihe.
      Beim Wechsel läuft die Uhr kurz von der alten zur neuen Zeit (in frame()). */
   function updateClock(y) {
     const P = M.pts; if (!P.length || !hud || calm) return;
     if (y + vh < M.night[0] - 200 || y > M.night[1] + 200) return;
     const top = y + M.band, bot = y + vh, full = [];
     let idx = -1, best = 0;
+    if (M.bandMode) {
+      idx = P.length - 1;
+      for (let i = 0; i < P.length; i++) { if (P[i].cap > top) { idx = i; break; } }
+    } else {
     for (let i = 0; i < P.length; i++) {
       const hgt = P[i].bot - P[i].top, vis = Math.max(0, Math.min(P[i].bot, bot) - Math.max(P[i].top, top));
       if (vis <= 0) continue;
@@ -256,6 +281,7 @@
       const t0 = P[full[0]].top, row = full.filter(i => Math.abs(P[i].top - t0) < 60);
       const hmax = Math.max.apply(null, row.map(i => P[i].bot - P[i].top)), room = Math.max(1, bot - top - hmax);
       idx = row[Math.min(row.length - 1, Math.floor(clamp(1 - (t0 - top) / room) * row.length))];
+    }
     }
     if (idx < 0) idx = clockState.idx >= 0 ? clockState.idx : 0;
     clockState.target = P[idx].t;
@@ -393,7 +419,7 @@
   }
   function trvInit() { $$('details[data-trv]').forEach(d => { d.open = !trvMq.matches || (lang === 'en' && /trv--(plane|hotel)/.test(d.className)); const sm = $('summary', d); if (trvMq.matches) sm.removeAttribute('tabindex'); else sm.tabIndex = -1; }); }
   const how = $('details[data-how]');
-  function howInit() { if (how) how.open = !(faqMq.matches && ev.state === 'tba'); }
+  function howInit() { if (how) how.open = !(faqMq.matches && ev.state === 'tba') || lang === 'en'; }
   faqInit(); trvInit(); howInit();
   faqMq.addEventListener('change', () => { faqInit(); howInit(); measure(); dirty = true; });
   trvMq.addEventListener('change', () => { trvInit(); measure(); dirty = true; });
@@ -407,8 +433,44 @@
   addEventListener('afterprint', () => { trvInit(); howInit(); });
   if (how) { how.addEventListener('toggle', () => { measure(); dirty = true; }); doc.addEventListener('click', e => { if (e.target.closest('a[href="#kartenkauf"]')) how.open = true; }); if (location.hash === '#kartenkauf') how.open = true; }
 
-  /* ---------- Dialoge allgemein ---------- */
-  doc.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) b.closest('dialog').close(); });
+  /* ---------- Dialoge allgemein ----------
+     Die Zurück-Taste (am iPhone das Wischen vom linken Rand) schließt ein offenes Fenster, statt die Seite zu verlassen:
+     Beim Öffnen kommt ein Eintrag in den Verlauf, beim Schließen wird er wieder herausgenommen. */
+  let histOn = false, histSkip = false, histWant = false, histAfter = null;
+  const histPush = () => { try { history.pushState({ smh: 'fenster' }, ''); histOn = true; } catch (e) { /* Verlauf nicht verfügbar */ } };
+  function show(d) {
+    if (!d.open) d.showModal();
+    if (histOn) return;
+    if (histSkip) histWant = true; else histPush();
+  }
+  dialogs.forEach(d => d.addEventListener('close', () => setTimeout(() => {
+    if (openDialog()) return;                                   /* es wurde nur zu einem anderen Fenster gewechselt */
+    if (histOn) { histOn = false; histSkip = true; history.back(); }
+    else if (!histSkip && histAfter) { const f = histAfter; histAfter = null; f(); }
+  }, 0)));
+  addEventListener('popstate', () => {
+    if (histSkip) {                                             /* unser eigener Schritt zurück nach dem Schließen */
+      histSkip = false;
+      if (histWant && openDialog()) histPush();
+      histWant = false;
+      /* erst springen, wenn der Browser die alte Stelle wiederhergestellt hat (sonst bricht er den Sprung ab) */
+      const f = histAfter; histAfter = null; if (f) setTimeout(f, 80);
+      return;
+    }
+    if (histOn) { histOn = false; const od = openDialog(); if (od) od.close(); }
+  });
+  if (history.state && history.state.smh === 'fenster') { try { history.replaceState(null, ''); } catch (e) { /* egal */ } }
+  /* Fenster schließen und danach zu einer Stelle auf der Seite springen (Menüpunkte, „Tickets“ im Film) */
+  function goHash(href) {
+    const t = doc.getElementById(href.slice(1)); if (!t) return;
+    if (location.hash === href) t.scrollIntoView(); else location.hash = href;
+  }
+  function closeThen(d, fn) { histAfter = fn; d.close(); }
+  doc.addEventListener('click', e => {
+    const b = e.target.closest('[data-close]'); if (!b) return;
+    const d = b.closest('dialog'), href = b.getAttribute('href') || '';
+    if (href.charAt(0) === '#' && href.length > 1) { e.preventDefault(); closeThen(d, () => goHash(href)); } else d.close();
+  });
 
   /* ---------- Film ---------- */
   function setTracks() {
@@ -418,7 +480,10 @@
   function startFilm() { cineWarn.hidden = true; const p = cineVideo.play(); if (p && p.catch) p.catch(() => {}); }
   /* ask = erst fragen: bei angehaltenen Animationen und bei Direktlinks startet der Film nicht von selbst */
   function openFilm(ask, at) {
-    if (at > 0) { const seek = () => { try { cineVideo.currentTime = at; } catch (e) { /* noch nicht bereit */ } }; if (cineVideo.readyState >= 1) seek(); else cineVideo.addEventListener('loadedmetadata', seek, { once: true }); }
+    /* „Film ansehen“ beginnt immer vorn, „Kerstin im Film sehen“ kurz vor ihrer Stelle */
+    const to = at > 0 ? at : 0;
+    const seek = () => { try { if (Math.abs(cineVideo.currentTime - to) > .4) cineVideo.currentTime = to; } catch (e) { /* noch nicht bereit */ } };
+    if (cineVideo.readyState >= 1) seek(); else if (to) cineVideo.addEventListener('loadedmetadata', seek, { once: true });
     if (!cineVideo.getAttribute('src')) {
       /* Handys und Datensparmodus: kleine Fassung (rund 13 MB); große Bildschirme: 1080p; sonst 720p */
       const side = Math.min(screen.width, screen.height);
@@ -426,7 +491,7 @@
     }
     const od = openDialog(); if (od && od !== cine) od.close();
     setTracks();
-    if (!cine.open) cine.showModal();
+    show(cine);
     if (ask || calm) { cineWarn.hidden = false; $('[data-film-play]', cine).focus(); } else startFilm();
   }
   function filmFull() {
@@ -448,6 +513,7 @@
   /* ---------- Galerie: die Fotos der Premiere. Übersicht, Wischen, Zoomen, Teilen ---------- */
   const lbImg = $('.lb__stage img', lb), lbStage = $('.lb__stage', lb), lbCap = $('.lb__cap', lb), lbCount = $('.lb__count', lb), lbStrip = $('.lb__strip', lb), lbGrid = $('.lb__grid', lb), lbGridBtn = $('[data-lb-grid]', lb), lbSave = $('[data-lb-save]', lb);
   const G = JSON.parse($('#smh-gallery').textContent);
+  const lbSay = $('.lb__say', lb);
   let gi = 0, built = '';
   const gsrc = (it, w) => G.dir + it.id + '-' + w + '.webp';
   const gcap = it => (lang === 'en' ? it.en : it.de);
@@ -458,7 +524,8 @@
       const mk = () => { const b = doc.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', it.t + ', ' + L(it.ad, it.ae)); b.innerHTML = '<img loading="lazy" decoding="async" alt="" width="420" height="315" src="' + gsrc(it, 420) + '">'; return b; };
       const s = mk(); s.addEventListener('click', () => showPhoto(k)); lbStrip.append(s);
       const g = mk(); const sp = doc.createElement('span'); sp.textContent = it.t; g.append(sp);
-      g.addEventListener('click', () => { setGrid(false); showPhoto(k); }); lbGrid.append(g);
+      if (it.h > it.w) g.classList.add('is-tall');
+      g.addEventListener('click', () => { setGrid(false); showPhoto(k); const nx = $('.lb__nav--n', lb); if (nx) nx.focus({ preventScroll: true }); }); lbGrid.append(g);
     });
   }
   let lbTok = 0;
@@ -478,6 +545,7 @@
     const tm = doc.createElement('time'); tm.textContent = it.t; lbCap.append(tm);
     if (gcap(it)) lbCap.append(gcap(it));
     lbCount.textContent = (gi + 1) + ' / ' + items.length;
+    if (lbSay) lbSay.textContent = L('Foto ' + (gi + 1) + ' von ' + items.length + ', ' + it.t + ' Uhr. ' + it.ad, 'Photo ' + (gi + 1) + ' of ' + items.length + ', ' + it.t + '. ' + it.ae);
     [lbStrip, lbGrid].forEach(box => Array.from(box.children).forEach((b, k) => { if (k === gi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }));
     const cur = lbStrip.children[gi]; if (cur && lbStrip.offsetWidth) lbStrip.scrollTo({ left: cur.offsetLeft - lbStrip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'instant' });
     const nx = items[(gi + 1) % items.length]; new Image().src = gsrc(nx, nx.s[Math.min(1, nx.s.length - 1)]);
@@ -510,7 +578,7 @@
   }
   function openLb(id, grid) {
     if (built !== lang) buildAlbum();
-    if (!lb.open) lb.showModal();
+    show(lb);
     showPhoto(Math.max(0, G.items.findIndex(g => g.id === id)));
     setGrid(!!grid);
   }
@@ -547,8 +615,20 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', () => lb.classList.toggle('is-zoomed', zoomed()));
 
   /* ---------- Menü ---------- */
-  $('.head__menu').addEventListener('click', () => menu.showModal());
-  $$('a', menu).forEach(a => a.addEventListener('click', () => menu.close()));
+  const menuLinks = $$('.menu__list a', menu);
+  $('.head__menu').addEventListener('click', () => {
+    /* markiert den Abschnitt, in dem man gerade ist */
+    const probe = scrollY + vh * .35; let cur = '';
+    menuLinks.forEach(a => { const t = doc.getElementById(a.hash.slice(1)); if (t && t.offsetParent !== null && pageY(t) <= probe) cur = a.hash; });
+    menuLinks.forEach(a => { if (a.hash === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    show(menu);
+    const c = cur && menuLinks.find(a => a.hash === cur); if (c) c.focus({ preventScroll: false });
+  });
+  $$('a', menu).forEach(a => a.addEventListener('click', e => {
+    if (a.hasAttribute('data-film')) return;                    /* der Film schließt das Menü selbst */
+    const href = a.getAttribute('href') || '';
+    if (href.charAt(0) === '#' && href.length > 1) { e.preventDefault(); closeThen(menu, () => goHash(href)); } else menu.close();
+  }));
 
   /* ---------- Bescheid-Fenster ---------- */
   const aForm = $('[data-alarm-form]', sheet), aMail = $('[data-alarm-ways]', sheet), aDone = $('[data-alarm-done]', sheet);
@@ -559,7 +639,7 @@
     const od = openDialog(); if (od && od !== sheet) od.close();
     aDone.hidden = true; aForm.hidden = !useForm; aMail.hidden = useForm;
     const err = $('.sheet__err', aForm); if (err) err.hidden = true;
-    if (!sheet.open) sheet.showModal();
+    show(sheet);
     sheet.scrollTop = 0; const card = $('.sheet__card', sheet); if (card) card.scrollTop = 0;
   }
   doc.addEventListener('click', e => { const b = e.target.closest('[data-alarm]'); if (b) { e.preventDefault(); openAlarm(); } });
@@ -664,7 +744,7 @@
     const d2 = nx.toISOString().slice(0, 10).replace(/-/g, '');
     const esc = t => String(t || '').replace(/[,;]/g, m => '\\' + m);
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soul meets Heide//DE', 'BEGIN:VEVENT', 'UID:smh-' + d + '@soulmeetsheide.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ')), 'URL:' + BASE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2, 'SUMMARY:' + esc('Soul meets Heide ' + ev.edition), 'LOCATION:' + esc([ev.venue, ev.city].filter(Boolean).join(', ').replace(/\u2011/g, '-')), 'URL:' + BASE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = doc.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'soul-meets-heide.ics'; doc.body.append(a); a.click(); a.remove();
     toast(L('Der Kalendereintrag ist geladen.', 'The calendar entry has been downloaded.'));
   }));

@@ -1312,3 +1312,283 @@ details.how>summary::-webkit-details-marker{display:none}
 .post__link,.post__foot a.stat{min-height:44px;display:inline-flex;align-items:center}
 .foot__phone,.foot__mail{min-height:44px;display:inline-flex;align-items:center}
 .foot__bottom nav a,.foot__bottom nav .foot__calm{min-height:44px;display:inline-flex;align-items:center}
+
+
+/* ---------- Runde 9: was die Gäste (Runde 8) und die zehn kritischen Prüferinnen gefunden haben ---------- */
+
+/* Tastatur: Der Fokus ist an jeder Stelle zu sehen. In der hellen Kopfzeile dunkel; bei Fotos im Rahmen liegt der Ring innen. */
+.head[data-on="paper"] :focus-visible{outline-color:var(--ink)}
+.m__pic:focus-visible,.q--pic button:focus-visible,.team__pics button:focus-visible,.faq__pics button:focus-visible,.glance__pics>button:focus-visible,.expect__pic button:focus-visible,.sleeve__zoom:focus-visible,.lb__grid button:focus-visible{outline:4px solid var(--peach);outline-offset:-5px}
+.lb__strip button:focus-visible{outline:3px solid #fff;outline-offset:-3px;opacity:1}
+.menu__list a:focus-visible{outline-offset:-2px}
+
+/* Kopfzeile: Die Navigation steht ab 1240 px Breite da (auch auf 1280er und 1366er Laptops). Der Schalter für die Animationen
+   ist in der Kopfzeile nur ein Zeichen und erscheint erst, wenn der beschriftete Schalter im Startbild aus dem Blick ist. */
+@media (min-width:1240px){
+  .head__nav{display:flex;gap:clamp(12px,1.1vw,24px)}
+  .head__menu{display:none}
+}
+@media (min-width:1240px) and (max-width:1439px){.head{padding-inline:32px;gap:14px}}
+.head__calm{display:none;width:44px;min-width:44px;padding:0;position:relative}
+@media (min-width:760px){.head__calm{display:inline-flex}}
+@media (min-width:1240px) and (max-width:1339px){.head__calm{display:none}}
+.head__calm .lbl,html:not(.calm) .head__calm .lbl.calm-off,html.calm .head__calm .lbl.calm-on{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;display:inline}
+html:not(.calm) .head__calm .lbl.calm-on,html.calm .head__calm .lbl.calm-off{display:none}
+@media (min-width:740px){html.at-top:not(.hero-flow) .head__calm{visibility:hidden}}
+/* Passt die Kopfzeile nicht (große Schrift, starker Zoom), gibt sie Stufe für Stufe Platz frei (das Skript setzt data-fit) */
+.head[data-fit]:not([data-fit="0"]) .head__nav{display:none}
+.head[data-fit]:not([data-fit="0"]) .head__menu{display:inline-flex}
+.head[data-fit="2"] .head__calm,.head[data-fit="3"] .head__calm,.head[data-fit="4"] .head__calm{display:none}
+.head[data-fit="2"] .head__cta.btn,.head[data-fit="3"] .head__cta.btn,.head[data-fit="4"] .head__cta.btn{width:44px;min-height:44px;height:44px;padding:0}
+.head[data-fit="2"] .head__cta.btn span,.head[data-fit="3"] .head__cta.btn span,.head[data-fit="4"] .head__cta.btn span{display:none}
+.head[data-fit="3"] .head__logo .word,.head[data-fit="4"] .head__logo .word{display:none}
+.head[data-fit="4"] .head__menu span{display:none}
+.head[data-fit="4"]{gap:4px;padding-inline:8px}
+.head[data-fit="4"] .head__menu{padding:0 12px}
+
+/* Menü auf dem Handy: Zeilen von mindestens 44 px, der aktuelle Abschnitt ist markiert, der Schalter für die Animationen steht oben */
+.menu__list a{min-height:44px;padding:4px 0;align-items:center}
+.menu__list a[aria-current="true"]{color:var(--peach)}
+.menu__list a[aria-current="true"]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--peach);flex:none;margin-right:-4px}
+.menu__top{gap:10px}
+.menu__top .head__logo{margin-right:auto}
+.menu__calm{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(251,241,228,.4);font-size:1rem;font-weight:600;white-space:nowrap;flex:none}
+.menu__calm .ic{display:inline-flex}
+.menu__calm svg{width:14px;height:14px}
+@media (max-width:480px){.menu__top .head__logo .word{display:none}}
+@media (max-width:330px){.menu__calm{white-space:normal;line-height:1.1;font-size:.94rem;text-align:left}}
+.menu__legal{flex-basis:100%;display:flex;gap:6px 22px;flex-wrap:wrap;font-size:1rem}
+.menu__legal a{min-height:44px;display:inline-flex;align-items:center;color:var(--cream-soft)}
+
+/* Startbild: kürzere Fahrt in die Platte; kein Satz fällt mehr weg. Auf niedrigen Bildschirmen wird die Platte kleiner. */
+.hero{height:200vh;height:200svh}
+@media (max-width:720px){.hero{height:188vh;height:188svh}}
+.hero__live{font-weight:500}
+.opt i{font-style:normal}
+@media (min-width:760px){.hero__ctas [data-alarm]{display:none}}          /* in der Kopfzeile steht derselbe Knopf mit Beschriftung */
+@media (max-width:720px){
+  .hero__ctas .opt{display:block;font-weight:500;font-size:.94rem;line-height:1.15;margin-top:1px}
+  .hero__ctas .opt i{display:none}
+  .hero__ctas .btn{line-height:1.15;text-align:left}
+}
+@media (max-width:720px) and (max-height:640px){.hero__live .feat{display:block}}
+@media (max-width:720px) and (max-height:620px){.hero__content .hero__live{display:block}.hero__ctas [data-alarm]{display:none}}
+@media (max-width:720px) and (max-height:540px){.hero__sub .more{display:inline}}
+@media (max-height:600px) and (min-width:721px){.hero__sub{display:block}}
+@media (min-width:721px) and (max-height:720px){.hero__stage{--cy:30svh;--r0:min(19svh,30vw)}.hero__content{gap:9px;padding-bottom:16px}.hero__title{width:min(70vw,calc(40svh*1.6),640px)}}
+/* Sehr niedrige Fenster und stark vergrößerte Schrift: Das Startbild wächst mit seinem Text, statt ihn abzuschneiden (ohne die Fahrt in die Platte) */
+.hero-flow .hero{height:auto}
+.hero-flow .hero__stage{position:relative;height:auto;min-height:100svh;--cy:calc(var(--header-h) + 66px);--r0:54px;padding-top:calc(var(--header-h) + 128px)}
+.hero-flow .hero__content{position:relative;inset:auto;opacity:1;translate:none;padding-bottom:26px}
+.hero-flow .hero__content::before{inset:-40px 0 0 0}
+.hero-flow .hero__rays,.hero-flow .hero__glow{display:none}
+.hero-flow .hero__title{width:min(88vw,520px)}
+.hero-flow .film{display:none}
+.hero-flow .filmstatic{display:grid}
+.hero-flow .anchor-film{top:100%}
+
+/* Daten und Orte über den Überschriften: in normaler Schreibweise statt in gesperrten Großbuchstaben */
+.kicker{font-size:1.08rem;font-weight:600;color:var(--peach);letter-spacing:.01em;line-height:1.35;text-wrap:balance}
+[data-theme="paper"] .kicker{color:var(--pink-ink)}
+.ed__cat{font-size:1.04rem;letter-spacing:.01em;text-transform:none;font-weight:600}
+.film .eyebrow,.filmstatic .eyebrow{white-space:normal}
+
+/* Einblenden beim Scrollen: nur noch die Fotos der Premiere und die Plattenhüllen; Text steht sofort da */
+.reveal{opacity:1;translate:none;transition:none}
+.night .m.reveal,.eds .ed.reveal{opacity:0;translate:0 26px;transition:opacity .9s var(--ease-out),translate .9s var(--ease-out)}
+.night .m.reveal.is-in,.eds .ed.reveal.is-in{opacity:1;translate:0 0}
+:is(.calm,.no-js) .night .m.reveal,:is(.calm,.no-js) .eds .ed.reveal{opacity:1;translate:none}
+
+/* Überblick: Beschriftung und Text stehen auf einer Grundlinie; Link zum Kartenkauf; was noch nachzutragen ist */
+.glance__facts>div{align-items:baseline}
+.glance__facts dt{padding-top:0}
+.glance__more{white-space:nowrap}
+.glance__gaps{display:block;margin-top:8px;color:var(--cream-soft)}
+.glance__facts dd a.nowrap,.glance__facts dd a[href^="mailto"]{white-space:normal;overflow-wrap:anywhere}
+
+/* Guidos Satz: der zweite Satz steht kleiner darunter */
+.expect__punch blockquote{margin:0}
+.manifest__more{margin-top:.9em;font-family:var(--font-display);font-style:italic;font-weight:480;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 36;font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.3;color:var(--cream-soft);max-width:30em}
+
+/* Plattenhüllen: Das Foto von D‑Train öffnet die Galerie; der Aufkleber sitzt in der Ecke und nicht im Gesicht.
+   Die Hülle von Vol. II ist reine Schrift (ohne Abspielknopf, der auf großen und sehr kleinen Bildschirmen über der Schrift lag). */
+.sleeve__zoom{position:absolute;inset:0;z-index:1;cursor:zoom-in;border-radius:inherit}
+.sticker{right:-10px;top:auto;bottom:calc(30% + 6px);rotate:-7deg}
+.sleeve--type .sleeve__cover{background:linear-gradient(150deg,#FD0D91 0%,#C40A78 46%,#7A1583 100%);color:#fff}
+.sleeve--type .sleeve__cover::before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(180deg,rgba(26,3,44,.42) 0%,transparent 34%,transparent 52%,rgba(26,3,44,.62) 100%)}
+.sleeve--type .sleeve__cat span:last-child,.sleeve--type .sleeve__title small{color:#FFE7B0}
+.sleeve__names{display:grid;gap:.04em;font-family:var(--font-display);font-weight:800;font-style:italic;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;font-size:clamp(2.1rem,3.4vw,3.1rem);line-height:.96;letter-spacing:-.02em;color:#FFE7B0;text-shadow:0 2px 0 rgba(26,3,44,.28)}
+.sleeve__names span:nth-child(2){padding-left:.9em}
+.sleeve__names span:nth-child(3){padding-left:1.8em}
+@media (max-width:640px){.sleeve__names{font-size:clamp(1.9rem,9vw,2.8rem)}}
+
+/* Songtitel: Der Pfeil bleibt am letzten Wort */
+.listen::after{display:inline;margin-left:0;content:"\00A0\2197"}
+
+/* Uhr über den Fotos: weicher oberer Rand; im Querformat auf dem Handy steht sie nicht fest über den Fotos */
+@media (max-width:999px) and (max-height:480px){.hud{position:static;background:none;padding-bottom:6px}}
+
+/* Zweiter Abend: Die Platte zum Abspielen steht auch auf dem Handy da, gleich unter der Überschrift */
+.vol2__btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.vol2__btns--top{margin-top:0}
+.v2said__q p.v2said__tr:empty{display:none}
+@media (max-width:640px){
+  .vol2__grid{grid-template-columns:minmax(0,1fr)}
+  .v2disc{display:block;position:static;order:-1;max-width:min(62vw,250px);margin-bottom:6px}
+}
+.v2disc__txt{font-size:17px;letter-spacing:.1em}
+
+/* Stimmen zur Premiere: die Herkunft als Satz (die Balken sahen nach Statistik aus, zählten aber niemanden) */
+.voices .sec__head .lede{margin-top:14px}
+.q footer i{display:none}
+.origins{display:block;margin-top:clamp(34px,6vh,70px);max-width:34em;font-family:var(--font-display);font-weight:520;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 60;font-size:clamp(1.4rem,2.3vw,2.05rem);line-height:1.24;color:var(--ink);text-wrap:pretty}
+.origins b{font-weight:750;color:var(--pink-ink)}
+
+/* Kerstin und ihr Team: links der Text, rechts ihr Satz aus dem Film; das Foto mit den Getränken steht bei den Helfern */
+.host__grid{align-items:start}
+.host__said{display:grid;gap:16px;align-content:start}
+.host__said p{color:var(--ink-soft)}
+.host__text a,.host__said a:not(.btn){color:var(--pink-ink);font-weight:650}
+.host__text a[href^="tel"]{white-space:nowrap}
+@media (max-width:860px){.host__grid{grid-template-columns:minmax(0,1fr);gap:26px}}
+.team__pics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.team__pics figure:first-child img{object-position:50% 40%}
+@media (max-width:900px){.team__pics{grid-template-columns:repeat(2,minmax(0,1fr))}.team__pics figure:first-child{grid-column:auto}.team__pics figure:first-child button{aspect-ratio:4/3}}
+
+/* Anreise: vier Karten ohne Lücke (Ort, Hotel / Bus, Barrierefreiheit), darunter die Wege in ausgeglichenen Spalten */
+.info__grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+.info__grid .card{grid-column:span 6}
+.info__grid .card--wide{grid-column:span 6}
+.info__grid .card--full{grid-column:1/-1}
+@media (min-width:981px){.info__grid .card:nth-child(1){grid-column:span 5}.info__grid .card:nth-child(2){grid-column:span 7}.info__grid .card:nth-child(3){grid-column:span 5}.info__grid .card:nth-child(4){grid-column:span 7}}
+@media (max-width:640px){.info__grid .card,.info__grid .card--wide{grid-column:1/-1}}
+.card__tag{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.card h3{padding-top:12px;margin-top:6px;border-top:1px solid rgba(26,3,44,.14)}
+.card{box-shadow:0 0 0 1px rgba(26,3,44,.07),0 14px 26px -24px rgba(26,3,44,.5)}
+@media (min-width:641px){
+  .travel{display:block;columns:2;column-gap:clamp(20px,3vw,44px)}
+  .travel .trv{break-inside:avoid;margin-bottom:clamp(18px,2.2vw,30px)}
+}
+@media (min-width:1000px){.travel{columns:3}}
+@media (min-width:641px) and (max-width:980px){.info__grid{grid-auto-flow:row}.info__grid .card--wide:not(.card--dup){grid-column:span 6}}
+/* Lageskizze: größere Schrift auf kleinen Bildschirmen; wo die Zeichnung zu klein würde, stehen die Entfernungen als Text da */
+.route__list{display:none;margin-top:12px;gap:6px;color:var(--cream-soft);font-size:1.08rem;line-height:1.4}
+.route text.bus{font-size:14px;letter-spacing:.05em}
+@media (max-width:640px){
+  .route{grid-template-columns:minmax(0,1fr)}
+  .route text{font-size:23px}.route text.hot{font-size:25px}.route text.sm{font-size:19px}.route text.bus{font-size:17px;letter-spacing:.02em}
+}
+@media (max-width:330px){
+  .route>svg{display:none}
+  .route__list{display:grid}
+  .route__notep{display:none}
+}
+
+/* Neues: drei Beiträge in einer Reihe */
+@media (min-width:900px){.feed .post:not(.post--lead){grid-column:span 4}}
+
+/* Tickets: Solange es keine Tickets gibt, steht rechts „So läuft der Kartenkauf“ (kein gezeichnetes Ticket). Die Schritte sind eine schlichte Liste. */
+.tix__last{font-size:1.1rem;color:var(--ink);max-width:46ch}
+.tix__grid{align-items:start}
+.tix__grid .how{margin-top:0}
+html:not([data-state="tba"]) .tix__grid .how{grid-column:1/-1;margin-top:clamp(40px,7vh,80px)}
+html[data-state="tba"] .tix__grid .how{padding:clamp(22px,2.4vw,34px);border-radius:var(--radius);background:rgba(255,249,240,.56);box-shadow:inset 0 0 0 1px rgba(26,3,44,.1)}
+.how__steps{grid-template-columns:minmax(0,1fr);gap:0;margin-top:10px}
+.how__steps li{grid-template-columns:2.1rem minmax(0,1fr);gap:0 6px;align-items:baseline;padding:13px 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid rgba(26,3,44,.16)}
+.how__steps li::before{font-size:1.5rem;line-height:1.2;text-align:left}
+.how__help{margin-top:6px;padding-top:14px;border-top:1px solid rgba(26,3,44,.16)}
+html:not([data-state="tba"]) .how__steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,44px)}
+@media (max-width:860px){.tix__grid{grid-template-columns:minmax(0,1fr)}html:not([data-state="tba"]) .how__steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){html[data-state="tba"] .tix__grid .how{padding:6px 18px 16px}}
+.ticket__row .nowrap{white-space:nowrap}
+
+/* Fuß: Lichtflecken liegen nie über der Schrift */
+.foot .wrap{position:relative;z-index:61}
+
+/* Bescheid-Fenster: Die Kopfzeile sitzt am oberen Rand, sodass beim Scrollen nichts darüber hervorschaut */
+.sheet[open]{padding:0}
+.sheet__card{margin:16px}
+@media (max-width:560px){.sheet__card{margin:0}}
+.sheet__more summary{scroll-margin-top:78px;min-height:44px}
+.way__copy .btn{color:var(--ink)}
+.way a.btn--line,.sheet__help a.btn--line{color:var(--ink)}
+.way p.way__web + .way__copy{margin-top:-2px}
+.sheet__help .way__copy{align-items:center}
+.lb__save{min-height:44px}
+
+/* Galerie: In der Übersicht gibt es kein „Teilen“ (dort ist noch kein Foto gewählt); Hut und Schrift werden in den kleinen Bildern nicht abgeschnitten */
+.lb.is-grid [data-lb-share]{display:none}
+
+/* Hoher Kontrast (Windows): Knöpfe behalten ihren Rahmen, die gewählte Sprache ist unterstrichen */
+@media (forced-colors:active){
+  .btn,.head__menu,.head__calm,.lang button,.lb__tool,.x,.menu__close,.hero__status,.menu__calm,.link-arrow{border:1.5px solid ButtonText}
+  .lang button[aria-pressed="true"]{text-decoration:underline;border-width:3px}
+  .way__more summary::before,details.how>summary::after{forced-color-adjust:none;background-color:Canvas;color:CanvasText;box-shadow:inset 0 0 0 1.5px CanvasText}
+  :focus-visible{outline:3px solid Highlight!important}
+}
+
+/* Ohne JavaScript: Was dann nicht funktioniert, wird nicht gezeigt; das Inhaltsverzeichnis ersetzt das Menü */
+.no-js [data-alarm],.no-js .head__menu,.no-js .lang,.no-js [data-share],.no-js [data-print],.no-js [data-calm-toggle],.no-js [data-lb-grid-open]{display:none!important}
+.nojs-note{display:none}
+.no-js .nojs-note{display:block;margin-top:14px;color:var(--cream);font-size:1.08rem}
+.no-js .nojs-note a{color:var(--peach);font-weight:650}
+
+/* Druck */
+@media print{
+  .glance__gaps{display:inline!important;margin:0!important}
+  .trv__body a,.card p a{font-weight:inherit!important;color:inherit!important}
+  .how__steps{grid-template-columns:minmax(0,1fr)!important;gap:0!important}.how__steps li{border:0!important;border-top:.5pt solid #999!important;padding:2mm 0!important}
+  html[data-state] .tix__grid .how{padding:0!important;background:none!important;box-shadow:none!important}
+  .tix__last{display:none!important}
+}
+@media print{
+  html[lang="en"] body{page:en}
+  @page en{margin:14mm 14mm 16mm;@bottom-center{content:"Soul meets Heide \00B7  page " counter(page) " of " counter(pages);font:8pt Archivo,Arial,sans-serif;color:#444}}
+}
+/* Sonne: der Stern und der senkrechte Strahl entfallen (sie gerieten unter die Kopfzeile) */
+.hero__rays path:last-child,.hero__rays path:nth-child(4){display:none}
+/* Startbild auf dem Handy: die beiden Abende untereinander */
+@media (max-width:720px){.hero__live .yr{display:block}.hero__live .sep{display:none}}
+/* Schräge Überschriften ohne die verschnörkelten Formen von l, k und h und ohne enge Laufweite (sie waren schwer zu lesen) */
+.display em,.h3 em,.film__title,.manifest__punch .b,.chapter h3,.dawn p,.ticket__vol em{font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;letter-spacing:-.004em}
+/* Galerie-Übersicht: Bilder im Format der Fotos (3:2); bei Hochformaten bleibt der obere Teil im Bild (Hut, Schrift) */
+.lb__grid button{aspect-ratio:3/2}
+.lb__grid img{object-position:50% 34%}
+.lb__grid button.is-tall img{object-position:50% 4%}
+/* Plattenhüllen auf sehr schmalen Bildschirmen: Die Schrift bleibt in der Hülle */
+@media (max-width:360px){.sleeve__names{font-size:1.5rem}.sleeve__title{font-size:1.3rem}.sleeve__title small{margin-bottom:.35em}.sleeve__cover{padding:14px}}
+/* Line-up: Namen der Sänger und der DJs stehen in derselben Spalte; auf dem Handy steht die Beschriftung über der Liste */
+.ed__people li,.ed__people--djs li{grid-template-columns:8.6em minmax(0,1fr)}
+@media (max-width:640px){.ed__dl{grid-template-columns:minmax(0,1fr);gap:2px}.ed__dl dd{margin-bottom:10px}.ed__people li,.ed__people--djs li{grid-template-columns:minmax(0,1fr)}.ed__people b{grid-row:auto}.ed__people--djs i{grid-column:auto}}
+/* Uhr über den Fotos (Handy, Tablet): durchscheinend wie die Kopfzeile, damit der Lichtschein dahinter nicht hart abgeschnitten wird */
+@media (max-width:999px){.hud{background:linear-gradient(180deg,rgba(26,3,44,.9) 0%,rgba(26,3,44,.84) 62%,rgba(26,3,44,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(180deg,#000 72%,transparent);mask:linear-gradient(180deg,#000 72%,transparent)}}
+/* Ticket (im Vorverkauf): Angaben oben bündig */
+.ticket__facts>div{align-self:start}
+/* Druck: zwei Blätter. Eigene Formulierung fürs Papier, keine Verweise, die auf Papier nirgends hinführen. */
+.print-inline{display:none}
+@media print{
+  .print-inline{display:inline!important}
+  .glance__more{display:none!important}
+  .glance__facts>div{padding:.9mm 0!important}
+  .glance__gaps{display:block!important;margin-top:.6mm!important}
+  .info__grid{gap:2.6mm!important}
+  .info__grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .info__grid .card{grid-column:auto!important;padding:2.4mm 2.8mm!important;gap:.8mm!important}
+  .info__grid .card p{font-size:9pt!important;line-height:1.34!important}
+  .info__grid .card h3{font-size:11pt!important}
+  .info__grid .card--full{grid-column:1/-1!important;break-before:page!important}
+  .info__grid .card--full p{font-size:10pt!important}
+  .card__links{flex-direction:column!important;gap:.4mm!important}
+  .card h3{padding-top:1.2mm!important;margin-top:.6mm!important;border-top:.5pt solid #999!important}
+  .travel{display:block!important;columns:3!important;column-gap:5mm!important}
+  .travel .trv{break-inside:avoid!important;margin:0 0 2.2mm!important}
+  .how{break-inside:avoid!important;margin-top:4mm!important}
+  .how__help{margin-top:1mm!important;padding-top:1.5mm!important}
+}
+/* Menü: Sprachknöpfe 44 px hoch; auf sehr schmalen Bildschirmen bleibt das Kreuz ganz */
+.menu .lang button{height:44px;min-width:46px}
+.menu__close{flex:none}
+.menu__calm{min-width:0;flex:0 1 auto}
+@media (max-width:360px){.menu__calm{white-space:normal;line-height:1.1;text-align:left;padding-block:4px}}
+/* Ohne JavaScript steht das Inhaltsverzeichnis auch auf dem Handy da (es ersetzt das Menü) */
+.no-js .toc{display:grid!important}
