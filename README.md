@@ -87,9 +87,9 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 **Telefonnummer:** `event.phone` steht im Impressum. Mit `event.showPhone: true` erscheint sie auch im Überblick, auf der Kontaktkarte,
 beim Kartenkauf, im Fuß und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
-**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit genau zwei Wegen: der fertig geschriebenen E-Mail an Kerstin (ein Knopf) und
-ihrer Telefonnummer. Alles andere liegt hinter einer Zeile „Andere Wege“: Gmail und Outlook.com für alle, die ihre E-Mails im Browser
-lesen, zwei Knöpfe, die Adresse und Text kopieren (für GMX, WEB.DE, T-Online und andere), die Facebook-Gruppe und Instagram, das
+**„Sagt mir Bescheid“:** Der Knopf öffnet ein Fenster mit der fertig geschriebenen E-Mail an Kerstin (ein Knopf), ihrer
+Telefonnummer und einer Zeile mit Facebook-Gruppe und Instagram. Alles andere liegt hinter „Andere Wege“: Gmail und Outlook.com für
+alle, die ihre E-Mails im Browser lesen, zwei Knöpfe, die Adresse und Text kopieren (für GMX, WEB.DE, T-Online und andere), das
 Kalender-Abo (es meldet sich nicht von selbst) und die Adresse des RSS-Feeds. Das Fenster sagt, dass Kerstin die Adresse danach löscht
 (so steht es im Datenschutz), und verlinkt den Datenschutz.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
@@ -135,8 +135,8 @@ Standbilder aus dem Film stehen nirgends als Fotos.
 Das steht auf `false`, **bis es mit dem Fotografen und mit Blick auf die abgebildeten Gäste abgestimmt ist** (auf den Fotos sind Gäste
 gut zu erkennen, und ein weitergegebenes Foto lässt sich nicht zurückholen).
 
-**Parken:** `event.parking_de` / `event.parking_en` (ein Satz). Solange das Feld leer ist, steht unter „Mit dem Auto“: „Das klären wir
-noch. Wer es vorher wissen will, ruft Kerstin an.“ Die Zeile bleibt auch im Vorverkauf stehen.
+**Parken:** `event.parking_de` / `event.parking_en` (ein Satz). Solange das Feld leer ist, steht unter „Mit dem Auto“: „Wo man 2026 an
+der Event-Fabrik parken konnte, tragen wir hier nach.“ Die Zeile bleibt auch im Vorverkauf stehen.
 
 **Foto in Kerstins Abschnitt:** Über „Kerstin Schütte und ihr Team“ steht das Foto von 18:32 Uhr. Die Bildunterschrift sagt nur, was
 geschieht. Wer zu sehen ist, trägt Kerstin selbst ein: `words.hostPhoto_de` / `words.hostPhoto_en` in `src/event.json`.
@@ -170,6 +170,13 @@ python3 -m http.server 8765 --directory site
   in den gezeichneten Grafiken (Ticket, Plattenhüllen) mindestens 14 px. Was man antippen kann, ist mindestens 44 px hoch.
 - **Kartenkauf:** Solange es keine Tickets gibt, steht „So läuft der Kartenkauf“ neben dem Text des Abschnitts „Tickets“ (auf dem Handy
   zugeklappt, auf Englisch offen). Das gezeichnete Ticket und die dritte Plattenhülle erscheinen erst im Vorverkauf.
+- **Zugzeiten nachts:** Die Abfahrten unter „Nachts zurück“ (RB 31 ab Bardowick nach Hamburg um 1:40, 2:40 und 3:36 Uhr, nach Lüneburg um
+  1:17, 2:17 und 3:17 Uhr, jeweils in den Nächten auf Samstag und Sonntag) stammen aus dem Aushangfahrplan des Bahnhofs Bardowick,
+  gültig ab 13. Dezember 2026 (`https://www.bahnhof.de/downloads/schedule/Regeltafel_402.pdf`). Bitte nach jedem Fahrplanwechsel im
+  Dezember prüfen und in `tools/build.py` (Zeile „Nachts zurück“) anpassen.
+- **Zweiter Abend:** Solange Kerstin keine eigenen Zeilen geschrieben hat (`words.vol2_de`), steht dort ihr Facebook-Beitrag vom
+  17. Oktober 2026 aus `src/news.json`; unter „Neues“ erscheint er deshalb nicht noch einmal. Zu jeder Stimme aus dem Film führt ein
+  Link an die Stelle im Film. Dass es Maultaschen aus der Pfanne gab, zeigt der Film (Stand mit Schild, 0:09).
 - **Zurück-Taste:** Film, Galerie, Menü und das Fenster „Sagt mir Bescheid“ legen beim Öffnen einen Eintrag im Verlauf an. „Zurück“
   (am iPhone das Wischen vom linken Rand) schließt deshalb das Fenster, statt die Seite zu verlassen.
 - **Enge Fenster und große Schrift:** Passt der Text des Startbilds nicht ins Fenster (sehr niedrige Fenster, stark vergrößerte Schrift),

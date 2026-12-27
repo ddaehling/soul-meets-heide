@@ -41,7 +41,7 @@
   "_hinweis_einlass": "doors: Einlasszeit als \"19:00\". Solange das Feld im Vorverkauf leer ist, steht bei Einlass „Uhrzeit folgt“.",
   "parking_de": null,
   "parking_en": null,
-  "_hinweis_parken": "parking_de / parking_en: ein Satz zum Parken, z. B. \"Direkt an der Event-Fabrik, kostenlos.\" / \"Right at the venue, free of charge.\". Er erscheint unter „Mit dem Auto“. Solange das Feld leer ist, steht dort: „Das klären wir noch. Wer es vorher wissen will, ruft Kerstin an.“"
+  "_hinweis_parken": "parking_de / parking_en: ein Satz zum Parken, z. B. \"Direkt an der Event-Fabrik, kostenlos.\" / \"Right at the venue, free of charge.\". Er erscheint unter „Mit dem Auto“. Solange das Feld leer ist, steht dort: „Wo man 2026 an der Event-Fabrik parken konnte, tragen wir hier nach.“"
  },
  "preview": {
   "_hinweis": "Beispieldaten von Vol. II. Nur sichtbar über ?preview=onsale, um den Vorverkaufs-Zustand zu zeigen.",

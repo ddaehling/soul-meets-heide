@@ -50,7 +50,7 @@ def _s(d, w=2):
 
 I = {
     "play": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>',
-    "pause": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z"/></svg>',
+    "pause": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.6 4.5h4.9v15H5.6zM13.5 4.5h4.9v15h-4.9z"/></svg>',
     "arrow": _s("M5 12h14M13 6l6 6-6 6", 2.2),
     "down": _s("M12 5v14M6 13l6 6 6-6", 2.2),
     "ext": _s("M8 16 18 6M9 6h9v9", 2.2),
@@ -95,8 +95,8 @@ TIX_LAST_DE = ("Zuletzt lief der Vorverkauf über Eventim Light" + (f"; die erst
                + (f", danach <b>{(EVENT.get('history') or {}).get('vol2Regular')} €</b>" if EB and (EVENT.get("history") or {}).get("vol2Regular") else "") + ".")
 TIX_LAST_EN = ("Last time, tickets were sold through Eventim Light" + (f"; the first ones cost <b>€{EB}</b> (early bird)" if EB else "")
                + (f", later ones <b>€{(EVENT.get('history') or {}).get('vol2Regular')}</b>" if EB and (EVENT.get("history") or {}).get("vol2Regular") else "") + ".")
-PRICE_DE = f" Bei Vol. II kosteten die ersten Tickets (Early Bird) <b>{EB} €</b>." if EB else ""
-PRICE_EN = f" For Vol. II the first tickets (early bird) cost <b>€{EB}</b>." if EB else ""
+PRICE_DE = f" 2026 kosteten die ersten Tickets (Early Bird) <b>{EB} €</b>." if EB else ""
+PRICE_EN = f" In 2026 the first tickets (early bird) cost <b>€{EB}</b>." if EB else ""
 HIST = EVENT.get("history") or {}
 REG = HIST.get("vol2Regular")          # regulärer Preis von Vol. II, sobald Kerstin ihn nennt
 if EB and REG:
@@ -231,7 +231,7 @@ HILLS = f'''<svg viewBox="0 0 1600 560" aria-hidden="true">
 <linearGradient id="hg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A0D66"/><stop offset="1" stop-color="#3D0A55"/></linearGradient>
 </defs>
 <g class="lyr"><path id="hp1" fill="url(#hg1)" d="M-40,210C120,150 300,118 480,150C660,182 760,214 940,150C1100,94 1300,60 1440,84C1520,98 1590,120 1640,140V560H-40Z"/><use href="#hp1" fill="url(#hth)" opacity=".34"/>
-<g fill="#2B0745"><g transform="translate(456,-640)"><path d="{JUN}"/></g><g transform="translate(1444,166) scale(-.62,.62) translate(-940,-822)"><path d="{JUN}"/></g></g></g>
+<g class="jun-r" fill="#2B0745"><g transform="translate(456,-640)"><path d="{JUN}"/></g><g transform="translate(1444,166) scale(-.62,.62) translate(-940,-822)"><path d="{JUN}"/></g></g></g>
 <g class="lyr"><path id="hp2" fill="url(#hg2)" d="M-40,262C140,204 320,212 520,266C700,314 860,304 1040,252C1220,200 1420,212 1640,266V560H-40Z"/><use href="#hp2" fill="url(#hth)" opacity=".24"/>
 <g fill="#22043A"><g transform="translate(206,232) scale(.78) translate(-940,-822)"><path d="{JUN}"/></g></g></g>
 <g class="lyr"><path id="hp3" fill="url(#hg3)" d="M-40,356C200,298 420,340 660,368C900,396 1160,322 1640,350V560H-40Z"/><use href="#hp3" fill="url(#hth)" opacity=".16"/></g>
@@ -374,10 +374,14 @@ def dstr(iso):
     return f"{d}. {MON_DE[m - 1]} {y}", f"{d} {MON_EN[m - 1]} {y}"
 
 
+V2_POST = next((p for p in NEWS["posts"] if p.get("date") == "2026-10-17"), None)          # Kerstins Beitrag vom Tag des zweiten Abends
+
+
 def posts():
     """Kerstins Beiträge stehen hier wörtlich. Statt eines Porträts trägt jeder Beitrag das Zeichen von Soul meets Heide."""
     out = []
-    for i, p in enumerate(NEWS["posts"][:3]):          # die drei neuesten: eine volle Reihe am Rechner, ältere stehen in der Gruppe
+    latest = [p for p in NEWS["posts"] if p is not V2_POST][:3]          # die drei neuesten (am Handy zwei); der Beitrag vom 17. Oktober steht beim zweiten Abend
+    for i, p in enumerate(latest):
         dde, den = dstr(p["date"])
         lead = i == 0 and len(p["de"]) > 80          # ein großer Kasten nur für einen Beitrag, der etwas zu sagen hat
         long_ = len(p["de"]) > 420
@@ -408,7 +412,7 @@ def route_svg():
             f'<text class="hot" x="176" y="142" text-anchor="end">Bardowick</text><text class="sm" x="176" y="162" text-anchor="end">Event-Fabrik</text>'
             f'<text x="206" y="244" text-anchor="end">Lüneburg</text><text class="sm" x="206" y="262" text-anchor="end"{en("6 km · 4 miles")}>6 km</text>'
             f'<text x="352" y="240" text-anchor="middle">Reinstorf</text><text class="sm" x="352" y="260" text-anchor="middle">Heide Hotel</text>'
-            f'<text class="sm bus" x="436" y="108" text-anchor="end"{en("Bus 2026 · about 20 km · 12 miles")}>Bus 2026 · rund 20 km</text>'
+            f'<text class="sm bus" x="436" y="108" text-anchor="end"{en("Bus 2026 · about 20 km")}>Bus 2026 · rund 20 km</text>'
             f'</svg>')
 
 
@@ -608,7 +612,7 @@ def footer_html(home=""):
       </div>
     </div>
     <div class="foot__story" id="story">
-      <div><p class="foot__label"{en("For your story")}>Für eure Story</p><p{en("Three portrait pictures to save and post. If you like, tag us: @soulmeetsheide")}>Drei Bilder im Hochformat zum Speichern und Posten. Wenn ihr mögt, markiert uns: @soulmeetsheide</p></div>
+      <div><p class="foot__label"{en("For your story")}>Für eure Story</p><p{en("Three upright pictures for Instagram or your WhatsApp status. If you like, tag us: @soulmeetsheide")}>Drei Bilder im Hochformat für Instagram oder den WhatsApp-Status. Wenn ihr mögt, markiert uns: @soulmeetsheide</p></div>
       <div class="foot__storypics">{story}</div>
     </div>
     <div class="foot__bottom">
@@ -669,23 +673,21 @@ def alarm_dialog():
     <div class="ways" data-alarm-ways>
       <section class="way way--mail" aria-labelledby="way-mail">
         <h3 id="way-mail"{en("By email")}>Per E-Mail</h3>
-        <p{en('The message to Kerstin is already written. All you have to do is send it. Kerstin will write back when the date and the start of ticket sales are set. She won’t use your address for anything else and will delete it afterwards. <a href="datenschutz.html">Privacy</a>')}>Die Nachricht an Kerstin ist schon geschrieben. Ihr müsst sie nur noch abschicken. Kerstin meldet sich, wenn Termin und Vorverkaufsstart feststehen. Eure Adresse verwendet sie für nichts anderes und löscht sie danach. <a href="datenschutz.html">Datenschutz</a></p>
+        <p{en('The message to Kerstin is already written, in English. All you have to do is send it. Kerstin will write back as soon as she knows when Vol. III is and when tickets go on sale. She won’t use your address for anything else and will delete it afterwards. <a href="datenschutz.html">Privacy</a>')}>Die Nachricht an Kerstin ist schon geschrieben. Ihr müsst sie nur noch abschicken. Kerstin meldet sich, sobald feststeht, wann Vol. III ist und ab wann es Tickets gibt. Eure Adresse verwendet sie für nichts anderes und löscht sie danach. <a href="datenschutz.html">Datenschutz</a></p>
         <a class="btn btn--ink way__btn" href="{mailto_de}" data-en-href="{mailto_en}" data-alarm-sent>{I["mailto"]}<span{en("Open the ready-written email")}>Fertige E-Mail öffnen</span></a>
         <p class="way__done" data-alarm-done hidden role="status"><b{en("Now just send it.")}>Jetzt nur noch abschicken.</b> <span{en("The message is waiting in your mail program. If nothing opened, look under “Other ways” below.")}>Die Nachricht wartet in eurem Mailprogramm. Falls sich nichts geöffnet hat, schaut unten unter „Andere Wege“.</span></p>
       </section>
       {wa}
     </div>
     <p class="sheet__call">{call_line}</p>
+    <p class="sheet__follow"><span{en("Kerstin also posts it in the")}>Kerstin schreibt es auch in die</span> <a href="{FB}" target="_blank" rel="noopener"{en("Facebook group")}>Facebook-Gruppe</a> <span{en("and on")}>und auf</span> <a href="{IG}" target="_blank" rel="noopener">Instagram</a>.</p>
 
     <details class="way__more sheet__more">
-      <summary{en("Other ways: email in the browser (Gmail, Yahoo, iCloud …), Facebook, Instagram, calendar")}>Andere Wege: E-Mail im Browser (Gmail, GMX, WEB.DE …), Facebook, Instagram, Kalender</summary>
+      <summary{en("Other ways: email in the browser (Gmail, Yahoo, iCloud …), calendar")}>Andere Wege: E-Mail im Browser (Gmail, GMX, WEB.DE …), Kalender</summary>
       <div class="sheet__help">
         <h4{en("Email in the browser")}>E-Mail im Browser</h4>
         <p class="way__web"><span{en("The finished message also opens in")}>Die fertige Nachricht öffnet sich auch in</span> <a href="{gmail_de}" data-en-href="{gmail_en}" target="_blank" rel="noopener" data-alarm-sent>Gmail</a> <span{en("or")}>oder</span> <a href="{outl_de}" data-en-href="{outl_en}" target="_blank" rel="noopener" data-alarm-sent>Outlook.com</a>. <span{en("With Yahoo, iCloud or any other mailbox, start a new email and paste in the address and the text:")}>Bei GMX, WEB.DE, T-Online und anderen beginnt ihr eine neue E-Mail und fügt Adresse und Text ein:</span></p>
         <p class="way__copy"><button class="btn btn--line btn--sm" type="button" data-copy="{MAIL}" data-copy-msg="Adresse kopiert." data-en-data-copy-msg="Address copied.">{I["copy"]}<span{en("Copy the address")}>Adresse kopieren</span></button><button class="btn btn--line btn--sm" type="button" data-copy="{esc(text_de)}" data-en-data-copy="{esc(text_en)}" data-copy-msg="Text kopiert. Jetzt in die E-Mail einfügen." data-en-data-copy-msg="Text copied. Now paste it into the email.">{I["copy"]}<span{en("Copy the text")}>Text kopieren</span></button></p>
-        <h4{en("Facebook or Instagram")}>Facebook oder Instagram</h4>
-        <p{en("Kerstin also posts the date in the Facebook group and on Instagram.")}>Den Termin schreibt Kerstin auch in die Facebook-Gruppe und auf Instagram.</p>
-        <p class="way__copy"><a class="btn btn--line btn--sm" href="{FB}" target="_blank" rel="noopener">{I["fb"]}<span{en("Facebook group")}>Facebook-Gruppe</span></a><a class="btn btn--line btn--sm" href="{IG}" target="_blank" rel="noopener">{I["ig"]}<span>Instagram</span></a></p>
         <h4{en("The date in your calendar")}>Der Termin im Kalender</h4>
         <p{en("You can subscribe to our calendar. It’s free and needs no sign-up. The date and the start of ticket sales will then appear in it by themselves. Your calendar won’t notify you, though.")}>Ihr könnt unseren Kalender abonnieren. Das kostet nichts und geht ohne Anmeldung. Termin und Vorverkaufsstart stehen dann von selbst darin. Eine Benachrichtigung schickt der Kalender allerdings nicht.</p>
         <p class="way__copy"><a class="btn btn--line btn--sm" href="{WEBCAL}" data-cal data-gcal="{GCAL}">{I["cal"]}<span{en("Subscribe to the calendar")}>Kalender abonnieren</span></a><button class="btn btn--line btn--sm" type="button" data-copy="{SITE.get("url", "")}soul-meets-heide.ics" data-copy-msg="Abo-Adresse kopiert." data-en-data-copy-msg="Subscription address copied.">{I["copy"]}<span{en("Copy the subscription address")}>Abo-Adresse kopieren</span></button></p>
@@ -813,6 +815,15 @@ def page():
     phone_link = f'<a class="link-arrow" href="tel:{PHONE_TEL}">{ico("phone", 16)}<span{en(PHONE)}>{PHONE_DE}</span></a>' if PHONE else f'<a class="link-arrow" href="impressum.html"><span{en("Phone number: see legal notice")}>Telefonnummer: siehe Impressum</span>{ico("arrow", 16)}</a>'
     contact_links = phone_link + f'<a class="link-arrow" href="mailto:{MAIL}">{ico("mailto", 16)}<span>{MAIL_WBR}</span></a>'
 
+    def said_play(at, label):
+        return (f'<a class="v2said__play" href="{FILM_SRC}#t={at}" data-film data-film-at="{at}">{I["play"]}'
+                f'<span{en("Watch this moment · " + label)}>Diese Stelle ansehen · {label}</span></a>')
+    v2post = ""
+    if V2_POST:
+        v2post = (f'<figure class="v2post reveal"><figcaption{en("On the day itself Kerstin wrote in the Facebook group:")}>Am Tag selbst schrieb Kerstin in die Facebook-Gruppe:</figcaption>'
+                  f'<blockquote{en(V2_POST["en"])}>{esc(V2_POST["de"])}</blockquote>'
+                  f'<p class="v2post__src"><a href="{esc(V2_POST["url"])}" target="_blank" rel="noopener"{en("See the post on Facebook")}>Beitrag auf Facebook ansehen</a></p></figure>')
+
     def faq(q_de, q_en, a_de, a_en):
         return f'<div class="is-open"><dt><button type="button" data-faq{en(q_en)}>{q_de}</button></dt><dd{en(a_en)}>{a_de}</dd></div>'
 
@@ -823,8 +834,8 @@ def page():
     # Parken: der Satz aus src/event.json; solange er fehlt, steht ehrlich da, wen man fragen kann (auch im Vorverkauf)
     ask_de = (f' Wer es vorher wissen will, <a href="tel:{PHONE_TEL}">ruft Kerstin an</a>.' if PHONE else "")
     ask_en = (f' If you need to know beforehand, <a href="tel:{PHONE_TEL}">call Kerstin</a>.' if PHONE else "")
-    park_de = f"<li><b>Parken:</b> {esc(PARK_DE)}</li>" if PARK_DE else f"<li><b>Parken:</b> Das klären wir noch.{ask_de}</li>"
-    park_en = f"<li><b>Parking:</b> {esc(PARK_EN or PARK_DE)}</li>" if PARK_DE else f"<li><b>Parking:</b> we’re still sorting that out.{ask_en}</li>"
+    park_de = f"<li><b>Parken:</b> {esc(PARK_DE)}</li>" if PARK_DE else "<li><b>Parken:</b> Wo man 2026 an der Event-Fabrik parken konnte, tragen wir hier nach.</li>"
+    park_en = f"<li><b>Parking:</b> {esc(PARK_EN or PARK_DE)}</li>" if PARK_DE else "<li><b>Parking:</b> we’ll add here where people parked at the Event-Fabrik in 2026.</li>"
     travel_rows = (f'<p class="travel__intro"{en("This is how to get to Bardowick, where Vol. II took place. Vol. I in 2025 was in Embsen near Lüneburg.")}>So kommt man nach Bardowick, wo Vol. II war. Die Premiere 2025 war in Embsen bei Lüneburg.</p>'
         '<div class="travel">'
         + trow("car", "Mit dem Auto", "By car",
@@ -832,9 +843,9 @@ def page():
                "<li><b>Fürs Navi:</b> Viti-Furth 2, 21357 Bardowick</li>"
                "<li><b>Aus Lüneburg:</b> Bardowick ist der Nachbarort, 6 km entfernt.</li>"
                "<li><b>Aus Hamburg:</b> über die A 39 bis zur Abfahrt Handorf oder Lüneburg-Nord, das sind rund 45 km.</li>"
-               "<li><b>Aus Köln, dem Ruhrgebiet und Bremen:</b> auf der A 1 bis zum Maschener Kreuz, dort beginnt die A 39.</li>"
-               "<li><b>Aus Hannover und dem Süden:</b> auf der A 7 bis zum Maschener Kreuz, dann weiter auf der A 39.</li>"
-               "<li><b>Aus Flensburg, Kiel und Lübeck:</b> über Hamburg zum Maschener Kreuz, dann auf die A 39.</li>"
+               "<li><b>Aus Köln, dem Ruhrgebiet und Bremen:</b> auf der A 1 bis zum Maschener Kreuz, dann auf der A 39 bis zur Abfahrt Handorf oder Lüneburg-Nord.</li>"
+               "<li><b>Aus Hannover und dem Süden:</b> auf der A 7 bis zum Maschener Kreuz, dann auf der A 39 bis zur Abfahrt Handorf oder Lüneburg-Nord.</li>"
+               "<li><b>Aus Flensburg, Kiel und Lübeck:</b> über Hamburg zum Maschener Kreuz, dann auf der A 39 bis zur Abfahrt Handorf oder Lüneburg-Nord.</li>"
                "<li><b>Aus Uelzen und Braunschweig:</b> über die B 4.</li>"
                "<li><b>Aus Berlin und Dresden:</b> über die A 24 und dann über Lauenburg (B 209).</li>"
                + park_de +
@@ -843,16 +854,26 @@ def page():
                "<li><b>For your sat nav:</b> Viti-Furth 2, 21357 Bardowick</li>"
                "<li><b>From Lüneburg:</b> Bardowick is the next village, 6 km (4 miles) away.</li>"
                "<li><b>From Hamburg:</b> take the A 39 motorway to the Handorf or Lüneburg-Nord exit, about 45 km (28 miles).</li>"
-               "<li><b>From Cologne, the Ruhr and Bremen:</b> the A 1 to the Maschener Kreuz junction, where the A 39 begins.</li>"
-               "<li><b>From Hanover and the south:</b> the A 7 to the Maschener Kreuz, then on along the A 39.</li>"
-               "<li><b>From Flensburg, Kiel and Lübeck:</b> via Hamburg to the Maschener Kreuz, then onto the A 39.</li>"
+               "<li><b>From Cologne, the Ruhr and Bremen:</b> the A 1 to the Maschener Kreuz junction, then the A 39 to the Handorf or Lüneburg-Nord exit.</li>"
+               "<li><b>From Hanover and the south:</b> the A 7 to the Maschener Kreuz, then the A 39 to the Handorf or Lüneburg-Nord exit.</li>"
+               "<li><b>From Flensburg, Kiel and Lübeck:</b> via Hamburg to the Maschener Kreuz, then the A 39 to the Handorf or Lüneburg-Nord exit.</li>"
                "<li><b>From Uelzen and Braunschweig:</b> the B 4.</li>"
                "<li><b>From Berlin and Dresden:</b> the A 24, then via Lauenburg (B 209).</li>"
                + park_en +
                "</ul>")
         + trow("train", "Mit der Bahn", "By train",
-               "Regionalexpress und ICE halten in Lüneburg an der Strecke Hamburg–Hannover: Von Hamburg Hbf braucht der Regionalexpress gut 30 Minuten, von Hannover Hbf der ICE rund eine Stunde. Vom Bahnhof Lüneburg bis zur Event-Fabrik sind es 6 km, am einfachsten mit dem Taxi. Näher liegt der Bahnhof Bardowick an der Regionalbahn RB 31, eine Station von Lüneburg entfernt. Von da sind es bis zur Event-Fabrik rund 2,5 km, zu Fuß etwa eine halbe Stunde.",
-               "The regional express and the ICE stop in Lüneburg, on the Hamburg–Hanover line: the regional express from Hamburg Hauptbahnhof (the main station) takes a good 30 minutes, the ICE from Hanover about an hour. From Lüneburg station it’s 6 km (4 miles) to the Event-Fabrik, easiest by taxi. Bardowick station is closer: it is on the regional train RB 31, one stop from Lüneburg. From that station it’s about 2.5 km (1.5 miles) to the Event-Fabrik, roughly half an hour on foot.")
+               '<ul class="trv__list">'
+               "<li><b>Aus Hamburg:</b> mit der Regionalbahn RB 31 ohne Umsteigen bis Bardowick, das ist die Station vor Lüneburg. Der Regionalexpress braucht von Hamburg Hbf gut 30 Minuten bis Lüneburg.</li>"
+               "<li><b>Aus Hannover und dem Süden:</b> mit dem ICE in rund einer Stunde nach Lüneburg.</li>"
+               "<li><b>Vom Bahnhof Bardowick:</b> rund 2,5 km bis zur Event-Fabrik, zu Fuß etwa eine halbe Stunde.</li>"
+               "<li><b>Vom Bahnhof Lüneburg:</b> 6 km bis zur Event-Fabrik, am einfachsten mit dem Taxi.</li>"
+               "</ul>",
+               '<ul class="trv__list">'
+               "<li><b>From Hamburg:</b> the regional train RB 31 runs to Bardowick without a change; it is the stop before Lüneburg. The regional express from Hamburg Hauptbahnhof (the main station) takes a good 30 minutes to Lüneburg.</li>"
+               "<li><b>From Hanover and the south:</b> the ICE takes about an hour to Lüneburg.</li>"
+               "<li><b>From Bardowick station:</b> about 2.5 km (1.5 miles) to the Event-Fabrik, roughly half an hour on foot.</li>"
+               "<li><b>From Lüneburg station:</b> 6 km (4 miles) to the Event-Fabrik, easiest by taxi.</li>"
+               "</ul>")
         + trow("plane", "Mit dem Flugzeug", "By plane",
                "Der nächste Flughafen ist Hamburg (HAM). Von dort fährt die S-Bahn S1 in rund 25 Minuten zum Hauptbahnhof, und der Regionalexpress braucht dann gut 30 Minuten bis Lüneburg. Für das letzte Stück nehmt ihr am Bahnhof ein Taxi.",
                f'The nearest airport is Hamburg (HAM). From there the S-Bahn (suburban train) line S1 takes about 25 minutes to Hamburg Hauptbahnhof, the main station, and the regional express then takes a good 30 minutes to Lüneburg. For the last stretch, take a taxi at the station. Train times in English: <a href="{BAHN_EN}" target="_blank" rel="noopener">int.bahn.de</a>.')
@@ -863,8 +884,22 @@ def page():
                f'Lüneburg hat viele Hotels und liegt 6 km von der Event-Fabrik entfernt. Hin kommt ihr mit dem Taxi oder mit der RB 31, die eine Station bis Bardowick fährt. Vom Bahnhof Bardowick sind es dann noch rund 2,5 km<span class="no-print"> (<a href="{MAPS_WALK}"{ext}>Fußweg bei Google Maps</a>)</span>. Für ein Frühstück vor der Heimfahrt findet ihr in Lüneburg Cafés am Stintmarkt und Am Sande.',
                f'Lüneburg has plenty of hotels and is 6 km (4 miles) from the Event-Fabrik. You can get there by taxi, or on the RB 31, which goes one stop to Bardowick. From Bardowick station it’s another 2.5 km or so<span class="no-print"> (<a href="{MAPS_WALK}" target="_blank" rel="noopener">walking route on Google Maps</a>)</span>. For breakfast before you head home, Lüneburg has cafés at the Stintmarkt and on the square Am Sande.')
         + trow("night", "Nachts zurück", "Getting back at night",
-               f'Der Bus fuhr 2026 nur zum Heide Hotel zurück. Wer früher gehen oder nach Lüneburg oder Hamburg möchte, bestellt sich am besten ein Taxi vor<span class="no-print"> (<a href="{TAXI}"{ext}>Taxi in Lüneburg suchen</a>)</span> oder fragt in der Facebook-Gruppe nach einer Mitfahrgelegenheit. Ob nachts noch ein Zug fährt, hängt vom Tag ab. Schaut vorher auf bahn.de nach.',
-               f'In 2026 the bus only went back to the Heide Hotel. If you want to leave earlier, or to get to Lüneburg or Hamburg, it’s best to book a taxi in advance<span class="no-print"> (<a href="{TAXI}" target="_blank" rel="noopener">find a taxi in Lüneburg</a>)</span> or ask for a lift in the Facebook group. Whether there’s a late train depends on the day, so check int.bahn.de beforehand.')
+               '<p>Der Bus fuhr 2026 nur zum Heide Hotel zurück. Für alle anderen:</p>'
+               '<ul class="trv__list">'
+               "<li><b>Nach Hamburg:</b> mit der RB 31 ab Bahnhof Bardowick. In den Nächten auf Samstag und Sonntag fährt sie um 1:40, 2:40 und 3:36 Uhr und braucht rund 40 Minuten bis Hamburg Hbf.</li>"
+               "<li><b>Nach Lüneburg:</b> mit der RB 31 um 1:17, 2:17 und 3:17 Uhr (7 Minuten) oder mit dem Taxi.</li>"
+               "<li><b>Zum Bahnhof Bardowick:</b> rund 2,5 km von der Event-Fabrik, zu Fuß etwa eine halbe Stunde.</li>"
+               f'<li><b>Taxi und Mitfahren:</b> Ein Taxi bestellt ihr am besten vor<span class="no-print"> (<a href="{TAXI}"{ext}>Taxi in Lüneburg suchen</a>)</span>. Nach einer Mitfahrgelegenheit könnt ihr in der Facebook-Gruppe fragen.</li>'
+               "</ul>"
+               f'<p class="trv__note">Zugzeiten nach dem Fahrplan ab 13. Dezember 2026. Schaut vor dem Abend auf <a href="https://www.bahn.de/"{ext}>bahn.de</a> nach, ob sie noch stimmen.</p>',
+               '<p>In 2026 the bus only went back to the Heide Hotel. For everyone else:</p>'
+               '<ul class="trv__list">'
+               "<li><b>To Hamburg:</b> the RB 31 from Bardowick station. In the nights leading into Saturday and Sunday it leaves at 1:40, 2:40 and 3:36 am and takes about 40 minutes to Hamburg Hauptbahnhof.</li>"
+               "<li><b>To Lüneburg:</b> the RB 31 at 1:17, 2:17 and 3:17 am (7 minutes), or a taxi.</li>"
+               "<li><b>To Bardowick station:</b> about 2.5 km (1.5 miles) from the Event-Fabrik, roughly half an hour on foot.</li>"
+               f'<li><b>Taxis and lifts:</b> it’s best to book a taxi in advance<span class="no-print"> (<a href="{TAXI}" target="_blank" rel="noopener">find a taxi in Lüneburg</a>)</span>. You can ask for a lift in the Facebook group.</li>'
+               "</ul>"
+               f'<p class="trv__note">Train times from the timetable valid from 13 December 2026. Check <a href="{BAHN_EN}" target="_blank" rel="noopener">int.bahn.de</a> before the night to see whether they still hold.</p>')
         + "</div>")
     help_line = (f'<a href="tel:{PHONE_TEL}"{en(PHONE)}>{PHONE_DE}</a> · ' if PHONE else "") + f'<a class="nowrap" href="mailto:{MAIL}">{MAIL}</a>'
     film_btn_label = 'aria-label="Film abspielen, 1 Minute 53, mit Ton" data-en-aria-label="Play the film, 1 minute 53, with sound"'
@@ -940,9 +975,9 @@ def page():
       <p class="eyebrow reveal"><span{en("Overview")}>Überblick</span> <span class="stand"{en("last updated " + stand_en)}>Stand: {stand_de}</span></p>
       <h2 class="display glance__h reveal" id="h-glance" data-show="tba"{en("Vol. III has no date yet")}>Vol. III hat noch keinen Termin</h2>
       <h2 class="display glance__h reveal" data-show="onsale soldout"><span data-bind="edition"></span>: <em data-bind="date-long"></em></h2>
-      <p class="glance__p reveal" data-show="tba"{en("We want to do a third one. When and where isn’t decided yet. The first two were on 3 October 2025 and 17 October 2026.")}>Wir wollen ein drittes Mal feiern. Wann und wo, steht noch nicht fest. Die ersten beiden Abende waren am 3. Oktober 2025 und am 17. Oktober 2026.</p>
+      <p class="glance__p reveal" data-show="tba"{en("We want to do a third one. When and where isn’t decided yet.")}>Wir wollen ein drittes Mal feiern. Wann und wo, steht noch nicht fest.</p>
       <figure class="glance__host reveal" data-show="tba"><blockquote{en("“And here’s to next time: Soul meets Heide 3!”")}>„Und fürs nächste Mal: Soul meets Heide 3 – auf!“</blockquote>
-        <figcaption><span{en("Kerstin Schütte, the host, in the film of the second night")}>Gastgeberin Kerstin Schütte im Film vom zweiten Abend</span> <a class="glance__hostplay" href="{FILM_SRC}#t=90" data-film data-film-at="90">{I["play"]}<span{en("Watch this moment · 1:30")}>Diese Stelle ansehen · 1:30</span></a></figcaption></figure>
+        <figcaption><span{en("Kerstin’s toast in the film of the second night")}>Kerstins Trinkspruch im Film vom zweiten Abend</span> <a class="glance__hostplay" href="{FILM_SRC}#t=90" data-film data-film-at="90">{I["play"]}<span{en("Watch this moment · 1:30")}>Diese Stelle ansehen · 1:30</span></a></figcaption></figure>
       <p class="glance__p reveal" data-show="onsale soldout"><span data-bind="venue"></span>, <span data-bind="city"></span>. <span data-show="onsale"{en("Tickets are on sale now. So far they’ve only been sold in advance, never on the door.")}>Der Vorverkauf läuft. Tickets gab es bisher nur vorab und nie an der Abendkasse.</span></p>
       <div class="glance__pics reveal" aria-label="Fotos von der Premiere 2025" data-en-aria-label="Photos from Vol. I, 2025"><p class="glance__picslabel"><span{en("Photos from Vol. I, 2025")}>Fotos von der Premiere 2025</span> <button class="glance__all" type="button" data-lb="1816" data-lb-grid-open{en(f"See all {N_PHOTOS} photos")}>Alle {N_PHOTOS} Fotos ansehen</button></p>{glance_pics}</div>
       <div class="glance__btns reveal">
@@ -954,17 +989,17 @@ def page():
       <p class="nojs-note">Ohne JavaScript funktionieren das Menü, die Sprachwahl und „Sagt mir Bescheid“ nicht. Schreibt Kerstin dann einfach eine E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
     <dl class="glance__facts reveal">
-      <div><dt{en("What")}>Was</dt><dd{en("A night of dancing, with DJs and a live act. Newcomers are welcome.")}>Ein Abend zum Tanzen, mit DJs und einem Live-Act. Neue sind willkommen.</dd></div>
-      <div data-show="tba"><dt{en("Not decided yet")}>Offen</dt><dd><span{en("For Vol. III: date, venue, times, live act, prices, hotel, bus and parking. Please don’t book anything yet.")}>Für Vol. III: Termin, Ort, Uhrzeiten, Live-Act, Preise, Hotel, Bus und Parken. Bucht bitte noch nichts.</span> <span class="no-print"{en("As soon as we know more, you’ll find it here.")}>Sobald wir mehr wissen, steht es hier.</span><span class="print-inline"{en(f"The latest is always on {SITE_SHORT}.")}>Den aktuellen Stand findet ihr auf {SITE_SHORT}.</span>{gaps_html}</dd></div>
+      <div><dt{en("What")}>Was</dt><dd{en("A night of dancing, with DJs and a live act. Never been before? Just come along.")}>Ein Abend zum Tanzen, mit DJs und einem Live-Act. Ihr wart noch nie dabei? Kommt einfach.</dd></div>
+      <div data-show="tba"><dt{en("Not decided yet")}>Noch offen</dt><dd><span{en("For Vol. III: date, venue, times, live act, prices, hotel, bus and parking. Please don’t book anything yet.")}>Für Vol. III: Termin, Ort, Uhrzeiten, Live-Act, Preise, Hotel, Bus und Parken. Bucht bitte noch nichts.</span> <span class="no-print"{en("As soon as we know more, you’ll find it here.")}>Sobald wir mehr wissen, steht es hier.</span><span class="print-inline"{en(f"The latest is always on {SITE_SHORT}.")}>Den aktuellen Stand findet ihr auf {SITE_SHORT}.</span>{gaps_html}</dd></div>
       <div data-show="tba"><dt{en("Live so far")}>Bisher live</dt><dd{en(f"<b>{DT}</b> in 2025, <b>The British Collective</b> with Omar, Junior and Don{NB}E in 2026")}><b>{DT}</b> 2025, <b>The British Collective</b> mit Omar, Junior und Don{NB}E 2026</dd></div>
       <div data-show="onsale soldout"><dt>Live</dt><dd><b data-bind="live-full"></b></dd></div>
-      <div data-show="tba"><dt{en("When")}>Wann</dt><dd{en("In 2025 on a Friday, in 2026 on a Saturday, both times in October. At Vol. I guests started arriving at around a quarter past seven." + doors_en)}>2025 an einem Freitag, 2026 an einem Samstag, beide Male im Oktober. Bei der Premiere kamen die Gäste ab etwa Viertel nach sieben.{doors_de}</dd></div>
-      <div data-show="tba"><dt{en("Where")}>Wo</dt><dd{en("Most recently at the Event-Fabrik in Bardowick, 6 km (4 miles) from Lüneburg and about 45 km (28 miles) from Hamburg.")}>Zuletzt in der Event-Fabrik Bardowick, 6 km vor Lüneburg und rund 45 km von Hamburg.</dd></div>
+      <div data-show="tba"><dt{en("When")}>Wann</dt><dd{en("Twice so far, both times in October: on Friday 3 October 2025 and on Saturday 17 October 2026." + doors_en)}>Bisher zweimal im Oktober: am Freitag, 3. Oktober 2025, und am Samstag, 17. Oktober 2026.{doors_de}</dd></div>
+      <div data-show="tba"><dt{en("Where")}>Wo</dt><dd{en("In 2026 at the Event-Fabrik in Bardowick, 6 km (4 miles) from Lüneburg and about 45 km (28 miles) from Hamburg.")}>2026 in der Event-Fabrik Bardowick, 6 km vor Lüneburg und rund 45 km von Hamburg.</dd></div>
       <div data-show="onsale soldout"><dt{en("Where")}>Wo</dt><dd><span data-bind="venue"></span>, <span data-bind="city"></span></dd></div>
       <div data-show="tba"><dt>Tickets</dt><dd><span{en("So far only in advance, through Eventim Light, never on the door." + PRICE_EN)}>Bisher nur im Vorverkauf über Eventim Light, nie an der Abendkasse.{PRICE_DE}</span> <a class="glance__more" href="#kartenkauf"{en("How to buy tickets")}>So läuft der Kartenkauf</a></dd></div>
       <div data-show="onsale soldout"><dt>Tickets</dt><dd><b class="glance__price" data-bind="price"></b><span{en("In advance only, through Eventim Light.")}>Nur im Vorverkauf über Eventim Light.</span></dd></div>
       <div data-show="onsale soldout" data-row><dt{en("Doors")}>Einlass</dt><dd data-bind="doors"></dd></div>
-      <div><dt{en("Hotel &amp; bus")}>Hotel &amp; Bus</dt><dd{en("In 2026 our hotel was the Heide Hotel Reinstorf (guests quoted “Soul meets Heide” when booking). A bus went from there to the party at 8 pm and back at 2 am, for €10 per person, there and back.")}>2026 war das Heide Hotel Reinstorf unser Hotel (Stichwort „Soul meets Heide“). Von dort fuhr um 20 Uhr ein Bus zur Party und um 2 Uhr zurück, für 10 € pro Person.</dd></div>
+      <div><dt{en("Hotel &amp; bus")}>Hotel &amp; Bus</dt><dd{en("In 2026 our hotel was the Heide Hotel Reinstorf (guests quoted “Soul meets Heide” when booking). A bus went from there to the party at 8 pm and back at 2 am; a return ticket was €10.")}>2026 war das Heide Hotel Reinstorf unser Hotel (Stichwort „Soul meets Heide“). Von dort fuhr um 20 Uhr ein Bus zur Party und um 2 Uhr zurück, für 10 € pro Person.</dd></div>
       <div><dt{en("Contact")}>Kontakt</dt><dd><span{en("Kerstin Schütte:")}>Kerstin Schütte:</span> {help_line}</dd></div>
     </dl>
   </div>
@@ -997,9 +1032,9 @@ def page():
               f'Couples, friends and bigger groups came in 2025, many of them over forty. This is what it looked like: <span class="faq__pics">{who_pics}</span>')}
         {faq("Muss man sich mit Soul auskennen?", "Do you need to know your soul?",
               f'Nein. Die DJs spielen Soul, Funk und Disco zum Tanzen. Zum Reinhören bei YouTube: {yt_dtrain} von {DT} und {yt_junior} von Junior.',
-              f'No. The DJs play soul, funk and disco for dancing. For a listen on YouTube first: {yt_dtrain} by {DT} and {yt_junior} by Junior.')}
+              f'No. The DJs play soul, funk and disco for dancing. Have a listen on YouTube first: {yt_dtrain} by {DT} and {yt_junior} by Junior.')}
         {faq("Was zieht man an?", "What do people wear?", "Etwas, worin ihr tanzen könnt. Bei der Premiere kamen manche im Kleid, andere in Lederjacke oder mit Hut und Mantel.", "Something you can dance in. In 2025 people wore anything from a dress to a leather jacket.")}
-        {faq("Gibt es etwas zu essen?", "Is there food?", "Beim zweiten Abend in Bardowick gab es warmes Essen.", "At the second night in Bardowick there was hot food.")}
+        {faq("Gibt es etwas zu essen?", "Is there food?", "Beim zweiten Abend gab es Maultaschen aus der großen Pfanne.", "At Vol. II there were Maultaschen, a filled pasta from southern Germany, fresh from a big pan.")}
         {faq("Kann man allein kommen?", "Can you come on your own?", f'Ja. Wer vorher schon Leute kennenlernen möchte, schaut in die <a href="{FB}" target="_blank" rel="noopener">Facebook-Gruppe</a> oder <a href="mailto:{MAIL}">schreibt an Kerstin</a>.', f'Yes. If you’d like to meet people beforehand, have a look at the <a href="{FB}" target="_blank" rel="noopener">Facebook group</a> or <a href="mailto:{MAIL}">write to Kerstin</a>.')}
         {faq("Wird fotografiert?", "Are photos taken?", f'Ja, an den Abenden wird fotografiert und gefilmt. Wenn ihr hier auf einem Foto zu sehen seid und das nicht möchtet, <a href="mailto:{MAIL}">schreibt an Kerstin</a>. Wir nehmen es dann von der Seite.', f'Yes, photos and film are taken on these nights. If you’re in a photo here and would rather not be, <a href="mailto:{MAIL}">write to Kerstin</a> and we’ll take it off the site.')}
       </dl>
@@ -1024,7 +1059,7 @@ def page():
         <div class="ed__body">
           <p class="ed__cat"{en("3 October 2025 · Embsen near Lüneburg")}>3. Oktober 2025 · Embsen bei Lüneburg</p>
           <h3 class="ed__act">{DT}</h3>
-          <p class="ed__bio"{en(f"James “{DT}” Williams comes from Brooklyn. With Hubert Eaves III he made records for Prelude Records in the early eighties: boogie, the danceable funk that came right after disco. After his show in 2025 he was still signing autographs past midnight.")}>James „{DT}“ Williams kommt aus Brooklyn. Mit Hubert Eaves III nahm er Anfang der Achtziger Platten für Prelude Records auf: Boogie, tanzbarer Funk aus der Zeit kurz nach Disco. Nach seinem Auftritt bei der Premiere gab er bis nach Mitternacht Autogramme.</p>
+          <p class="ed__bio"{en(f"James “{DT}” Williams comes from Brooklyn. With Hubert Eaves III he made records for Prelude Records in the early eighties. That’s boogie: synth-heavy funk from the years after the disco boom. After his show in 2025 he was still signing autographs past midnight.")}>James „{DT}“ Williams kommt aus Brooklyn. Mit Hubert Eaves III nahm er Anfang der Achtziger Platten für Prelude Records auf. Das ist Boogie: Funk mit viel Synthesizer aus den Jahren nach der Disco-Welle. Nach seinem Auftritt bei der Premiere gab er bis nach Mitternacht Autogramme.</p>
           <dl class="ed__dl">
             <div><dt{en("Listen on YouTube")}>Bei YouTube reinhören</dt><dd>{yt("D-Train You're the One for Me", "You’re the One for Me")} (1981) · {yt("D-Train Keep On", "Keep On")} (1982) · {yt("D-Train Music 1983", "Music")} (1983)</dd></div>
             {v1_djs_row}
@@ -1042,7 +1077,7 @@ def page():
         <div class="ed__body">
           <p class="ed__cat"{en("17 October 2026 · Event-Fabrik Bardowick")}>17. Oktober 2026 · Event-Fabrik Bardowick</p>
           <h3 class="ed__act">The British Collective</h3>
-          <p class="ed__bio"{en(f"The British Collective are British soul singers who have joined forces. In Bardowick Omar, Junior Giscombe and Don{NB}E were on stage.")}>The British Collective, das sind Soulsänger aus Großbritannien, die sich zusammengetan haben. In Bardowick standen Omar, Junior Giscombe und Don{NB}E auf der Bühne.</p>
+          <p class="ed__bio"{en(f"Omar, Junior Giscombe and Don{NB}E are British soul singers, each with a career of his own. As The British Collective they shared the stage in Bardowick.")}>Omar, Junior Giscombe und Don{NB}E sind britische Soulsänger, jeder mit eigener Karriere. Als The British Collective standen sie in Bardowick gemeinsam auf der Bühne.</p>
           <ul class="ed__people">
             <li><b>Omar</b><span{en("Singer and multi-instrumentalist from London. On YouTube:")}>Sänger und Multiinstrumentalist aus London. Bei YouTube:</span><i>{yt("Omar There's Nothing Like This", "There’s Nothing Like This")} (1990)</i></li>
             <li><b>Junior</b><span{en("Junior Giscombe from London. This single took him to number 2 in the US R&amp;B charts:")}>Junior Giscombe aus London. Mit dieser Single kam er in den USA auf Platz 2 der R&amp;B-Charts:</span><i>{yt("Junior Mama Used to Say", "Mama Used to Say")} (1981)</i></li>
@@ -1112,13 +1147,13 @@ def page():
       <p class="kicker reveal"{en("Vol. II · Saturday 17 October 2026 · Event-Fabrik Bardowick")}>Vol. II · Samstag, 17. Oktober 2026 · Event-Fabrik Bardowick</p>
       <h2 class="display h2 reveal" id="h-vol2"{en("<em>Back to Disco:</em><br>the second one")}><em>Back to Disco:</em><br>der zweite Abend</h2>
       <p class="vol2__btns vol2__btns--top reveal"><a class="btn" href="{FILM_SRC}" data-film>{I["play"]}<span{en("Watch the film · 1:53, with sound")}>Film ansehen · 1:53, mit Ton</span></a></p>
-      <p class="lede reveal"{en(f"For the second one we moved to the Event-Fabrik in Bardowick, with DJs from Germany, the UK and northern France, and with The British Collective on stage.")}>Beim zweiten Mal haben wir in der Event-Fabrik Bardowick gefeiert, mit DJs aus Deutschland, Großbritannien und Nordfrankreich und mit The British Collective auf der Bühne.</p>
+      {v2post}
       {own_words("vol2", "own--night")}
       <p class="vol2__p reveal"{en("Three voices from the film:")}>Drei Stimmen aus dem Film:</p>
       <div class="v2said reveal">
-        <blockquote class="v2said__q"><p{en("“This is a wonderful event. The moment you walk in, there’s a lovely atmosphere.”")}>„Das ist ein wunderbares Event hier. Wenn du reinkommst: eine schöne Atmosphäre.“</p></blockquote>
-        <blockquote class="v2said__q"><p{en("“People of different ages and different nationalities come together right here and celebrate life.”")}>„Menschen unterschiedlichen Alters, unterschiedlicher Nationalitäten kommen genau hier zusammen, feiern das Leben.“</p></blockquote>
-        <blockquote class="v2said__q"><p lang="en">“Soul is about togetherness, it’s about love, and The British Collective really enjoyed it tonight. So I’ll say: Soul meets Heide is the place to be. Make sure you come down.”</p><p class="v2said__tr" lang="de"{en("")}>Übersetzt: „Bei Soul geht es um Zusammengehörigkeit und Liebe, und The British Collective hatte einen tollen Abend. Also sage ich euch: Soul meets Heide ist der Ort, an dem man sein muss. Schaut unbedingt vorbei!“</p><footer{en(BC_FILM_EN)}>{BC_FILM_DE}</footer></blockquote>
+        <blockquote class="v2said__q"><p{en("“This is a wonderful event. The moment you walk in, there’s a lovely atmosphere.”")}>„Das ist ein wunderbares Event hier. Wenn du reinkommst: eine schöne Atmosphäre.“</p>{said_play("36.4", "0:36")}</blockquote>
+        <blockquote class="v2said__q"><p{en("“People of different ages and different nationalities come together right here and celebrate life.”")}>„Menschen unterschiedlichen Alters, unterschiedlicher Nationalitäten kommen genau hier zusammen, feiern das Leben.“</p>{said_play("42.6", "0:43")}</blockquote>
+        <blockquote class="v2said__q"><p lang="en">“Soul is about togetherness, it’s about love, and The British Collective really enjoyed it tonight. So I’ll say: Soul meets Heide is the place to be. Make sure you come down.”</p><p class="v2said__tr" lang="de"{en("")}>Übersetzt: „Bei Soul geht es um Zusammengehörigkeit und Liebe, und The British Collective hatte einen tollen Abend. Also sage ich: Soul meets Heide, da muss man hin. Kommt unbedingt vorbei!“</p><footer{en(BC_FILM_EN)}>{BC_FILM_DE}</footer>{said_play("54", "0:54")}</blockquote>
       </div>
       <p class="vol2__p reveal"{en("Kerstin has put the photos of the night in the Facebook group.")}>Die Fotos des Abends hat Kerstin in die Facebook-Gruppe gestellt.</p>
       <p class="vol2__btns reveal"><a class="btn btn--ghost" href="{FB_ALBUM}" target="_blank" rel="noopener">{I["fb"]}<span{en("Photos in the Facebook group")}>Fotos in der Facebook-Gruppe</span></a><button class="btn btn--ghost" type="button" data-share="film">{I["share"]}<span{en("Send the film to friends")}>Film an Freunde schicken</span></button></p>
@@ -1156,7 +1191,7 @@ def page():
         <figcaption class="host__cap"><time>18:32</time> <span{en(HOST_CAP_EN)}>{HOST_CAP_DE}</span></figcaption>
       </figure>
       <div class="host__text">
-        <p class="reveal"{en("Soul meets Heide was Kerstin’s idea. She’s from Lüneburg, loves live music and wanted to put on the kind of night she’d been missing herself.")}>Soul meets Heide hat sich Kerstin ausgedacht. Sie kommt aus Lüneburg, liebt Live-Musik und wollte einen Abend auf die Beine stellen, wie sie ihn selbst vermisst hat.</p>
+        <p class="reveal"{en("Soul meets Heide was Kerstin’s idea. She’s from Lüneburg, loves live music and wanted to put on the kind of night she’d been missing herself.")}>Kerstin hat sich Soul meets Heide ausgedacht. Sie kommt aus Lüneburg, liebt Live-Musik und wollte einen Abend auf die Beine stellen, wie sie ihn selbst vermisst hat.</p>
         {own_words("host", "own--paper")}
         <p class="reveal"><span{en("If you have questions, just call Kerstin or email her:")}>Wenn ihr Fragen habt, ruft Kerstin einfach an oder schreibt ihr:</span> {help_line}</p>
       </div>
@@ -1168,7 +1203,7 @@ def page():
     </div>
     <div class="team reveal">
       <div class="team__lead"><h3 class="h3"{en("The team")}>Das Team</h3>
-        <p class="team__thanks"{en("Thank you to everyone who helped at Vol. I and Vol. II: on the decks, behind the bar, doing the food, on the tech and behind the camera!")}>Danke an alle, die an den beiden Abenden mitgeholfen haben: am DJ-Pult, an der Bar, an der Pfanne, an der Technik und hinter der Kamera!</p></div>
+        <p class="team__thanks"{en("Thank you to the DJs and to everyone who helped at Vol. I and Vol. II: behind the bar, doing the food, on the tech and behind the camera!")}>Danke an die DJs und an alle, die an den beiden Abenden mitgeholfen haben: an der Bar, an der Pfanne, an der Technik und hinter der Kamera!</p></div>
       <ul class="team__roles">
         {team_names}
         <li><b{en("Sound · tech · visuals")}>Sound · Technik · Visuals</b><span>MSCCD Eventmanagement</span></li>
@@ -1193,7 +1228,7 @@ def page():
     <div class="info__grid">
       {card("2026", "Ort", "Venue", "Event-Fabrik Bardowick", "Event-Fabrik Bardowick", "Viti-Furth 2, 21357 Bardowick. Die Event-Fabrik ist eine Diskothek mit zwei Tanzflächen, mehreren Bars, einer Lounge und einem eigenen Raucherbereich.", "Viti-Furth 2, 21357 Bardowick. The Event-Fabrik is a club with two dance floors, several bars, a lounge and a separate smoking area.", venue_links)}
       {card("2026", "Hotel", "Hotel", "Heide Hotel Reinstorf", "Heide Hotel Reinstorf", "Alte Schulstraße 6, 21400 Reinstorf, rund 20 km von der Event-Fabrik entfernt. Reserviert haben die Gäste mit dem Stichwort <b>„Soul meets Heide“</b>. Zimmerpreise nennt das Hotel.", "Alte Schulstraße 6, 21400 Reinstorf, about 20 km (12 miles) from the Event-Fabrik. Guests quoted <b>“Soul meets Heide”</b> when booking. Ask the hotel for room prices.", hotel_links, cls="card--wide")}
-      {card("2026", "Bus", "Bus", "Mit dem Bus hin und zurück", "There and back by bus", "Um <b>20 Uhr</b> fuhr der Bus am Heide Hotel ab, um <b>2 Uhr</b> ging es von der Event-Fabrik zurück. Hin und zurück kostete das <b>10 €</b> pro Person. Die Bustickets gab es am selben Abend zwischen 19 und 20 Uhr in der Hotellobby.", "The bus left the Heide Hotel at <b>8 pm</b> and set off back from the Event-Fabrik at <b>2 am</b>. It cost <b>€10</b> per person, there and back. Bus tickets were sold in the hotel lobby between 7 and 8 pm that evening.")}
+      {card("2026", "Bus", "Bus", "Mit dem Bus hin und zurück", "There and back by bus", "Um <b>20 Uhr</b> fuhr der Bus am Heide Hotel ab, um <b>2 Uhr</b> ging es von der Event-Fabrik zurück. Hin und zurück kostete das <b>10 €</b> pro Person. Die Bustickets gab es am selben Abend zwischen 19 und 20 Uhr in der Hotellobby.", "The bus left the Heide Hotel at <b>8 pm</b> and set off back from the Event-Fabrik at <b>2 am</b>. A return ticket cost <b>€10</b> per person. Bus tickets were sold in the hotel lobby between 7 and 8 pm that evening.")}
       {card("Vol. III", "Barriere&shy;freiheit", "Accessi&shy;bility", "Sagt uns, was ihr braucht", "Tell us what you need", "Ob es Stufen gibt und wo man sitzen kann, hängt vom Ort ab. Bei Vol. II gab es Bühnenlicht mit schnellen Lichtwechseln. Wenn ihr etwas Bestimmtes braucht, ruft Kerstin an oder schreibt ihr, gern schon jetzt.", "Whether there are steps and where you can sit depends on the venue. Vol. II had flashing stage lights. If you need something in particular, call or email Kerstin; you’re welcome to do that now.", contact_links, cls="card--acc")}
       {card("2026", "Anreise", "Getting there", "Auto, Bahn, Flugzeug", "Car, train, plane", travel_rows, "", cls="card--full")}
     </div>
@@ -1219,7 +1254,7 @@ def page():
     <div class="feed">
 {posts()}
     </div>
-    <p class="news__note"{en("The posts are taken from the public Facebook group (last updated " + dstr(NEWS["stand"])[1] + "). Reading them here sends no data to Facebook. The date and the start of ticket sales will always appear on this page as well.")}>Die Beiträge stammen aus der öffentlichen Facebook-Gruppe (Stand: {dstr(NEWS["stand"])[0]}). Wenn ihr sie hier lest, gehen keine Daten an Facebook. Termin und Vorverkaufsstart stehen immer auch auf dieser Seite.</p>
+    <p class="news__note"{en("The posts are taken from the public Facebook group (last updated " + dstr(NEWS["stand"])[1] + "). Reading them here sends no data to Facebook. When Vol. III is and when tickets go on sale will always be on this page as well.")}>Die Beiträge stammen aus der öffentlichen Facebook-Gruppe (Stand: {dstr(NEWS["stand"])[0]}). Wenn ihr sie hier lest, gehen keine Daten an Facebook. Wann Vol. III ist und ab wann es Tickets gibt, steht immer auch auf dieser Seite.</p>
   </div>
 </section>
 
@@ -1232,7 +1267,7 @@ def page():
         <h2 class="display h2 reveal" id="h-tix" data-show="tba"{en("There are no tickets yet")}>Noch gibt es keine Tickets</h2>
         <h2 class="display h2 reveal" data-show="onsale"{en("Tickets are on sale")}>Der Vorverkauf läuft</h2>
         <h2 class="display h2 reveal" data-show="soldout"{en("Sold out")}>Ausverkauft</h2>
-        <p class="lede reveal" data-show="tba"{en("We’ll post the date and the start of ticket sales here, in the Facebook group and on Instagram. You’ll be able to buy tickets on this page. Vol. I sold out, and so far there have never been tickets on the door, so your best bet is to ask us to let you know.")}>Termin und Vorverkaufsstart schreiben wir hierher, in die Facebook-Gruppe und auf Instagram. Die Tickets kauft ihr dann direkt auf dieser Seite. Die Premiere war ausverkauft, und eine Abendkasse gab es bisher nie. Lasst euch deshalb am besten Bescheid geben.</p>
+        <p class="lede reveal" data-show="tba"{en("We’ll post here, in the Facebook group and on Instagram when Vol. III is and when tickets go on sale. You’ll be able to buy them on this page. Vol. I sold out, and so far there have never been tickets on the door, so your best bet is to ask us to let you know.")}>Wann Vol. III ist und ab wann es Tickets gibt, schreiben wir hierher, in die Facebook-Gruppe und auf Instagram. Die Tickets kauft ihr dann direkt auf dieser Seite. Die Premiere war ausverkauft, und eine Abendkasse gab es bisher nie. Lasst euch deshalb am besten Bescheid geben.</p>
         <p class="tix__last reveal" data-show="tba"{en(TIX_LAST_EN)}>{TIX_LAST_DE}</p>
         <p class="lede reveal" data-show="onsale soldout"><b data-bind="date-long"></b> · <span data-bind="venue"></span>. <span data-show="onsale"{en("Sales run through Eventim Light. You’ll find the shop further down this page.")}>Der Vorverkauf läuft über Eventim Light. Den Shop findet ihr weiter unten auf dieser Seite.</span></p>
         <dl class="tix__facts reveal" data-show="onsale soldout"><div data-row><dt>Live</dt><dd data-bind="live-full"></dd></div><div data-row><dt{en("Doors")}>Einlass</dt><dd data-bind="doors"></dd></div><div data-row><dt{en("Price")}>Preis</dt><dd data-bind="price-full"></dd></div></dl>

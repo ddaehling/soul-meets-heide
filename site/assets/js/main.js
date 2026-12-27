@@ -433,7 +433,7 @@
   const faqMq = matchMedia('(max-width:720px)'), trvMq = matchMedia('(max-width:640px)');
   function faqInit() {
     $$('.faq>div').forEach((row, i) => {
-      const b = $('button', row), open = !faqMq.matches || i < 2;
+      const b = $('button', row), open = !faqMq.matches || i < 3;
       row.classList.toggle('is-open', open);
       if (faqMq.matches) { b.setAttribute('aria-expanded', String(open)); b.removeAttribute('tabindex'); }
       else { b.removeAttribute('aria-expanded'); b.tabIndex = -1; }
