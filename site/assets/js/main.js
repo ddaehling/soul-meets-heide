@@ -388,7 +388,7 @@
   const faqMq = matchMedia('(max-width:720px)'), trvMq = matchMedia('(max-width:640px)');
   function faqInit() {
     $$('.faq>div').forEach((row, i) => {
-      const b = $('button', row), open = !faqMq.matches || i === 0;
+      const b = $('button', row), open = !faqMq.matches || i < 2;
       row.classList.toggle('is-open', open);
       if (faqMq.matches) { b.setAttribute('aria-expanded', String(open)); b.removeAttribute('tabindex'); }
       else { b.removeAttribute('aria-expanded'); b.tabIndex = -1; }
@@ -567,11 +567,7 @@
   /* Kalender-Abo: Android-Geräte öffnen Google Kalender, alle anderen das Kalenderprogramm des Geräts */
   const calBtn = $('[data-cal]', sheet);
   if (calBtn && /Android/i.test(navigator.userAgent)) { calBtn.href = calBtn.dataset.gcal; calBtn.target = '_blank'; calBtn.rel = 'noopener'; const n = $('[data-cal-android]', sheet); if (n) n.hidden = false; }
-  /* iPhone, iPad und Mac übernehmen das Kalender-Abo zuverlässig: dort steht der Kalender zuerst, sonst die E-Mail */
-  if (calBtn && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
-    sheet.classList.add('sheet--cal'); calBtn.classList.replace('btn--line', 'btn--ink');
-    const mb = $('.way--mail .way__btn', sheet); if (mb) mb.classList.replace('btn--ink', 'btn--line');
-  }
+  /* Die E-Mail steht auf jedem Gerät zuerst: Sie ist der Weg, der wirklich Bescheid gibt. Der Kalender folgt als stille Ergänzung. */
   aForm.addEventListener('submit', e => {
     e.preventDefault();
     const input = $('input', aForm), err = $('.sheet__err', aForm), btn = $('button', aForm), v = input.value.trim();
@@ -633,6 +629,8 @@
       L('• Ort: Event-Fabrik Bardowick bei Lüneburg', '• Venue: Event-Fabrik Bardowick near Lüneburg'),
       L('• Tickets: nur im Vorverkauf, keine Abendkasse', '• Tickets: advance sale only, none on the door') + (eb ? L(' (Early Bird 2026: ' + eb + ' €)', ' (early bird 2026: €' + eb + ')') : ''),
       hotel, bus, btix,
+      '',
+      L('Für Vol. III noch offen: Termin, Ort, Hotel und Shuttle. Bitte noch nichts buchen.', 'Still open for Vol. III: date, venue, hotel and shuttle. Please don’t book anything yet.'),
       '',
       L('Alle Infos:', 'All details:')
     ];

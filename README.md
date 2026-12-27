@@ -35,7 +35,8 @@ Wie das aussieht, zeigt die Vorschau mit Beispieldaten: `…/?preview=onsale`.
 und auf dem Ausdruck; mit `false` bleibt sie nur im Impressum.
 
 **„Sag mir Bescheid“ (Termin-Nachricht):** Der Knopf öffnet ein Fenster mit zwei Wegen, je ein Knopf: die fertig geschriebene E-Mail an
-Kerstin und das Kalender-Abo. Auf iPhone, iPad und Mac steht der Kalender zuerst, auf allen anderen Geräten die E-Mail. Alles Weitere
+Kerstin und das Kalender-Abo. Die E-Mail steht auf jedem Gerät zuerst (sie ist der Weg, der wirklich Bescheid gibt; der Kalender
+meldet sich nicht von selbst). Alles Weitere
 (Gmail, Outlook.com, Adresse und Text kopieren, Abo-Adresse für andere Kalender, Instagram, Facebook-Gruppe, RSS, Telefonnummer) liegt
 unter „Andere Wege und Hilfe“.
 - **Eingabefeld statt E-Mail:** in `src/event.json` unter `alert.endpoint` die Adresse eines Formular- oder Newsletter-Dienstes eintragen
@@ -49,8 +50,8 @@ unter „Andere Wege und Hilfe“.
 automatisch bei allen, die den Kalender abonniert haben. Der RSS-Feed (`feed.xml`) bekommt dann ebenfalls einen eigenen Eintrag.
 
 **Team, Film und DJs der Premiere:** `team.members` (Liste aus `{"role": "Bar", "name": "Vorname"}`) zeigt Namen im Abschnitt „Kerstin & Team“,
-`team.film` nennt, wer den Aftermovie gedreht hat (solange leer, steht dort „Name folgt“), `history.vol1DJs` (Liste) die DJs der Premiere
-im Line-up (solange leer: „Ihre Namen stehen bald hier“). Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
+`team.film` nennt, wer den Aftermovie gedreht hat (solange leer, entfällt die Zeile), `history.vol1DJs` (Liste) die DJs der Premiere
+im Line-up (solange leer, steht dort „Ausgewählte DJs der deutschen Soul-Szene“). Bitte nur Namen eintragen, deren Trägerinnen und Träger einverstanden sind.
 
 **Anreise & Hotel:** Solange Vol. III offen ist, steht oben ein Kasten „Vol. III · noch offen“, darunter „So war es bisher“. Auf jeder Karte
 steht vorn, wofür sie gilt (2026, 2025, „Bisher“ oder Vol. III). Sobald Ort, Hotel und Zeiten feststehen, die Karten in `tools/build.py`
